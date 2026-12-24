@@ -94,11 +94,14 @@ export function NotificationCenter({ unreadCount }: { unreadCount: number }) {
       </PopoverTrigger>
       <PopoverContent
         align="end"
+        aria-labelledby="notifications-heading"
         collisionPadding={16}
         className="w-[calc(100vw-2rem)] gap-0 p-0 sm:w-96"
       >
         <div className="flex items-center justify-between gap-2 border-b py-2 pr-2 pl-4">
-          <h2 className="font-semibold">Notifications</h2>
+          <h2 id="notifications-heading" className="font-semibold">
+            Notifications
+          </h2>
           <Button
             variant="ghost"
             size="sm"

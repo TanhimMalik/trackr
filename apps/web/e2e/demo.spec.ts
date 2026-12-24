@@ -1,5 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
-import { endDemo, expectAccessible, startDemo } from "./helpers";
+import {
+  endDemo,
+  expectAccessible,
+  expectFitsPhone,
+  startDemo,
+} from "./helpers";
 
 // One demo workspace for the whole file: Supabase rate-limits anonymous
 // sign-ins, and each test leaves the sample data in a known state for the
@@ -32,6 +37,13 @@ test("the demo opens on a populated overview", async () => {
   await expect(page.getByRole("heading", { name: "Up next" })).toBeVisible();
   await expect(page.getByText("1 item to review")).toBeVisible();
   await expectAccessible(page);
+
+  await page.getByRole("button", { name: /^Notifications/ }).click();
+  await expect(
+    page.getByRole("dialog", { name: "Notifications" }),
+  ).toContainText("Stripe sent you an offer");
+  await expectAccessible(page);
+  await page.keyboard.press("Escape");
 });
 
 test("the board shows every stage and opens an application", async () => {
@@ -129,9 +141,11 @@ test("a simulated capture adds a new application", async () => {
 
 test("tab triage saves the strong fits from a pretend window", async () => {
   await page.goto("/integrations", { waitUntil: "networkidle" });
+  await expectFitsPhone(page);
   await page.getByRole("button", { name: /^Triage these 7 tabs/ }).click();
   await expect(page.getByText("Strong fit · 91")).toBeVisible();
   await expectAccessible(page);
+  await expectFitsPhone(page);
   await page.getByRole("button", { name: "Save 2 to Trackr" }).click();
   await expect(
     page.getByText("Saved 2 jobs to your board, already scored."),

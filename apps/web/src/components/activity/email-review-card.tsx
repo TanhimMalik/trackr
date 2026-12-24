@@ -48,7 +48,7 @@ export function EmailReviewCard({ item }: { item: EmailReview }) {
   return (
     <article className="flex flex-col gap-4 rounded-xl border bg-card p-4">
       <div className="space-y-0.5">
-        <h3 className="font-semibold">{HEADINGS[item.kind]}</h3>
+        <h2 className="font-semibold">{HEADINGS[item.kind]}</h2>
         {update && (
           <p className="text-muted-foreground">
             Trackr would record{" "}

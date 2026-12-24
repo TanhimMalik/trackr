@@ -24,7 +24,7 @@ export default async function ConnectExtensionPage({
         <LogoMark />
         <span className="text-base font-semibold tracking-tight">Trackr</span>
       </Link>
-      <div className="w-full max-w-sm rounded-xl border bg-card p-6">
+      <main className="w-full max-w-sm rounded-xl border bg-card p-6">
         {EXTENSION_ID_PATTERN.test(extensionId) ? (
           <ConnectExtension
             extensionId={extensionId}
@@ -41,7 +41,7 @@ export default async function ConnectExtensionPage({
             </p>
           </div>
         )}
-      </div>
+      </main>
     </div>
   );
 }

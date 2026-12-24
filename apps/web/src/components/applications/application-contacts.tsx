@@ -39,9 +39,9 @@ export function ApplicationContacts({
   return (
     <section aria-labelledby="contacts-heading" className="space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <h3 id="contacts-heading" className="font-semibold">
+        <h2 id="contacts-heading" className="font-semibold">
           Contacts
-        </h3>
+        </h2>
         <Button variant="ghost" size="sm" onClick={() => setAdding(true)}>
           <Plus aria-hidden="true" />
           Add contact

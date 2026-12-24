@@ -74,9 +74,9 @@ export function ApplicationFit({
   return (
     <section aria-labelledby="fit-heading" className="space-y-3">
       <div className="flex items-center justify-between gap-3">
-        <h3 id="fit-heading" className="font-semibold">
+        <h2 id="fit-heading" className="font-semibold">
           Fit
-        </h3>
+        </h2>
         {fit && <FitBadge score={fit.score} stale={!current} />}
       </div>
 

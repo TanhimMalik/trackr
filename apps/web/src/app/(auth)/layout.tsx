@@ -14,7 +14,7 @@ export default function AuthLayout({
           <LogoMark />
           <span className="text-base font-semibold tracking-tight">Trackr</span>
         </Link>
-        <div className="rounded-xl border bg-card p-6">{children}</div>
+        <main className="rounded-xl border bg-card p-6">{children}</main>
         <p className="text-center text-[0.8125rem] text-muted-foreground">
           Just looking around?{" "}
           <Link

@@ -160,7 +160,12 @@ export function ProductPreview({ now }: { now: Date }) {
       className="overflow-hidden rounded-xl border bg-background shadow-sm"
     >
       <div className="grid xl:grid-cols-[1fr_20rem]">
-        <div className="flex gap-3 overflow-x-auto p-3">
+        <div
+          role="group"
+          aria-label="Sample board"
+          tabIndex={0}
+          className="flex gap-3 overflow-x-auto p-3 outline-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
+        >
           {COLUMNS.map((column) => (
             <div
               key={column.label}

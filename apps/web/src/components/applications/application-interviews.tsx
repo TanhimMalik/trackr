@@ -74,9 +74,9 @@ export function ApplicationInterviews({
   return (
     <section aria-labelledby="interviews-heading" className="space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <h3 id="interviews-heading" className="font-semibold">
+        <h2 id="interviews-heading" className="font-semibold">
           Interviews
-        </h3>
+        </h2>
         <Button variant="ghost" size="sm" onClick={() => setAdding(true)}>
           <Plus aria-hidden="true" />
           Add interview

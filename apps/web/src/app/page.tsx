@@ -21,21 +21,18 @@ const FEATURES: {
   icon: LucideIcon;
   title: string;
   description: string;
-  inProgress?: boolean;
 }[] = [
   {
     icon: Puzzle,
     title: "Captured as you apply",
     description:
       "The browser extension records the job when you submit an application on Greenhouse, Lever or Ashby.",
-    inProgress: true,
   },
   {
     icon: Mail,
     title: "Kept current from Gmail",
     description:
       "Confirmations, assessments, interviews and rejections update the status. Rules come first; a language model only steps in when they can't decide.",
-    inProgress: true,
   },
   {
     icon: History,
@@ -124,18 +121,11 @@ export default async function LandingPage({ searchParams }: PageProps<"/">) {
             Features
           </h2>
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {FEATURES.map(({ icon: Icon, title, description, inProgress }) => (
+            {FEATURES.map(({ icon: Icon, title, description }) => (
               <li key={title} className="rounded-xl border bg-card p-4">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="flex size-8 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-                    <Icon className="size-4" aria-hidden="true" />
-                  </span>
-                  {inProgress && (
-                    <span className="rounded-md border px-1.5 text-xs leading-5 text-muted-foreground">
-                      In progress
-                    </span>
-                  )}
-                </div>
+                <span className="flex size-8 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+                  <Icon className="size-4" aria-hidden="true" />
+                </span>
                 <h3 className="mt-3 font-semibold">{title}</h3>
                 <p className="mt-1 text-[0.8125rem] text-muted-foreground">
                   {description}

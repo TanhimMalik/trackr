@@ -43,7 +43,7 @@ function DuplicateCard({ item }: { item: DuplicateReview }) {
   return (
     <article className="flex flex-col gap-4 rounded-xl border bg-card p-4">
       <div className="space-y-0.5">
-        <h3 className="font-semibold">Possible duplicate</h3>
+        <h2 className="font-semibold">Possible duplicate</h2>
         <p className="text-muted-foreground">
           The extension recorded an application that looks like one you already
           track.

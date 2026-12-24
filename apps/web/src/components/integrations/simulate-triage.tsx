@@ -104,7 +104,7 @@ export function SimulateTriage({
   }
 
   return (
-    <div className="grid gap-4 p-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+    <div className="grid grid-cols-1 gap-4 p-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <div className="space-y-2">
         <p className="text-[0.8125rem] font-medium text-muted-foreground">
           Tabs open in this window

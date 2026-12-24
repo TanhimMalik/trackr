@@ -90,6 +90,9 @@ export async function ApplicationDetail({
     application.salaryCurrency,
   );
 
+  // In the drawer, the page behind already has the h1.
+  const Title = variant === "page" ? "h1" : "h2";
+
   return (
     <article className="flex flex-col gap-6">
       {/* Laid out as the article's own children, so the title row can stay
@@ -109,9 +112,9 @@ export async function ApplicationDetail({
             className="size-11"
           />
           <div className="min-w-0 flex-1">
-            <h2 className="truncate text-lg leading-6 font-semibold tracking-tight">
+            <Title className="truncate text-lg leading-6 font-semibold tracking-tight">
               {application.companyName}
-            </h2>
+            </Title>
             <p className="truncate text-muted-foreground">
               {application.jobTitle}
             </p>
@@ -151,9 +154,9 @@ export async function ApplicationDetail({
       )}
 
       <section aria-labelledby="details-heading">
-        <h3 id="details-heading" className="sr-only">
+        <h2 id="details-heading" className="sr-only">
           Details
-        </h3>
+        </h2>
         <dl className="divide-y rounded-xl border bg-card px-4">
           <Fact label="Applied">
             {application.appliedAt && <DateText date={application.appliedAt} />}
@@ -216,9 +219,9 @@ export async function ApplicationDetail({
 
       {application.notes && (
         <section aria-labelledby="notes-heading" className="space-y-2">
-          <h3 id="notes-heading" className="font-semibold">
+          <h2 id="notes-heading" className="font-semibold">
             Notes
-          </h3>
+          </h2>
           <p className="whitespace-pre-wrap text-muted-foreground">
             {application.notes}
           </p>
@@ -226,9 +229,9 @@ export async function ApplicationDetail({
       )}
 
       <section aria-labelledby="activity-heading" className="space-y-3">
-        <h3 id="activity-heading" className="font-semibold">
+        <h2 id="activity-heading" className="font-semibold">
           Activity
-        </h3>
+        </h2>
         <ApplicationTimeline events={events} />
       </section>
     </article>
