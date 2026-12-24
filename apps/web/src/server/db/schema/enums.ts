@@ -21,7 +21,7 @@ import {
 import { pgEnum } from "drizzle-orm/pg-core";
 
 // Postgres enums mirror the domain package, which is the single source of truth.
-// Values are only ever added; see docs/database.md.
+// Values are only ever added: removing or renaming one needs its own migration plan.
 
 export const applicationStatusEnum = pgEnum(
   "application_status",

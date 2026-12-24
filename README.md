@@ -2,23 +2,11 @@
 
 [![CI](https://github.com/TanhimMalik/trackr/actions/workflows/ci.yml/badge.svg)](https://github.com/TanhimMalik/trackr/actions/workflows/ci.yml)
 
-Trackr is an automatic job application tracker. Connect your browser and inbox once, and your job search organizes itself: applications are captured when you submit them, recruiting emails are classified and matched to the right application, and statuses update with a full, explainable history.
+Trackr is an automatic job application tracker. Connect your browser and inbox once, and your job search organizes itself: applications are captured when you submit them, recruiting emails are classified and matched to the right application, and statuses update with a full, explainable history. Upload a resume and each job is scored for how well it fits, with the posting's own words behind every point.
 
 **Live demo:** [trackr-coral-gamma.vercel.app/demo](https://trackr-coral-gamma.vercel.app/demo) opens a private workspace with sample data. No sign-up needed.
 
-> **Status:** Complete for its planned scope: the tracker with an event history, the browser extension, Gmail sync with a measured Claude fallback, automation and privacy controls, and a daily scheduled sync. See the [delivery phases](docs/product-spec.md#17-delivery-phases) and [how it was built](#how-it-was-built).
-
-## Documentation
-
-| Document                                       | Contents                                                                 |
-| ---------------------------------------------- | ------------------------------------------------------------------------ |
-| [Product specification](docs/product-spec.md)  | What Trackr does and why: flows, statuses, surfaces, acceptance criteria |
-| [Architecture](docs/architecture.md)           | System design, layering, event processing, matching, security, testing   |
-| [Database](docs/database.md)                   | Schema, enums, constraints, migrations and retention                     |
-| [Email pipeline](docs/email-pipeline.md)       | Gmail sync, relevance filtering, classification and automation decisions |
-| [Browser extension](docs/browser-extension.md) | Extension architecture, platform detectors, authentication and API       |
-| [Job fit scoring](docs/fit-scoring.md)         | Resume profile, the scoring rubric, its limits and cost                  |
-| [Design system](docs/design-system.md)         | Visual language, layout, components and accessibility                    |
+[Architecture](docs/architecture.md) explains how it works.
 
 ## Tech stack
 
@@ -36,8 +24,8 @@ apps/
   web/          Next.js application (UI, server actions, API routes, services)
   extension/    Chrome extension (Manifest V3) that records applications as you submit them
 packages/
-  domain/       Shared, framework-free domain logic: statuses, events, matching, schemas
-docs/           Product and engineering documentation
+  domain/       Shared, framework-free domain logic: statuses, events, matching, fit scoring, schemas
+docs/           Architecture
 ```
 
 ## Getting started
@@ -85,7 +73,7 @@ The extension adds applications as you submit them on Greenhouse, Lever and Ashb
 pnpm --filter @trackr/extension build
 ```
 
-Then open `chrome://extensions`, turn on Developer mode, choose **Load unpacked** and select `apps/extension/dist`. Open the extension's popup and choose **Connect account**. Use `pnpm --filter @trackr/extension dev` to build against a local server on port 3000 instead. See [docs/browser-extension.md](docs/browser-extension.md).
+Then open `chrome://extensions`, turn on Developer mode, choose **Load unpacked** and select `apps/extension/dist`. Open the extension's popup and choose **Connect account**. Use `pnpm --filter @trackr/extension dev` to build against a local server on port 3000 instead.
 
 ## Connecting Gmail
 
@@ -101,7 +89,7 @@ Gmail is optional: without credentials, Integrations shows it as not set up. To 
 
 To sync every day without pressing **Sync now**, set `CRON_SECRET` (`openssl rand -hex 32`) in the deployment's environment variables. `apps/web/vercel.json` schedules `/api/cron/gmail-sync` daily at 12:00 UTC (the free plan allows one run a day); it reads new mail for every connected account, least recently synced first, within the function's time limit.
 
-Optionally, set `ANTHROPIC_API_KEY` too (Anthropic Console → API Keys, scoped to a workspace, with a monthly spend limit). Emails the rules can't settle then go to Claude Haiku 5.5; without it, sync runs on rules alone.
+Optionally, set `ANTHROPIC_API_KEY` too (Anthropic Console → API Keys, scoped to a workspace, with a monthly spend limit). Emails the rules can't settle then go to Claude Haiku 5.5, and job fit scoring turns on; without it, sync runs on rules alone and fit scoring is off.
 
 While the app is in testing, Google lets only the listed test users connect and ends access every 7 days; Trackr then asks to reconnect. `gmail.readonly` is a restricted scope, so opening Gmail to everyone requires Google's verification and a security assessment.
 
@@ -128,31 +116,23 @@ Share `https://<deployment>/demo` to open a demo workspace in one click.
 
 ## How it was built
 
-**Specification first.** Before any code, the [product spec](docs/product-spec.md), [architecture](docs/architecture.md), [database](docs/database.md), [email pipeline](docs/email-pipeline.md) and [extension](docs/browser-extension.md) documents set the model: every change to an application is an append-only event, and its status is derived from them. That one decision is what makes automatic updates explainable and undoable.
+**Events, not a status column.** Every change to an application is an append-only event, and its status is worked out from them. That one decision is what makes automatic updates explainable and undoable.
 
-**Small milestones, each shippable.** The work ran as 34 milestones in 8 phases: foundation, events and history, the extension, Gmail, measured classification, controls and privacy, polish, and wrap-up. Each milestone ended with tests, type checks and lint passing and, from the first deploy on, went to production. A public demo came early, so the product could be tried at every stage without an account.
+**Rules first, then a model where measurements showed a gap.** Email is classified by deterministic rules, which are cheap, fast and testable. Claude was added only after a labeled benchmark of a real inbox showed where the rules fell short, and it only sees what they can't settle.
 
-**Rules first, then a model where measurements showed a gap.** Email is classified by deterministic rules, which are cheap, fast and testable. The language model was added only after a labeled benchmark of a real inbox showed where the rules fell short, and it only sees what the rules can't settle. Its answers are capped below the automatic threshold, its quoted evidence must appear in the email, and offers and rejections it finds alone always wait for the person.
+**A real inbox changed the design.** The first sync of a real inbox found 11 applications; after the fixes, the same 90 days produced 65. Sync now reads oldest first, so rejections don't arrive before the applications they close, and dates decide which application an email belongs to.
 
-**A real inbox changed the design.** The first sync of a real inbox found 11 applications; after the fixes, the same 90 days produced 65. What it taught, now in [the routing rules](docs/email-pipeline.md#stage-8-automation-decision):
-
-- Patterns that only matched when the subject was the whole message, and confirmations that scored just under the bar to create an application.
-- Reading newest first meant rejections arrived before the applications they closed, so sync now reads oldest first and looks again at unresolved email after each run.
-- Each application gets one confirmation, and dates decide which application an email belongs to: an assessment after a rejection is a new application, not a reopened one.
-- Hiring platforms' names (SHL, Workable) are not companies, and job-board recommendations, card "offers" and school admissions are not job news.
-
-**Tested at every level.** Pure domain logic has unit tests (327). Services run against an in-memory Postgres (PGlite) in integration tests (399), including Gmail sync against a fake Gmail and the model fallback against a fake model. Six Playwright tests drive the demo in a real browser and scan each page with axe. The email benchmark measures the classifier on real, hand-labeled email that never leaves the machine.
+**Tested at every level.** Domain logic and the extension have unit tests. Services run against an in-memory Postgres (PGlite), with a fake Gmail and a fake model. Playwright drives the demo in a real browser and scans each page with axe.
 
 **Known limits.**
 
 - Gmail access runs in Google's testing mode: listed test users only, and access ends every 7 days. Opening it up needs Google's verification and a security assessment.
-- Sync is pull-based, in bounded batches, on a button and a daily schedule; there is no background queue or push notifications from Gmail.
-- The accuracy numbers come from one person's inbox, without interviews or offers in it.
+- Sync runs on a button and a daily schedule; there are no push notifications from Gmail.
 - The extension installs from the repository rather than the Chrome Web Store.
 
 ## Email classification accuracy
 
-Measured on one real inbox, labeled by hand: 202 messages, split by message id into a half for tuning and a held-out half for measuring. These are the held-out 103. Details and caveats in [the email pipeline doc](docs/email-pipeline.md#measuring-accuracy-phase-5).
+Measured on one real inbox, labeled by hand: 202 messages, split by message id into a half for tuning and a held-out half for measuring. These are the held-out 103.
 
 | Measure                          | Rules (first version) | Rules (now) | Rules + Claude Haiku 5.5 |
 | -------------------------------- | --------------------- | ----------- | ------------------------ |
@@ -162,7 +142,7 @@ Measured on one real inbox, labeled by hand: 202 messages, split by message id i
 | Confident wrong updates          | 4                     | 2           | 2                        |
 | Model calls / cost per call      | –                     | –           | 10 of 103 / $0.0003      |
 
-Claude only sees the emails the rules can't settle, never anything else about the user, and its answers are capped: rejections and offers it finds on its own always wait for the person to confirm.
+The inbox had no interviews or offers in it, so those rest on fictional test emails alone. Half of the rejections in the held-out half were missed, with or without the model. The rules were also tuned on this inbox before the split, which flatters them.
 
 ## Scripts
 
