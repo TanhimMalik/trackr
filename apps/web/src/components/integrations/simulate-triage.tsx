@@ -106,7 +106,7 @@ export function SimulateTriage({
   return (
     <div className="grid grid-cols-1 gap-4 p-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <div className="space-y-2">
-        <p className="text-[0.8125rem] font-medium text-muted-foreground">
+        <p className="text-xs font-medium text-muted-foreground">
           Tabs open in this window
         </p>
         <ul className="divide-y rounded-lg border bg-background">
@@ -117,7 +117,7 @@ export function SimulateTriage({
                 aria-hidden="true"
               />
               <div className="min-w-0">
-                <p className="truncate text-[0.8125rem]">{tab.title}</p>
+                <p className="truncate text-xs">{tab.title}</p>
                 <p className="truncate text-xs text-muted-foreground">
                   {tab.site}
                 </p>
@@ -178,14 +178,14 @@ export function SimulateTriage({
                       · {item.jobTitle}
                     </span>
                   </p>
-                  <p className="text-[0.8125rem] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     {item.fit.summary}
                   </p>
                 </div>
                 {item.applicationId ? (
                   <Link
                     href={`/applications/${item.applicationId}`}
-                    className="shrink-0 rounded-md border px-1.5 py-0.5 text-xs font-medium text-primary-text"
+                    className="shrink-0 rounded-md border px-1.5 py-0.5 text-xs font-medium text-foreground"
                   >
                     In Trackr
                   </Link>
@@ -225,7 +225,7 @@ export function SimulateTriage({
                   : "Close"}
             </Button>
           </div>
-          <p className="text-[0.8125rem] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             These scores were worked out ahead of time against the demo&apos;s
             sample resume. In the extension, Claude scores each posting as you
             triage.

@@ -6,6 +6,7 @@ import { useActionState, useId } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Notice } from "@/components/ui/notice";
 import type { AuthFormState } from "@/lib/auth/forms";
 import { signIn, signUp } from "@/server/auth/actions";
 
@@ -92,14 +93,7 @@ export function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
     <form action={formAction} noValidate className="space-y-4">
       {next && <input type="hidden" name="next" value={next} />}
 
-      {state?.error && (
-        <p
-          role="alert"
-          className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-destructive"
-        >
-          {state.error}
-        </p>
-      )}
+      {state?.error && <Notice>{state.error}</Notice>}
 
       {mode === "sign-up" && (
         <Field
@@ -136,10 +130,7 @@ export function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
 
       <p className="text-center text-muted-foreground">
         {copy.switchPrompt}{" "}
-        <Link
-          href={switchHref}
-          className="font-medium text-primary-text underline-offset-4 hover:underline"
-        >
+        <Link href={switchHref} className="font-medium link">
           {copy.switchLabel}
         </Link>
       </p>

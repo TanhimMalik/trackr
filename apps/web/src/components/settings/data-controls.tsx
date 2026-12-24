@@ -163,10 +163,7 @@ function DeleteAccountDialog({
               aria-describedby={error ? `${id}-error` : undefined}
             />
             {error && (
-              <p
-                id={`${id}-error`}
-                className="text-[0.8125rem] text-destructive"
-              >
+              <p id={`${id}-error`} className="text-xs text-destructive">
                 {error}
               </p>
             )}

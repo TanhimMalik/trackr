@@ -15,10 +15,12 @@ export function DateText({
   date,
   relative = false,
   className,
+  style,
 }: {
   date: Date;
   relative?: boolean;
   className?: string;
+  style?: React.CSSProperties;
 }) {
   const mounted = useMounted();
   const timeZone = mounted ? undefined : "UTC";
@@ -31,6 +33,7 @@ export function DateText({
       dateTime={date.toISOString()}
       title={mounted ? date.toLocaleString() : undefined}
       className={className}
+      style={style}
       suppressHydrationWarning
     >
       {text}

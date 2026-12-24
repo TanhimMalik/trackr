@@ -34,7 +34,7 @@ export function ApplicationSummary({
           </p>
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-2 text-[0.8125rem] text-muted-foreground">
+      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
         <StatusBadge status={application.status} />
         {application.appliedAt && (
           <span>

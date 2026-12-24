@@ -54,7 +54,7 @@ export async function UpNext({ agenda }: { agenda: Promise<Agenda> }) {
                 {INTERVIEW_TYPE_LABELS[interview.interviewType]} ·{" "}
                 {interview.companyName}
               </span>
-              <span className="block text-[0.8125rem] text-muted-foreground">
+              <span className="block text-xs text-muted-foreground">
                 <DateTimeText date={interview.at} withZone /> ·{" "}
                 {interview.jobTitle}
               </span>
@@ -69,7 +69,7 @@ export async function UpNext({ agenda }: { agenda: Promise<Agenda> }) {
               <span className="block truncate font-medium">
                 Follow up with {followUp.companyName}
               </span>
-              <span className="block text-[0.8125rem] text-muted-foreground">
+              <span className="block text-xs text-muted-foreground">
                 No reply yet · due <DateText date={followUp.dueAt} relative />
               </span>
             </Row>
@@ -84,7 +84,7 @@ export async function UpNext({ agenda }: { agenda: Promise<Agenda> }) {
                   ? "1 item to review"
                   : `${reviews} items to review`}
               </span>
-              <span className="block text-[0.8125rem] text-muted-foreground">
+              <span className="block text-xs text-muted-foreground">
                 Trackr wasn&apos;t sure and is asking you
               </span>
             </Row>

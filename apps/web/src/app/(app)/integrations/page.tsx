@@ -68,7 +68,7 @@ export default async function IntegrationsPage({
           className="rounded-xl border border-primary/30 bg-card"
         >
           <div className="flex items-start gap-3 border-b p-4">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary-text">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent text-foreground">
               <Sparkles className="size-4" aria-hidden="true" />
             </span>
             <div className="space-y-0.5">
@@ -98,7 +98,7 @@ export default async function IntegrationsPage({
           className="rounded-xl border border-primary/30 bg-card"
         >
           <div className="flex items-start gap-3 border-b p-4">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary-text">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent text-foreground">
               <ListFilter className="size-4" aria-hidden="true" />
             </span>
             <div className="space-y-0.5">
@@ -129,7 +129,7 @@ export default async function IntegrationsPage({
           className="rounded-xl border border-primary/30 bg-card"
         >
           <div className="flex items-start gap-3 border-b p-4">
-            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary-text">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent text-foreground">
               <Inbox className="size-4" aria-hidden="true" />
             </span>
             <div className="space-y-0.5">
@@ -168,7 +168,7 @@ export default async function IntegrationsPage({
         className="rounded-xl border bg-card"
       >
         <div className="flex items-start gap-3 border-b p-4">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary-text">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent text-foreground">
             <Puzzle className="size-4" aria-hidden="true" />
           </span>
           <div className="space-y-0.5">
@@ -184,7 +184,7 @@ export default async function IntegrationsPage({
               href={INSTALL_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-[0.8125rem] text-primary-text underline-offset-4 hover:underline"
+              className="inline-flex items-center gap-1 text-xs link"
             >
               How to install it
               <ExternalLink className="size-3" aria-hidden="true" />

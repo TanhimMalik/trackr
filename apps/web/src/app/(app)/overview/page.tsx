@@ -80,10 +80,7 @@ export default async function OverviewPage({
             <h2 id="overview-applications" className="font-semibold">
               Applications
             </h2>
-            <Link
-              href="/applications"
-              className="text-[0.8125rem] text-primary-text underline-offset-4 hover:underline"
-            >
+            <Link href="/applications" className="text-xs link">
               View all
             </Link>
           </div>

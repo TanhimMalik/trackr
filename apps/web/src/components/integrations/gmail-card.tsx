@@ -14,6 +14,7 @@ import {
 import { DateText } from "@/components/date-text";
 import { ConfirmDeleteDialog } from "@/components/forms/confirm-delete-dialog";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 
 export type GmailCardState =
   | { kind: "unavailable" }
@@ -160,7 +161,7 @@ export function GmailCard({
       className="rounded-xl border bg-card"
     >
       <div className="flex items-start gap-3 border-b p-4">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary-text">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent text-foreground">
           <Mail className="size-4" aria-hidden="true" />
         </span>
         <div className="min-w-0 flex-1 space-y-0.5">
@@ -178,16 +179,9 @@ export function GmailCard({
       </div>
 
       {message && (
-        <p
-          role={message.tone === "error" ? "alert" : "status"}
-          className={
-            message.tone === "error"
-              ? "border-b bg-destructive/10 px-4 py-2.5 text-destructive"
-              : "border-b bg-success/10 px-4 py-2.5 text-success"
-          }
-        >
+        <Notice tone={message.tone} className="rounded-none border-b px-4">
           {message.text}
-        </p>
+        </Notice>
       )}
 
       <div className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
@@ -292,7 +286,7 @@ function GmailStatus({ state }: { state: GmailCardState }) {
         <p className="truncate font-medium">
           Connected{state.email ? ` as ${state.email}` : ""}
         </p>
-        <p className="text-[0.8125rem] text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           {state.lastSyncedAt ? (
             <>
               Last checked <DateText date={state.lastSyncedAt} relative />
@@ -304,7 +298,7 @@ function GmailStatus({ state }: { state: GmailCardState }) {
           ) : null}
         </p>
         {state.lastErrorCode === "gmail_unavailable" && (
-          <p className="flex items-start gap-1.5 text-[0.8125rem] text-warning">
+          <p className="flex items-start gap-1.5 text-xs text-now">
             <TriangleAlert
               className="mt-0.5 size-3.5 shrink-0"
               aria-hidden="true"
@@ -314,7 +308,7 @@ function GmailStatus({ state }: { state: GmailCardState }) {
           </p>
         )}
         {state.modelRetries > 0 && (
-          <p className="flex items-start gap-1.5 text-[0.8125rem] text-warning">
+          <p className="flex items-start gap-1.5 text-xs text-now">
             <TriangleAlert
               className="mt-0.5 size-3.5 shrink-0"
               aria-hidden="true"
@@ -330,7 +324,7 @@ function GmailStatus({ state }: { state: GmailCardState }) {
   }
   if (state.status === "ERROR") {
     return (
-      <p className="flex items-start gap-2 text-warning">
+      <p className="flex items-start gap-2 text-now">
         <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
         {state.lastErrorCode === "gmail_api_disabled"
           ? "The Gmail API isn't enabled for this app's Google Cloud project. Enable it, then try again."
@@ -340,7 +334,7 @@ function GmailStatus({ state }: { state: GmailCardState }) {
   }
   if (state.status === "NEEDS_REAUTH") {
     return (
-      <p className="flex items-start gap-2 text-warning">
+      <p className="flex items-start gap-2 text-now">
         <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
         Google ended Trackr&apos;s access. Reconnect to keep applications up to
         date.

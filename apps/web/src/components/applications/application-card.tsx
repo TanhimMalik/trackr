@@ -81,7 +81,7 @@ export function ApplicationCard({
           </p>
           <p
             className={cn(
-              "line-clamp-2 text-[0.8125rem] leading-5 break-words",
+              "line-clamp-2 text-xs leading-5 break-words",
               // A step above the metadata; a role the email didn't name, below it.
               item.jobTitle === PLACEHOLDER_JOB_TITLE
                 ? "text-muted-foreground italic"

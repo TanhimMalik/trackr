@@ -16,6 +16,7 @@ import { FormField } from "@/components/forms/form-field";
 import { optionsFrom, SelectField } from "@/components/forms/select-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Notice } from "@/components/ui/notice";
 import { Textarea } from "@/components/ui/textarea";
 import {
   appliedDateToIso,
@@ -97,12 +98,7 @@ export function ApplicationForm({
     <form onSubmit={handleSubmit} noValidate className="flex min-h-0 flex-col">
       <div className="grid gap-4 overflow-y-auto px-5 py-4 sm:grid-cols-2">
         {state && !state.ok && state.error && (
-          <p
-            role="alert"
-            className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-destructive sm:col-span-2"
-          >
-            {state.error}
-          </p>
+          <Notice className="sm:col-span-2">{state.error}</Notice>
         )}
 
         <FormField label="Company" error={errors.companyName}>

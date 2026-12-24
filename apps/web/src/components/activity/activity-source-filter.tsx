@@ -28,11 +28,7 @@ export function ActivitySourceFilter({ source }: { source: ActivitySource }) {
       aria-label="Show"
     >
       {ACTIVITY_SOURCES.map((value) => (
-        <ToggleGroupItem
-          key={value}
-          value={value}
-          className="data-[state=on]:bg-primary-soft data-[state=on]:text-primary-text"
-        >
+        <ToggleGroupItem key={value} value={value}>
           {ACTIVITY_SOURCE_LABELS[value]}
         </ToggleGroupItem>
       ))}

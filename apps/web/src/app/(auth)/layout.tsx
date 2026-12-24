@@ -15,13 +15,9 @@ export default function AuthLayout({
           <span className="text-base font-semibold tracking-tight">Trackr</span>
         </Link>
         <main className="rounded-xl border bg-card p-6">{children}</main>
-        <p className="text-center text-[0.8125rem] text-muted-foreground">
+        <p className="text-center text-xs text-muted-foreground">
           Just looking around?{" "}
-          <Link
-            href={DEMO_PATH}
-            prefetch={false}
-            className="font-medium text-primary-text underline-offset-4 hover:underline"
-          >
+          <Link href={DEMO_PATH} prefetch={false} className="font-medium link">
             Try the demo
           </Link>
         </p>

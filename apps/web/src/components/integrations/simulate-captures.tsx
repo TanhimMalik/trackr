@@ -55,7 +55,7 @@ function CaptureRow({
     <li className="flex items-center gap-3 px-4 py-3">
       <div className="min-w-0 flex-1">
         <p className="font-medium">{capture.title}</p>
-        <p className="truncate text-[0.8125rem] text-muted-foreground">
+        <p className="truncate text-xs text-muted-foreground">
           {capture.description}
         </p>
       </div>

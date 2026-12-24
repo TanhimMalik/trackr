@@ -1,9 +1,10 @@
 "use client";
 
-import { CircleCheck, TriangleAlert } from "lucide-react";
+import { CircleCheck } from "lucide-react";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import { authorizeExtensionAction } from "./actions";
 
 type ChromeRuntime = {
@@ -88,17 +89,10 @@ export function ConnectExtension({
         </p>
       </div>
       {state === "failed" && (
-        <p
-          role="alert"
-          className="flex gap-2 rounded-lg bg-destructive/10 px-3 py-2 text-destructive"
-        >
-          <TriangleAlert
-            className="mt-0.5 size-4 shrink-0"
-            aria-hidden="true"
-          />
+        <Notice>
           Couldn&apos;t reach the extension. Make sure it&apos;s installed in
           this browser, then open Connect account from its popup again.
-        </p>
+        </Notice>
       )}
       <div className="flex flex-col gap-2">
         <Button onClick={authorize} disabled={pending}>

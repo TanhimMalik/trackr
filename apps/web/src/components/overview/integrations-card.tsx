@@ -10,7 +10,7 @@ type State = { label: string; tone: "good" | "warning" | "neutral" };
 
 const DOT: Record<State["tone"], string> = {
   good: "bg-success",
-  warning: "bg-warning",
+  warning: "bg-now",
   neutral: "bg-status-neutral",
 };
 
@@ -90,7 +90,7 @@ export async function IntegrationsCard({
                     {row.state.label}
                   </span>
                 </span>
-                <span className="block text-[0.8125rem] text-muted-foreground">
+                <span className="block text-xs text-muted-foreground">
                   {row.description}
                 </span>
               </span>

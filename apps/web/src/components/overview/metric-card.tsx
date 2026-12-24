@@ -86,7 +86,7 @@ export function MetricCard({
         <span className="flex size-8 items-center justify-center rounded-lg bg-muted text-muted-foreground [&_svg]:size-4">
           {icon}
         </span>
-        <h3 className="text-[0.8125rem] text-muted-foreground">{label}</h3>
+        <h3 className="text-xs text-muted-foreground">{label}</h3>
       </div>
       <div className="flex items-end justify-between gap-3">
         <p className="text-[1.625rem] leading-none font-semibold tracking-tight tabular-nums">

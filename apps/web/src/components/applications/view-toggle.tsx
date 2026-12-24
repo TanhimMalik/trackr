@@ -33,17 +33,11 @@ export function ViewToggle({ view }: { view: ApplicationsView }) {
       onValueChange={select}
       aria-label="View"
     >
-      <ToggleGroupItem
-        value="board"
-        className="data-[state=on]:bg-primary-soft data-[state=on]:text-primary-text"
-      >
+      <ToggleGroupItem value="board">
         <Columns3 />
         Board
       </ToggleGroupItem>
-      <ToggleGroupItem
-        value="table"
-        className="data-[state=on]:bg-primary-soft data-[state=on]:text-primary-text"
-      >
+      <ToggleGroupItem value="table">
         <Rows3 />
         Table
       </ToggleGroupItem>

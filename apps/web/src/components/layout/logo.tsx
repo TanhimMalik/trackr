@@ -8,15 +8,9 @@ export function LogoMark({ className }: { className?: string }) {
       aria-hidden="true"
       className={cn("size-6 shrink-0", className)}
     >
-      <rect width="24" height="24" rx="6" className="fill-primary" />
-      <path
-        d="M6.5 15.5 10 12l2.75 2.75L17.5 10"
-        fill="none"
-        stroke="white"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      <path d="M0 10.5h9v3H0z" className="fill-status-neutral" />
+      <path d="M9 8h9v8H9z" className="fill-foreground" />
+      <path d="M20.5 4H23v16h-2.5z" className="fill-now" />
     </svg>
   );
 }

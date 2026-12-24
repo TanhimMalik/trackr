@@ -22,10 +22,7 @@ export async function RecentAutomation({ userId }: { userId: string }) {
       id={ID}
       title={TITLE}
       action={
-        <Link
-          href="/activity?source=automatic"
-          className="text-[0.8125rem] text-primary-text underline-offset-4 hover:underline"
-        >
+        <Link href="/activity?source=automatic" className="text-xs link">
           View all
         </Link>
       }

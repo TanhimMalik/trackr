@@ -47,7 +47,7 @@ function ExternalLink({ href, children }: { href: string; children: string }) {
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="block truncate text-primary-text underline-offset-4 hover:underline"
+      className="block truncate link"
     >
       {children}
     </a>
@@ -135,18 +135,15 @@ export async function ApplicationDetail({
       </header>
 
       {reviews.some((review) => review.kind === "POSSIBLE_DUPLICATE") && (
-        <div className="flex items-center gap-3 rounded-xl border border-warning/40 bg-warning/10 px-4 py-3">
-          <GitMerge
-            className="size-4 shrink-0 text-warning"
-            aria-hidden="true"
-          />
+        <div className="flex items-center gap-3 rounded-xl border border-now/40 bg-now/10 px-4 py-3">
+          <GitMerge className="size-4 shrink-0 text-now" aria-hidden="true" />
           <p className="min-w-0 flex-1">
             This may be a duplicate of another {application.companyName}{" "}
             application.
           </p>
           <Link
             href="/activity?tab=review"
-            className="shrink-0 font-medium text-primary-text underline-offset-4 hover:underline"
+            className="shrink-0 font-medium link"
           >
             Review
           </Link>

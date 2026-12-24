@@ -35,7 +35,7 @@ import {
 } from "@/lib/applications/filters";
 import { SELECTABLE_STATUSES } from "@/lib/applications/input";
 import { cn } from "@/lib/utils";
-import { StatusDot } from "./status-badge";
+import { StatusMark } from "./status-badge";
 
 const ANY = "any";
 
@@ -84,10 +84,7 @@ function FilterButton({
     <Button
       variant="outline"
       size="sm"
-      className={cn(
-        active && "border-primary/40 bg-primary-soft text-primary-text",
-        className,
-      )}
+      className={cn(active && "border-foreground bg-accent", className)}
       {...props}
     >
       {label}
@@ -215,7 +212,7 @@ export function ApplicationsToolbar({
                         })
                       }
                     >
-                      <StatusDot status={stage.statuses[0]!} />
+                      <StatusMark status={stage.statuses[0]!} />
                       {stage.label}
                       {stage.statuses.length > 1 && (
                         <span className="ml-auto text-xs text-muted-foreground">

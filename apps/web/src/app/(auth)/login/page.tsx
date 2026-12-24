@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AuthForm } from "@/components/auth/auth-form";
+import { Notice } from "@/components/ui/notice";
 
 export const metadata: Metadata = { title: "Sign in" };
 
@@ -15,13 +16,10 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         </p>
       </div>
       {error === "confirmation" && (
-        <p
-          role="alert"
-          className="rounded-lg border border-warning/30 bg-warning/5 px-3 py-2"
-        >
+        <Notice>
           That confirmation link is invalid or has expired. Sign in, or create
           your account again to get a new link.
-        </p>
+        </Notice>
       )}
       <AuthForm
         mode="sign-in"

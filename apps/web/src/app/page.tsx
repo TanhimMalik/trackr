@@ -81,7 +81,7 @@ export default async function LandingPage({ searchParams }: PageProps<"/">) {
           {notice && (
             <p
               role="status"
-              className="mx-auto mb-8 w-fit rounded-lg border bg-muted/60 px-3 py-1.5 text-[0.8125rem] text-muted-foreground"
+              className="mx-auto mb-8 w-fit rounded-lg border bg-muted/60 px-3 py-1.5 text-xs text-muted-foreground"
             >
               {notice}
             </p>
@@ -127,7 +127,7 @@ export default async function LandingPage({ searchParams }: PageProps<"/">) {
                   <Icon className="size-4" aria-hidden="true" />
                 </span>
                 <h3 className="mt-3 font-semibold">{title}</h3>
-                <p className="mt-1 text-[0.8125rem] text-muted-foreground">
+                <p className="mt-1 text-xs text-muted-foreground">
                   {description}
                 </p>
               </li>

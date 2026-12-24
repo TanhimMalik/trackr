@@ -83,7 +83,7 @@ export function EmailReviewCard({ item }: { item: EmailReview }) {
               “{email.evidence}”
             </blockquote>
           )}
-          <p className="flex flex-wrap items-center gap-x-2 text-[0.8125rem] text-muted-foreground">
+          <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
             <DateText date={email.receivedAt} />
             {email.confidence !== null && (
               <span>· {Math.round(email.confidence * 100)}% sure</span>
@@ -93,7 +93,7 @@ export function EmailReviewCard({ item }: { item: EmailReview }) {
                 href={gmailUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-primary-text underline-offset-4 hover:underline"
+                className="inline-flex items-center gap-1 link"
               >
                 Open in Gmail
                 <ExternalLink className="size-3" aria-hidden="true" />

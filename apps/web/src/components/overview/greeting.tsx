@@ -31,7 +31,7 @@ export function Greeting({ name }: { name: string | null }) {
     >
       <div className="min-w-0 space-y-1">
         <h1
-          className="text-[1.375rem] leading-7 font-semibold tracking-tight"
+          className="text-2xl font-semibold tracking-tight"
           suppressHydrationWarning
         >
           {firstName ? `${greeting}, ${firstName}` : greeting}

@@ -175,7 +175,7 @@ function NotificationList({
               >
                 {item.title}
               </span>
-              <span className="flex gap-1 text-[0.8125rem] text-muted-foreground">
+              <span className="flex gap-1 text-xs text-muted-foreground">
                 {item.body && (
                   <>
                     <span className="truncate">{item.body}</span>

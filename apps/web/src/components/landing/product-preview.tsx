@@ -7,7 +7,7 @@ import {
 import { Mail, Puzzle } from "lucide-react";
 import { ApplicationCard } from "@/components/applications/application-card";
 import { CompanyAvatar } from "@/components/applications/company-avatar";
-import { StatusDot } from "@/components/applications/status-badge";
+import { StatusMark } from "@/components/applications/status-badge";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -172,7 +172,7 @@ export function ProductPreview({ now }: { now: Date }) {
               className="flex w-[15.5rem] shrink-0 flex-col gap-2 rounded-xl bg-column p-2"
             >
               <div className="flex items-center gap-2 px-1.5 pt-0.5">
-                <StatusDot status={column.status} />
+                <StatusMark status={column.status} />
                 <span className="font-medium">{column.label}</span>
                 <span className="rounded-md bg-background px-1.5 text-xs leading-5 text-muted-foreground tabular-nums">
                   {column.cards.length}

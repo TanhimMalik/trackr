@@ -68,12 +68,12 @@ function EmailRow({ email }: { email: SimulatedEmail }) {
               <span className="font-medium">{email.fromName}</span>
               <span className="text-muted-foreground"> · {email.subject}</span>
             </span>
-            <span className="block text-[0.8125rem] text-muted-foreground">
+            <span className="block text-xs text-muted-foreground">
               {email.expect}
             </span>
           </span>
         </summary>
-        <div className="mt-2 ml-5 space-y-2 rounded-md border bg-muted/40 p-3 text-[0.8125rem] whitespace-pre-line">
+        <div className="mt-2 ml-5 space-y-2 rounded-md border bg-muted/40 p-3 text-xs whitespace-pre-line">
           {email.body}
         </div>
       </details>

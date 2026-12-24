@@ -40,7 +40,7 @@ import { changeApplicationStatusAction } from "@/app/(app)/applications/actions"
 import { cn } from "@/lib/utils";
 import { ApplicationCard, type BoardItem } from "./application-card";
 import { ApplicationRowActions } from "./application-row-actions";
-import { StatusDot } from "./status-badge";
+import { StatusMark } from "./status-badge";
 import { withUndo } from "./undo-event";
 
 const columnLabel = (id: unknown) =>
@@ -172,7 +172,7 @@ function Column({
           isOver && "bg-primary/10 ring-2 ring-primary/40",
         )}
       >
-        <StatusDot status={column.dropStatus} />
+        <StatusMark status={column.dropStatus} />
         <span className="text-xs text-muted-foreground tabular-nums">0</span>
         <h2 className="font-medium text-muted-foreground [writing-mode:vertical-rl]">
           {column.label}
@@ -193,7 +193,7 @@ function Column({
       )}
     >
       <header className="flex items-center gap-2 px-1.5 pt-0.5">
-        <StatusDot status={column.dropStatus} />
+        <StatusMark status={column.dropStatus} />
         <h2 className="font-medium">{column.label}</h2>
         <span className="rounded-md bg-background px-1.5 text-xs leading-5 text-muted-foreground tabular-nums">
           {items.length}

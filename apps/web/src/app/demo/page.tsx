@@ -26,7 +26,7 @@ export default function DemoPage() {
       <StartDemoButton autoStart label="Open the demo" />
       <Link
         href="/"
-        className="text-[0.8125rem] text-muted-foreground underline-offset-4 hover:underline"
+        className="text-xs text-muted-foreground underline-offset-4 hover:underline"
       >
         Learn about Trackr first
       </Link>

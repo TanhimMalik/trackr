@@ -69,7 +69,7 @@ export function FunnelCard({
         </p>
       ) : (
         <>
-          <p className="-mt-1 mb-3 text-[0.8125rem] text-muted-foreground">
+          <p className="-mt-1 mb-3 text-xs text-muted-foreground">
             {period === "all"
               ? "Every application sent, and how far each has got."
               : `Applications sent in the ${FUNNEL_PERIODS[period].label.toLowerCase()}, and how far they've got so far.`}

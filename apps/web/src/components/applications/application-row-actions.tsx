@@ -27,7 +27,7 @@ import {
   EditApplicationDialog,
 } from "./application-dialogs";
 import type { ApplicationFormDefaults } from "./application-form";
-import { StatusDot } from "./status-badge";
+import { StatusMark } from "./status-badge";
 import { useChangeStatus } from "./use-change-status";
 
 export function ApplicationRowActions({
@@ -81,7 +81,7 @@ export function ApplicationRowActions({
               >
                 {SELECTABLE_STATUSES.map((option) => (
                   <DropdownMenuRadioItem key={option} value={option}>
-                    <StatusDot status={option} />
+                    <StatusMark status={option} />
                     {APPLICATION_STATUS_LABELS[option]}
                   </DropdownMenuRadioItem>
                 ))}

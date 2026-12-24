@@ -32,7 +32,7 @@ export function ActivityTabs({
         >
           {label}
           {id === "review" && reviewCount > 0 && (
-            <span className="rounded-full bg-primary-soft px-1.5 text-xs text-primary-text tabular-nums">
+            <span className="rounded-full bg-accent px-1.5 text-xs text-foreground tabular-nums">
               {reviewCount}
             </span>
           )}

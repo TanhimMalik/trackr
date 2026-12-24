@@ -90,10 +90,7 @@ function ContactRow({ contact }: { contact: Contact }) {
           {contact.email && (
             <>
               {" · "}
-              <a
-                href={`mailto:${contact.email}`}
-                className="text-primary-text underline-offset-4 hover:underline"
-              >
+              <a href={`mailto:${contact.email}`} className="link">
                 {contact.email}
               </a>
             </>

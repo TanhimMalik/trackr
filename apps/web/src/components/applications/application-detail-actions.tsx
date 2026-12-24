@@ -33,7 +33,7 @@ import {
 } from "./application-dialogs";
 import type { ApplicationFormDefaults } from "./application-form";
 import { LogActivityDialog } from "./log-activity-dialog";
-import { StatusDot } from "./status-badge";
+import { StatusMark } from "./status-badge";
 import { useChangeStatus } from "./use-change-status";
 
 /** Status, edit, posting and delete controls for the application detail view. */
@@ -81,7 +81,7 @@ export function ApplicationDetailActions({
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="outline" size="sm" disabled={pending}>
-              <StatusDot status={status} />
+              <StatusMark status={status} />
               {APPLICATION_STATUS_LABELS[status]}
               <ChevronDown className="text-muted-foreground" />
             </Button>
@@ -95,7 +95,7 @@ export function ApplicationDetailActions({
             >
               {SELECTABLE_STATUSES.map((option) => (
                 <DropdownMenuRadioItem key={option} value={option}>
-                  <StatusDot status={option} />
+                  <StatusMark status={option} />
                   {APPLICATION_STATUS_LABELS[option]}
                 </DropdownMenuRadioItem>
               ))}

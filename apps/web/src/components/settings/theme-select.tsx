@@ -21,11 +21,7 @@ export function ThemeSelect() {
       onValueChange={(value) => value && setTheme(value)}
     >
       {themeOptions.map(({ value, label, icon: Icon }) => (
-        <ToggleGroupItem
-          key={value}
-          value={value}
-          className="data-[state=on]:bg-primary-soft data-[state=on]:text-primary-text"
-        >
+        <ToggleGroupItem key={value} value={value}>
           <Icon />
           {label}
         </ToggleGroupItem>

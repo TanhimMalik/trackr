@@ -34,8 +34,7 @@ export function SidebarNav({
             aria-current={active ? "page" : undefined}
             className={cn(
               "flex h-8 items-center gap-2.5 rounded-md px-2.5 font-medium text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50",
-              active &&
-                "bg-primary-soft text-primary-text hover:bg-primary-soft hover:text-primary-text",
+              active && "bg-accent text-foreground hover:bg-accent",
               collapsible &&
                 "md:justify-center md:px-0 xl:justify-start xl:px-2.5",
             )}

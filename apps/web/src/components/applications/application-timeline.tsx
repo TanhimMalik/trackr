@@ -18,7 +18,7 @@ import {
   Undo2,
   Upload,
 } from "lucide-react";
-import { StatusDot } from "@/components/applications/status-badge";
+import { StatusMark } from "@/components/applications/status-badge";
 import { DateText } from "@/components/date-text";
 import {
   describeEvent,
@@ -96,7 +96,7 @@ function EmailExcerpt({ email }: { email: EmailPreview }) {
       ? email.evidence
       : email.snippet;
   return (
-    <div className="mt-1.5 space-y-0.5 rounded-md border bg-background px-2.5 py-2 text-[0.8125rem]">
+    <div className="mt-1.5 space-y-0.5 rounded-md border bg-background px-2.5 py-2 text-xs">
       <p className="flex items-baseline gap-2">
         <span className="min-w-0 flex-1 truncate">
           <span className="font-medium">
@@ -111,7 +111,7 @@ function EmailExcerpt({ email }: { email: EmailPreview }) {
             href={url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex shrink-0 items-center gap-1 text-primary-text underline-offset-4 hover:underline"
+            className="inline-flex shrink-0 items-center gap-1 link"
           >
             Open in Gmail
             <ExternalLink className="size-3" aria-hidden="true" />
@@ -185,10 +185,10 @@ export function ApplicationTimeline({ events }: { events: TimelineItem[] }) {
                 )}
                 {entry.transition && (
                   <span className={chip}>
-                    <StatusDot status={entry.transition.from} />
+                    <StatusMark status={entry.transition.from} />
                     {APPLICATION_STATUS_LABELS[entry.transition.from]}
                     <ArrowRight className="size-3" aria-label="to" />
-                    <StatusDot status={entry.transition.to} />
+                    <StatusMark status={entry.transition.to} />
                     {APPLICATION_STATUS_LABELS[entry.transition.to]}
                   </span>
                 )}

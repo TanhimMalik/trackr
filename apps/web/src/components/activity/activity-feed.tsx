@@ -8,7 +8,7 @@ import {
   SourceIcon,
 } from "@/components/applications/application-timeline";
 import { CompanyAvatar } from "@/components/applications/company-avatar";
-import { StatusDot } from "@/components/applications/status-badge";
+import { StatusMark } from "@/components/applications/status-badge";
 import { TimelineEventAction } from "@/components/applications/timeline-event-action";
 import { useMounted } from "@/hooks/use-mounted";
 import { groupByDay } from "@/lib/activity/activity";
@@ -101,10 +101,10 @@ function ActivityRow({ item, time }: { item: ActivityItem; time: string }) {
           </span>
           {entry.transition && (
             <span className={chip}>
-              <StatusDot status={entry.transition.from} />
+              <StatusMark status={entry.transition.from} />
               {APPLICATION_STATUS_LABELS[entry.transition.from]}
               <ArrowRight className="size-3" aria-label="to" />
-              <StatusDot status={entry.transition.to} />
+              <StatusMark status={entry.transition.to} />
               {APPLICATION_STATUS_LABELS[entry.transition.to]}
             </span>
           )}

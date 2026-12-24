@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { Notice } from "@/components/ui/notice";
 import {
   Dialog,
   DialogContent,
@@ -60,14 +61,7 @@ export function DialogForm({
   return (
     <form onSubmit={onSubmit} noValidate className="flex min-h-0 flex-col">
       <div className="grid gap-4 overflow-y-auto px-5 py-4 sm:grid-cols-2">
-        {formError && (
-          <p
-            role="alert"
-            className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-destructive sm:col-span-2"
-          >
-            {formError}
-          </p>
-        )}
+        {formError && <Notice className="sm:col-span-2">{formError}</Notice>}
         {children}
       </div>
       <div className="flex justify-end gap-2 border-t px-5 py-3">

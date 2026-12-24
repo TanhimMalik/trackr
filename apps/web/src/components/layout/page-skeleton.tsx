@@ -20,9 +20,7 @@ export function PageSkeleton({
       aria-label={`Loading ${title.toLowerCase()}`}
     >
       <div className="space-y-2">
-        <h1 className="text-[1.375rem] leading-7 font-semibold tracking-tight">
-          {title}
-        </h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
         <Skeleton className="h-4 w-64" />
       </div>
       {layout === "board" && (

@@ -19,10 +19,7 @@ export function SectionCard({
   return (
     <section
       aria-labelledby={id}
-      className={cn(
-        "flex min-w-0 flex-col rounded-xl border bg-card",
-        className,
-      )}
+      className={cn("flex min-w-0 flex-col rounded-md bg-card", className)}
     >
       <header className="flex min-h-12 items-center justify-between gap-3 px-4 pt-3 pb-2">
         <h2 id={id} className="font-semibold">

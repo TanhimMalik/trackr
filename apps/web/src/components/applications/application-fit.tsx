@@ -16,7 +16,7 @@ function Criterion({
     <li className="space-y-1 py-2.5">
       <div className="flex items-baseline justify-between gap-3">
         <p className="font-medium">{criterion.label}</p>
-        <p className="text-[0.8125rem] text-muted-foreground tabular-nums">
+        <p className="text-xs text-muted-foreground tabular-nums">
           {criterion.points} / {criterion.max}
         </p>
       </div>
@@ -33,14 +33,14 @@ function Criterion({
       <p className="text-muted-foreground">
         {criterion.reason}
         {!criterion.stated && (
-          <span className="text-[0.8125rem]">
+          <span className="text-xs">
             {" "}
             The posting doesn&apos;t say, so this scores low.
           </span>
         )}
       </p>
       {criterion.evidence && (
-        <p className="border-l-2 pl-2 text-[0.8125rem] text-muted-foreground">
+        <p className="border-l-2 pl-2 text-xs text-muted-foreground">
           “{criterion.evidence}”
         </p>
       )}
@@ -90,7 +90,7 @@ export function ApplicationFit({
           </ul>
           {fit.gaps.length > 0 && (
             <div className="space-y-1.5 border-t py-3">
-              <p className="text-[0.8125rem] font-medium">
+              <p className="text-xs font-medium">
                 Asked for, not on your resume
               </p>
               <ul className="flex flex-wrap gap-1.5">
@@ -106,7 +106,7 @@ export function ApplicationFit({
             </div>
           )}
           <div className="flex flex-wrap items-center justify-between gap-2 border-t py-3">
-            <p className="text-[0.8125rem] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {current
                 ? "Scored by Claude"
                 : "Your resume or preferences changed since this was scored"}
@@ -131,10 +131,7 @@ export function ApplicationFit({
           <p className="text-muted-foreground">
             {!hasProfile ? (
               <>
-                <Link
-                  href="/settings"
-                  className="font-medium text-primary-text underline-offset-4 hover:underline"
-                >
+                <Link href="/settings" className="font-medium link">
                   Add your resume
                 </Link>{" "}
                 to see how well this job fits you.

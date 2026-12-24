@@ -55,7 +55,7 @@ export function StartDemoButton({
         )}
       </Button>
       {state?.error && (
-        <p role="alert" className="text-[0.8125rem] text-destructive">
+        <p role="alert" className="text-xs text-destructive">
           {state.error}
         </p>
       )}

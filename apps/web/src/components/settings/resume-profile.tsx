@@ -238,7 +238,7 @@ export function ResumeProfileSettings({
     <div className="divide-y">
       <div className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex min-w-0 gap-3">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary-text">
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent text-foreground">
             <FileText className="size-4" aria-hidden="true" />
           </span>
           <div className="min-w-0 space-y-0.5">
@@ -249,7 +249,7 @@ export function ResumeProfileSettings({
                 ` · ${profile.yearsExperience} year${profile.yearsExperience === 1 ? "" : "s"} full-time`}
               {profile.education && ` · ${profile.education}`}
             </p>
-            <p className="text-[0.8125rem] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {isDemo ? (
                 "A sample resume for this demo."
               ) : (
@@ -279,7 +279,7 @@ export function ResumeProfileSettings({
       <div className="space-y-3 px-4 py-3">
         {bySource.map(({ evidence, names }) => (
           <div key={evidence} className="space-y-1.5">
-            <p className="text-[0.8125rem] font-medium">
+            <p className="text-xs font-medium">
               {SKILL_EVIDENCE_LABELS[evidence]}
               {evidence === "COURSE" && (
                 <span className="font-normal text-muted-foreground">
@@ -293,7 +293,7 @@ export function ResumeProfileSettings({
         ))}
         {profile.domains.length > 0 && (
           <div className="space-y-1.5">
-            <p className="text-[0.8125rem] font-medium">Industries</p>
+            <p className="text-xs font-medium">Industries</p>
             <Chips items={profile.domains} />
           </div>
         )}

@@ -26,7 +26,7 @@ export function DemoBanner({ lifetimeHours }: { lifetimeHours: number }) {
     <div
       role="region"
       aria-label="Demo workspace"
-      className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b bg-muted/60 px-4 py-2 text-[0.8125rem] md:px-6"
+      className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b bg-muted/60 px-4 py-2 text-xs md:px-6"
     >
       <FlaskConical
         className="size-4 shrink-0 text-muted-foreground"

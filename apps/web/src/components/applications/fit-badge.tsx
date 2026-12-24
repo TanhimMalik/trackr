@@ -3,9 +3,9 @@ import { cn } from "@/lib/utils";
 
 // Static class names so Tailwind can see them.
 const TONE: Record<FitLabel, string> = {
-  STRONG: "border-success/40 bg-success/10 text-success",
-  POSSIBLE: "border-primary/30 bg-primary-soft text-primary-text",
-  STRETCH: "bg-muted text-muted-foreground",
+  STRONG: "border-foreground",
+  POSSIBLE: "border-input",
+  STRETCH: "text-muted-foreground",
 };
 
 /** A fit score with its label. The words, not the color, carry the meaning. */
@@ -26,7 +26,7 @@ export function FitBadge({
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs font-medium tabular-nums",
+        "inline-flex shrink-0 items-center gap-1 rounded-md border px-1.5 py-0.5 font-condensed text-xs font-semibold tabular-nums",
         TONE[label],
         stale && "opacity-70",
         className,

@@ -186,7 +186,7 @@ function InterviewRow({
             href={interview.meetingUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-0.5 inline-flex items-center gap-1 text-[0.8125rem] text-primary-text underline-offset-4 hover:underline"
+            className="mt-0.5 inline-flex items-center gap-1 text-xs link"
           >
             Join link
             <ExternalLink className="size-3" aria-hidden="true" />
