@@ -15,32 +15,19 @@ export function LogoMark({ className }: { className?: string }) {
   );
 }
 
-/**
- * Logo linking to the overview. With `collapsible`, the wordmark hides on the
- * medium-width icon rail and reappears with the full sidebar.
- */
-export function Logo({
-  collapsible = false,
-  className,
-}: {
-  collapsible?: boolean;
-  className?: string;
-}) {
+/** Logo linking to the overview. */
+export function Logo({ className }: { className?: string }) {
   return (
     <Link
       href="/overview"
       className={cn(
-        "flex items-center gap-2 rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+        "flex min-w-0 items-center gap-2 rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
         className,
       )}
     >
       <LogoMark />
-      <span
-        className={cn(
-          "text-base font-semibold tracking-tight",
-          collapsible && "md:sr-only xl:not-sr-only",
-        )}
-      >
+      {/* On tablets a Gmail warning takes the wordmark's space. */}
+      <span className="truncate text-base font-semibold tracking-tight md:max-lg:group-has-data-failing/header:sr-only">
         Callback
       </span>
     </Link>

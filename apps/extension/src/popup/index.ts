@@ -55,7 +55,7 @@ function trackedNotice(
         className: "link",
         onclick: openTab(
           outcome === "POSSIBLE_DUPLICATE"
-            ? "/activity?tab=review"
+            ? "/review"
             : `/applications/${applicationId}`,
         ),
       },

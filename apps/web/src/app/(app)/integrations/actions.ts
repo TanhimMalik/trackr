@@ -96,7 +96,7 @@ export async function simulateCaptureAction(
     message: CAPTURE_MESSAGES[outcome](capture.companyName),
     href:
       outcome === "POSSIBLE_DUPLICATE"
-        ? "/activity?tab=review"
+        ? "/review"
         : `/applications/${applicationId}`,
   };
 }
@@ -108,7 +108,7 @@ export type SimulatedEmailResult =
 const EMAIL_MESSAGES: Record<MessageOutcome, string> = {
   applied: "Read it and updated the application.",
   created: "Read it and added the application to your board.",
-  review: "Not sure where it belongs, so it's waiting in Needs review.",
+  review: "Not sure where it belongs, so it's waiting in Review.",
   ignored: "Not about a job you applied to, so it was left alone.",
   skipped: "Already read.",
 };
@@ -135,7 +135,7 @@ export async function simulateEmailAction(
     message: EMAIL_MESSAGES[outcome],
     href:
       outcome === "review"
-        ? "/activity?tab=review"
+        ? "/review"
         : applicationId
           ? `/applications/${applicationId}`
           : null,
@@ -166,7 +166,7 @@ export async function simulateTriageSaveAction(
 export async function disconnectGmailAction(): Promise<ApplicationFormState> {
   const user = await requireUser();
   await disconnectGmail(user.id);
-  revalidatePath("/integrations");
+  revalidatePath("/", "layout");
   return {
     ok: true,
     message: "Gmail disconnected. Callback's access was revoked.",
@@ -196,7 +196,7 @@ export async function syncGmailAction(): Promise<GmailSyncState> {
     if (!result.hasMore) revalidatePath("/", "layout");
     return { ok: true, ...result };
   } catch (error) {
-    revalidatePath("/integrations");
+    revalidatePath("/", "layout");
     if (error instanceof GmailSyncBusyError) {
       return {
         ok: false,

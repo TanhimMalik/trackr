@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, CheckCheck } from "lucide-react";
+import { Bell, CheckCheck, Inbox, Plug } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import {
@@ -29,7 +29,6 @@ export function NotificationCenter({ unreadCount }: { unreadCount: number }) {
   const [markingAll, startMarkingAll] = useTransition();
 
   const unreadShown = items?.filter((item) => !item.readAt).length ?? 0;
-  const badge = unreadCount > 9 ? "9+" : String(unreadCount);
 
   function onOpenChange(next: boolean) {
     setOpen(next);
@@ -56,7 +55,7 @@ export function NotificationCenter({ unreadCount }: { unreadCount: number }) {
       markLocally((other) => other.id === item.id);
       void markNotificationReadAction(item.id);
     }
-    if (item.type === "REVIEW_NEEDED") router.push("/activity?tab=review");
+    if (item.type === "REVIEW_NEEDED") router.push("/review");
     else if (item.type === "INTEGRATION_ERROR") router.push("/integrations");
     else if (item.applicationId) {
       router.push(`/applications/${item.applicationId}`);
@@ -85,10 +84,8 @@ export function NotificationCenter({ unreadCount }: { unreadCount: number }) {
           {unreadCount > 0 && (
             <span
               aria-hidden="true"
-              className="absolute top-1 left-5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[0.625rem] leading-none font-semibold text-primary-foreground tabular-nums ring-2 ring-background"
-            >
-              {badge}
-            </span>
+              className="absolute top-1.5 right-1.5 size-2 rounded-full bg-primary ring-2 ring-card"
+            />
           )}
         </Button>
       </PopoverTrigger>
@@ -161,11 +158,20 @@ function NotificationList({
             onClick={() => onSelect(item)}
             className="flex w-full items-start gap-3 px-4 py-3 text-left transition-colors outline-none hover:bg-muted/60 focus-visible:bg-muted/60"
           >
-            <CompanyAvatar
-              name={item.companyName ?? item.title}
-              domain={item.companyDomain}
-              className="mt-0.5"
-            />
+            {item.companyName ? (
+              <CompanyAvatar
+                name={item.companyName}
+                domain={item.companyDomain}
+                className="mt-0.5"
+              />
+            ) : (
+              <span
+                aria-hidden="true"
+                className="mt-0.5 flex size-8 shrink-0 items-center justify-center text-muted-foreground [&_svg]:size-4"
+              >
+                {item.type === "INTEGRATION_ERROR" ? <Plug /> : <Inbox />}
+              </span>
+            )}
             <span className="min-w-0 flex-1">
               <span
                 className={cn(

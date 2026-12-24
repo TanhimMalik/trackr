@@ -141,10 +141,7 @@ export async function ApplicationDetail({
             This may be a duplicate of another {application.companyName}{" "}
             application.
           </p>
-          <Link
-            href="/activity?tab=review"
-            className="shrink-0 font-medium link"
-          >
+          <Link href="/review" className="shrink-0 font-medium link">
             Review
           </Link>
         </div>

@@ -41,7 +41,7 @@ export function EmailAutomationSettings({
           <p className="text-muted-foreground">
             Clear confirmations, interview invites and rejections update the
             matching application, and you can undo any of them. Off: every
-            update waits in Activity → Needs review.
+            update waits in Review.
           </p>
         </div>
         <Switch

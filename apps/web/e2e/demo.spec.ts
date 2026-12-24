@@ -46,6 +46,23 @@ test("the demo opens on a populated overview", async () => {
   await page.keyboard.press("Escape");
 });
 
+test("the navigation shows what's waiting for review", async () => {
+  await page
+    .getByRole("navigation", { name: "Main" })
+    .getByRole("link", { name: "Review 1 waiting" })
+    .click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Review" }),
+  ).toBeVisible();
+  await expect(page.getByText("Engineering roles at Brex")).toBeVisible();
+  await expectAccessible(page);
+  await expectFitsPhone(page);
+
+  // Installed copies of the extension still open the old address.
+  await page.goto("/activity?tab=review");
+  await page.waitForURL("**/review");
+});
+
 test("the board shows every stage and opens an application", async () => {
   await page.goto("/applications");
   for (const stage of [

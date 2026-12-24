@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Barlow, Barlow_Semi_Condensed } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import "./globals.css";
 
 const sans = Barlow({
@@ -53,8 +52,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           enableSystem
           disableTransitionOnChange
         >
-          <TooltipProvider>{children}</TooltipProvider>
-          <Toaster position="bottom-right" />
+          {children}
+          {/* On phones, above the navigation along the bottom edge. */}
+          <Toaster
+            position="bottom-right"
+            mobileOffset={{ bottom: "4.5rem" }}
+          />
         </ThemeProvider>
       </body>
     </html>

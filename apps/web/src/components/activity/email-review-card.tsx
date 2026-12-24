@@ -8,7 +8,7 @@ import {
   applyEmailReviewAction,
   createApplicationFromEmailAction,
   dismissEmailReviewAction,
-} from "@/app/(app)/activity/actions";
+} from "@/app/(app)/review/actions";
 import type { ApplicationFormState } from "@/app/(app)/applications/actions";
 import { DateText } from "@/components/date-text";
 import { Button } from "@/components/ui/button";

@@ -142,7 +142,7 @@ export function GmailCard({
             ? {
                 action: {
                   label: "Review",
-                  onClick: () => router.push("/activity?tab=review"),
+                  onClick: () => router.push("/review"),
                 },
               }
             : {}),

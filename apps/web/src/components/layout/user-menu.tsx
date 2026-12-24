@@ -2,6 +2,7 @@
 
 import { ChevronDown, LogOut } from "lucide-react";
 import { useTheme } from "next-themes";
+import Link from "next/link";
 import { useTransition } from "react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -18,6 +19,7 @@ import {
 import { initials } from "@/lib/format";
 import { signOut } from "@/server/auth/actions";
 import { exitDemo } from "@/server/auth/demo";
+import { settingsPage } from "./navigation";
 import { themeOptions } from "./theme-options";
 
 export function UserMenu({
@@ -32,17 +34,14 @@ export function UserMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="h-9 gap-2 px-1.5">
+        <Button variant="ghost" className="gap-1 px-1">
           <Avatar size="sm">
             <AvatarFallback className="text-xs font-medium">
               {initials(displayName)}
             </AvatarFallback>
           </Avatar>
-          <span className="hidden max-w-40 truncate font-medium sm:inline">
-            {displayName}
-          </span>
           <span className="sr-only">Open account menu</span>
-          <ChevronDown className="text-muted-foreground" />
+          <ChevronDown className="text-muted-foreground max-lg:hidden" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-60">
@@ -61,6 +60,13 @@ export function UserMenu({
             </>
           )}
         </DropdownMenuLabel>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem asChild>
+          <Link href={settingsPage.href}>
+            <settingsPage.icon />
+            {settingsPage.label}
+          </Link>
+        </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuLabel className="text-xs text-muted-foreground">
           Theme

@@ -1,6 +1,5 @@
 "use client";
 
-import { FlaskConical } from "lucide-react";
 import { useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -26,18 +25,17 @@ export function DemoBanner({ lifetimeHours }: { lifetimeHours: number }) {
     <div
       role="region"
       aria-label="Demo workspace"
-      className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b bg-muted/60 px-4 py-2 text-xs md:px-6"
+      className="mx-auto flex w-full max-w-[96rem] items-center gap-3 px-4 py-1 text-xs md:px-6"
     >
-      <FlaskConical
-        className="size-4 shrink-0 text-muted-foreground"
-        aria-hidden="true"
-      />
       <p className="min-w-0 flex-1 text-muted-foreground">
-        <span className="font-medium text-foreground">Demo workspace.</span>{" "}
-        Sample data, private to you. Change anything; it&apos;s deleted after{" "}
-        {lifetimeHours} hours.
+        <span className="font-medium text-foreground">Demo</span> with sample
+        data
+        <span className="max-md:hidden">
+          , private to you. Change anything; it&apos;s deleted after{" "}
+          {lifetimeHours} hours.
+        </span>
       </p>
-      <div className="flex items-center gap-1">
+      <div className="flex items-center">
         <Button
           variant="ghost"
           size="sm"
@@ -47,7 +45,7 @@ export function DemoBanner({ lifetimeHours }: { lifetimeHours: number }) {
           {resetting ? "Restoring…" : "Reset data"}
         </Button>
         <Button
-          variant="outline"
+          variant="ghost"
           size="sm"
           disabled={resetting || exiting}
           onClick={() => startExit(() => exitDemo())}

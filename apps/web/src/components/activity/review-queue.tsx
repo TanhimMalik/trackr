@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import {
   keepBothAction,
   mergeDuplicateAction,
-} from "@/app/(app)/activity/actions";
+} from "@/app/(app)/review/actions";
 import { Button } from "@/components/ui/button";
 import type { DuplicateReview, OpenReviewItem } from "@/server/services/review";
 import { ApplicationSummary } from "./application-summary";

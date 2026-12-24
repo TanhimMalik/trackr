@@ -162,8 +162,8 @@ export function ApplicationsToolbar({
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search company, role or location"
-            aria-label="Search applications"
+            placeholder="Filter by company, role or location"
+            aria-label="Filter applications"
             className="pl-8"
           />
         </div>

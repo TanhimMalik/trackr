@@ -32,13 +32,14 @@ import {
   paletteFilter,
 } from "@/lib/command-palette";
 import type { ApplicationSummary } from "@/server/services/applications";
-import { navigation } from "./navigation";
+import { navigation, settingsPage } from "./navigation";
 import { themeOptions } from "./theme-options";
 
 /** Shown before anything is typed. */
 const RECENT_COUNT = 5;
 const ADD_KEYWORDS = ["new", "create", "track"];
 const THEME_KEYWORDS = ["mode"];
+const PAGES = [...navigation, settingsPage];
 
 const subscribe = () => () => {};
 const isMac = () => /Mac|iPhone|iPad/.test(navigator.userAgent);
@@ -84,7 +85,7 @@ export function CommandPalette() {
         const latest = summaries[0];
         if (latest) {
           setSelected((current) =>
-            current === "" || current === navigation[0]?.label
+            current === "" || current === PAGES[0]?.label
               ? applicationValue(latest.id)
               : current,
           );
@@ -158,10 +159,10 @@ export function CommandPalette() {
     },
     {
       id: "go-to",
-      score: best(navigation.map(({ label }) => [label])),
+      score: best(PAGES.map(({ label }) => [label])),
       content: (
         <CommandGroup heading="Go to">
-          {navigation.map(({ href, label, icon: Icon }) => (
+          {PAGES.map(({ href, label, icon: Icon }) => (
             <CommandItem
               key={href}
               value={label}
@@ -222,17 +223,15 @@ export function CommandPalette() {
   return (
     <>
       <Button
-        variant="outline"
+        variant="ghost"
         onClick={openPalette}
         aria-keyshortcuts="Meta+K Control+K"
-        className="size-9 justify-start gap-2 px-0 font-normal text-muted-foreground max-md:justify-center md:w-72 md:px-2.5"
+        className="text-muted-foreground hover:text-foreground max-lg:size-8 max-lg:px-0"
       >
         <Search />
-        <span className="sr-only md:not-sr-only">
-          Search applications, pages…
-        </span>
+        <span className="sr-only lg:not-sr-only">Search</span>
         {shortcut && (
-          <kbd className="ml-auto hidden rounded border bg-muted px-1.5 font-sans text-[0.6875rem] leading-5 font-medium md:inline">
+          <kbd className="hidden font-condensed text-xs font-medium lg:inline">
             {shortcut}
           </kbd>
         )}

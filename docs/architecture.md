@@ -52,7 +52,7 @@ An email or a captured application is scored against existing applications by jo
 | ------------ | --------------------------------------- |
 | 0.95 or more | Applied                                 |
 | 0.75 to 0.94 | Applied, marked as automatic, with undo |
-| 0.50 to 0.74 | Asked about in Activity, Needs review   |
+| 0.50 to 0.74 | Asked about in Review                   |
 | Below 0.50   | Nothing changes                         |
 
 Claude's confidence is capped below 0.95 unless the rules agree, and offers or rejections it finds alone always ask. Dates decide which application an email belongs to: an interview invitation after a rejection starts a new application.

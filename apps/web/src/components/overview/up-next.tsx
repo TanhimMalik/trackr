@@ -75,10 +75,7 @@ export async function UpNext({ agenda }: { agenda: Promise<Agenda> }) {
             </Row>
           ))}
           {reviews > 0 && (
-            <Row
-              href="/activity?tab=review"
-              icon={<Inbox aria-hidden="true" />}
-            >
+            <Row href="/review" icon={<Inbox aria-hidden="true" />}>
               <span className="block font-medium">
                 {reviews === 1
                   ? "1 item to review"

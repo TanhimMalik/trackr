@@ -16,7 +16,6 @@
   --color-column: var(--column);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--foreground);
-  --color-sidebar: var(--sidebar);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--muted);
@@ -65,7 +64,6 @@
   --card: #ffffff;
   --column: #e1e5e7;
   --popover: #ffffff;
-  --sidebar: #ffffff;
   --foreground: #10151a;
   --muted: #e6e9eb;
   --muted-foreground: #535d66;
@@ -94,7 +92,6 @@
   --card: #161b1f;
   --column: #11161a;
   --popover: #1c2227;
-  --sidebar: #161b1f;
   --foreground: #e9edf0;
   --muted: #20272c;
   --muted-foreground: #9aa6af;
