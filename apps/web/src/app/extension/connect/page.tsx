@@ -22,7 +22,7 @@ export default async function ConnectExtensionPage({
     <div className="flex min-h-dvh flex-col items-center justify-center gap-6 px-4">
       <Link href="/overview" className="flex items-center gap-2">
         <LogoMark />
-        <span className="text-base font-semibold tracking-tight">Trackr</span>
+        <span className="text-base font-semibold tracking-tight">Callback</span>
       </Link>
       <main className="w-full max-w-sm rounded-xl border bg-card p-6">
         {EXTENSION_ID_PATTERN.test(extensionId) ? (
@@ -36,7 +36,7 @@ export default async function ConnectExtensionPage({
               This link isn&apos;t complete
             </h1>
             <p className="text-muted-foreground">
-              Open the Trackr extension and choose Connect account to start
+              Open the Callback extension and choose Connect account to start
               here.
             </p>
           </div>

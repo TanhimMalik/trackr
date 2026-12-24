@@ -53,7 +53,7 @@ export function DataControls({
     <div className="divide-y">
       <Row
         title="Export your data"
-        description="Everything Trackr keeps about you, as a JSON file. Access tokens and other secrets are left out."
+        description="Everything Callback keeps about you, as a JSON file. Access tokens and other secrets are left out."
       >
         <Button variant="outline" size="sm" asChild>
           {/* A plain download: the route sends the file. */}
@@ -65,7 +65,7 @@ export function DataControls({
       </Row>
       <Row
         title="Delete email data"
-        description="Removes the senders, subjects and short previews Trackr kept from Gmail, and the emails waiting for review. Applications and their history stay."
+        description="Removes the senders, subjects and short previews Callback kept from Gmail, and the emails waiting for review. Applications and their history stay."
       >
         <Button
           variant="outline"
@@ -78,7 +78,7 @@ export function DataControls({
       {canDeleteAccount && (
         <Row
           title="Delete account"
-          description="Deletes your account and everything in it, and revokes Trackr's access to Gmail. This can't be undone."
+          description="Deletes your account and everything in it, and revokes Callback's access to Gmail. This can't be undone."
         >
           <Button
             variant="destructive"
@@ -95,7 +95,7 @@ export function DataControls({
         open={deletingEmail}
         onOpenChange={setDeletingEmail}
         title="Delete email data?"
-        description="Stored email details and pending email reviews are deleted. Applications, their history and your Gmail connection stay; Trackr only reads new mail from now on."
+        description="Stored email details and pending email reviews are deleted. Applications, their history and your Gmail connection stay; Callback only reads new mail from now on."
         confirmLabel="Delete email data"
         onConfirm={deleteEmailDataAction}
       />

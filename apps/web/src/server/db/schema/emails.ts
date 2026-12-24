@@ -22,7 +22,7 @@ import { users } from "./users";
 
 /**
  * Job-related messages from Gmail: who sent them, the subject, Gmail's
- * snippet and what Trackr found. Bodies are never stored. Messages judged
+ * snippet and what Callback found. Bodies are never stored. Messages judged
  * irrelevant keep identifiers only, so later syncs skip them.
  */
 export const emails = pgTable(

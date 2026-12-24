@@ -329,7 +329,7 @@ export async function syncGmail(
         ) {
           throw error;
         }
-        // A message Trackr couldn't handle is kept by id and retried next time.
+        // A message Callback couldn't handle is kept by id and retried next time.
         console.error("gmail_message_failed", {
           messageId: ref.id,
           error: error instanceof Error ? error.name : "unknown",

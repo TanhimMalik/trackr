@@ -19,7 +19,7 @@ export type EventNotification = {
 };
 
 /**
- * The notification an event deserves, if any. Only events Trackr detected on
+ * The notification an event deserves, if any. Only events Callback detected on
  * its own notify: changes the person made, or captured while applying, are
  * things they already know about.
  */

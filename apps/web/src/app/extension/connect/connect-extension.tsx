@@ -71,7 +71,7 @@ export function ConnectExtension({
         <h1 className="text-lg font-semibold">Extension connected</h1>
         <p className="text-muted-foreground">
           Applications you submit on supported job sites will now appear in
-          Trackr. You can close this tab.
+          Callback. You can close this tab.
         </p>
       </div>
     );
@@ -80,7 +80,9 @@ export function ConnectExtension({
   return (
     <div className="space-y-5">
       <div className="space-y-1.5 text-center">
-        <h1 className="text-lg font-semibold">Connect the Trackr extension</h1>
+        <h1 className="text-lg font-semibold">
+          Connect the Callback extension
+        </h1>
         <p className="text-muted-foreground">
           The extension will add applications you submit on Greenhouse, Lever
           and Ashby to{" "}

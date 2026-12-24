@@ -20,7 +20,7 @@ const EXPIRY_MARGIN_MS = 60 * 1000;
 
 export class NotConnectedError extends Error {
   constructor() {
-    super("Not connected to Trackr");
+    super("Not connected to Callback");
     this.name = "NotConnectedError";
   }
 }
@@ -92,7 +92,7 @@ async function accessToken(): Promise<string> {
   return refreshed;
 }
 
-/** Calls the Trackr API as this browser, refreshing the token once on a 401. */
+/** Calls the Callback API as this browser, refreshing the token once on a 401. */
 export async function apiFetch(
   path: string,
   init: RequestInit = {},

@@ -15,7 +15,7 @@ export type SimulatedEmail = Pick<
 
 /**
  * Demo only: a sample inbox whose emails go through the same pipeline as
- * Gmail sync, so visitors see what Trackr does with each kind of email.
+ * Gmail sync, so visitors see what Callback does with each kind of email.
  */
 export function SimulateEmails({
   emails,

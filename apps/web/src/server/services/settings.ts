@@ -102,7 +102,7 @@ export const emailAutomationSchema = z.object({
   askBeforeMediumConfidence: z.boolean(),
 });
 
-/** How much Trackr may change on its own from email; on by default. */
+/** How much Callback may change on its own from email; on by default. */
 export async function getEmailAutomation(
   userId: string,
   db: Database = getDb(),

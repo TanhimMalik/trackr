@@ -7,7 +7,7 @@ import { setEmailAutomationAction } from "@/app/(app)/settings/actions";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 
-/** How much Trackr may change on its own from email. Saves on change. */
+/** How much Callback may change on its own from email. Saves on change. */
 export function EmailAutomationSettings({
   initial,
 }: {

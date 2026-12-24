@@ -49,9 +49,9 @@ async function readTab(tabId: number): Promise<ReadJob | null> {
 }
 
 const ERRORS: Record<number, string> = {
-  403: "Triage needs a Trackr account. Demo workspaces can try it on the Integrations page.",
+  403: "Triage needs a Callback account. Demo workspaces can try it on the Integrations page.",
   429: "That's a lot of triaging. Try again in a minute.",
-  503: "Fit scoring isn't set up on this Trackr site.",
+  503: "Fit scoring isn't set up on this Callback site.",
 };
 
 /**
@@ -60,7 +60,7 @@ const ERRORS: Record<number, string> = {
  */
 export async function runTriage(windowId: number): Promise<TriageOutcome> {
   if (!(await getAuth())) {
-    return { ok: false, error: "Connect your Trackr account first." };
+    return { ok: false, error: "Connect your Callback account first." };
   }
   const tabs = await chrome.tabs.query({ windowId });
   const candidates = tabs.filter(
@@ -95,13 +95,13 @@ export async function runTriage(windowId: number): Promise<TriageOutcome> {
       body: JSON.stringify({ postings: postings.map(({ job }) => job) }),
     });
   } catch {
-    return { ok: false, error: "Couldn't reach Trackr. Try again." };
+    return { ok: false, error: "Couldn't reach Callback. Try again." };
   }
   if (!response.ok) {
     return {
       ok: false,
       error:
-        ERRORS[response.status] ?? "Trackr couldn't score these. Try again.",
+        ERRORS[response.status] ?? "Callback couldn't score these. Try again.",
     };
   }
   const body = (await response.json()) as TriageResponse;
@@ -109,7 +109,7 @@ export async function runTriage(windowId: number): Promise<TriageOutcome> {
     return {
       ok: false,
       needsResume: true,
-      error: "Add your resume in Trackr to score postings.",
+      error: "Add your resume in Callback to score postings.",
     };
   }
   run.items = itemsFrom(postings, body);
@@ -117,7 +117,7 @@ export async function runTriage(windowId: number): Promise<TriageOutcome> {
   return { ok: true, run };
 }
 
-/** Saves the chosen postings to Trackr, description and all. */
+/** Saves the chosen postings to Callback, description and all. */
 export async function saveTriaged(
   windowId: number,
   keys: string[],

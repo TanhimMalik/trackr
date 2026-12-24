@@ -12,7 +12,7 @@ import type { DuplicateReview, OpenReviewItem } from "@/server/services/review";
 import { ApplicationSummary } from "./application-summary";
 import { EmailReviewCard } from "./email-review-card";
 
-/** Decisions Trackr left to the person, one card each. */
+/** Decisions Callback left to the person, one card each. */
 export function ReviewQueue({ items }: { items: OpenReviewItem[] }) {
   return (
     <ul className="flex flex-col gap-4">

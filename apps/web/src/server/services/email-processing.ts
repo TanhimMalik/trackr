@@ -49,7 +49,7 @@ export type MessageOutcome =
 
 type MessageRef = { id: string; threadId: string };
 
-/** A message to process, before Trackr has looked at it. */
+/** A message to process, before Callback has looked at it. */
 export type IncomingEmail = {
   ref: MessageRef;
   receivedAt: Date;

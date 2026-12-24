@@ -1,5 +1,5 @@
 /**
- * Copies a Trackr account's synced Gmail into `.benchmark/` for labeling:
+ * Copies a Callback account's synced Gmail into `.benchmark/` for labeling:
  * every message sync found job-related, plus a sample of the ones it
  * ignored. Re-running adds only messages not already exported.
  *
@@ -31,7 +31,7 @@ if (!values.email) {
 
 const user = await findUserByEmail(values.email);
 if (!user) {
-  console.error(`No Trackr account for ${values.email}.`);
+  console.error(`No Callback account for ${values.email}.`);
   process.exit(1);
 }
 

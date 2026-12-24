@@ -33,10 +33,10 @@ const JOB_BOARDS = [
 const pkg = JSON.parse(await readFile("package.json", "utf8"));
 const manifest = {
   manifest_version: 3,
-  name: dev ? "Trackr (development)" : "Trackr",
+  name: dev ? "Callback (development)" : "Callback",
   version: pkg.version,
   description:
-    "Adds job applications to Trackr as you submit them on Greenhouse, Lever and Ashby.",
+    "Adds job applications to Callback as you submit them on Greenhouse, Lever and Ashby.",
   icons: {
     16: "icons/icon-16.png",
     32: "icons/icon-32.png",
@@ -44,7 +44,7 @@ const manifest = {
     128: "icons/icon-128.png",
   },
   action: {
-    default_title: "Trackr",
+    default_title: "Callback",
     default_popup: "popup.html",
     default_icon: { 16: "icons/icon-16.png", 32: "icons/icon-32.png" },
   },

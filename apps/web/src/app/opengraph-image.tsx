@@ -1,17 +1,21 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Trackr: your job search, tracked for you";
+export const alt = "Callback: your job search, tracked for you";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
+const INK = "#10151a";
+const QUIET = "#535d66";
+const RED = "#cf2a0a";
+
 const STAGES = [
-  { label: "Applied", color: "#8b9bb4" },
-  { label: "Assessment", color: "#f59e0b" },
-  { label: "Interview", color: "#3b82f6" },
-  { label: "Offer", color: "#10b981" },
+  { label: "Applied", width: 330, height: 8, color: "#aeb6bc" },
+  { label: "Assessment", width: 260, height: 14, color: "#77828b" },
+  { label: "Interview", width: 250, height: 24, color: "#38434c" },
+  { label: "Offer", width: 180, height: 34, color: "#08794a" },
 ];
 
-/** The preview shown when a Trackr link is shared. */
+/** The preview shown when a Callback link is shared. */
 export default function OpenGraphImage() {
   return new ImageResponse(
     <div
@@ -21,60 +25,50 @@ export default function OpenGraphImage() {
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        padding: 80,
-        background: "#0b0b0d",
-        color: "#fafafa",
+        padding: "72px 80px",
+        background: "#eceeef",
+        color: INK,
         fontFamily: "sans-serif",
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-        <svg width="64" height="64" viewBox="0 0 24 24">
-          <rect width="24" height="24" rx="6" fill="#155dfc" />
-          <path
-            d="M6.5 15.5 10 12l2.75 2.75L17.5 10"
-            fill="none"
-            stroke="#fff"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
+        <svg width="64" height="64" viewBox="0 0 16 16">
+          <path fill="#77828b" d="M0 7h6v2H0z" />
+          <path fill={INK} d="M6 5h6v6H6z" />
+          <path fill={RED} d="M13.5 2.5h1.7v11h-1.7z" />
         </svg>
-        <span style={{ fontSize: 44, fontWeight: 600 }}>Trackr</span>
-      </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-        <span style={{ fontSize: 72, fontWeight: 600, letterSpacing: -2 }}>
-          Your job search, tracked for you.
-        </span>
-        <span style={{ fontSize: 32, color: "#a1a1aa" }}>
-          Applications captured as you apply and kept current from your inbox.
+        <span style={{ fontSize: 44, fontWeight: 600 }}>Callback</span>
+        <span style={{ fontSize: 32, color: QUIET }}>
+          Job application tracker
         </span>
       </div>
-      <div style={{ display: "flex", gap: 16 }}>
+      <span style={{ fontSize: 66, fontWeight: 600, letterSpacing: -1 }}>
+        Your job search, tracked for you.
+      </span>
+      <div style={{ display: "flex", alignItems: "flex-end" }}>
         {STAGES.map((stage) => (
           <div
             key={stage.label}
             style={{
               display: "flex",
-              alignItems: "center",
-              gap: 12,
-              padding: "12px 20px",
-              borderRadius: 12,
-              border: "1px solid #27272a",
-              background: "#141417",
-              fontSize: 26,
+              flexDirection: "column",
+              gap: 14,
+              width: stage.width,
             }}
           >
-            <div
-              style={{
-                width: 14,
-                height: 14,
-                borderRadius: 7,
-                background: stage.color,
-              }}
-            />
-            {stage.label}
+            <span style={{ fontSize: 28, color: QUIET }}>{stage.label}</span>
+            <div style={{ display: "flex", alignItems: "center", height: 60 }}>
+              <div
+                style={{
+                  width: "100%",
+                  height: stage.height,
+                  background: stage.color,
+                }}
+              />
+            </div>
           </div>
         ))}
+        <div style={{ width: 8, height: 60, background: RED }} />
       </div>
     </div>,
     size,

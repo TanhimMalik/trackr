@@ -120,7 +120,7 @@ async function markNeedsReauth(tx: Database, userId: string, now: Date) {
       userId,
       type: "INTEGRATION_ERROR",
       title: "Reconnect Gmail to keep your applications up to date",
-      body: "Google ended Trackr's access, which happens every 7 days while the app is in testing.",
+      body: "Google ended Callback's access, which happens every 7 days while the app is in testing.",
       dedupeKey: `gmail-reauth:${now.toISOString().slice(0, 10)}`,
     })
     .onConflictDoNothing({
@@ -183,7 +183,7 @@ export async function getGmailAccessToken(
   return tokens.accessToken;
 }
 
-/** Revokes Trackr's access at Google and forgets the tokens. */
+/** Revokes Callback's access at Google and forgets the tokens. */
 export async function disconnectGmail(
   userId: string,
   { fetchImpl = fetch }: { fetchImpl?: Fetch } = {},

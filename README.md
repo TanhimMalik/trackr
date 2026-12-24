@@ -1,8 +1,8 @@
-# Trackr
+# Callback
 
 [![CI](https://github.com/TanhimMalik/trackr/actions/workflows/ci.yml/badge.svg)](https://github.com/TanhimMalik/trackr/actions/workflows/ci.yml)
 
-Trackr is an automatic job application tracker. Connect your browser and inbox once, and your job search organizes itself: applications are captured when you submit them, recruiting emails are classified and matched to the right application, and statuses update with a full, explainable history. Upload a resume and each job is scored for how well it fits, with the posting's own words behind every point.
+Callback is an automatic job application tracker. Connect your browser and inbox once, and your job search organizes itself: applications are captured when you submit them, recruiting emails are classified and matched to the right application, and statuses update with a full, explainable history. Upload a resume and each job is scored for how well it fits, with the posting's own words behind every point.
 
 **Live demo:** [trackr-coral-gamma.vercel.app/demo](https://trackr-coral-gamma.vercel.app/demo) opens a private workspace with sample data. No sign-up needed.
 
@@ -38,7 +38,7 @@ docs/           Architecture
 
 ### Supabase
 
-1. Create a project. Under **Security**, turn off **Enable Data API**, because Trackr reads and writes data only through its own server, and turn on **Enable automatic RLS**.
+1. Create a project. Under **Security**, turn off **Enable Data API**, because Callback reads and writes data only through its own server, and turn on **Enable automatic RLS**.
 2. Under **Authentication → URL Configuration**, set the site URL to `http://localhost:3000` and add `http://localhost:3000/auth/callback**` to the redirect URLs (the wildcard allows the `?next=` destination).
 3. Under **Authentication → Sign In / Providers**, keep email sign-ups enabled. Turning off **Confirm email** is convenient during development.
 4. On the same page, turn on **Allow anonymous sign-ins**. The "Try the demo" button uses them to open a private workspace without an account.
@@ -91,7 +91,7 @@ To sync every day without pressing **Sync now**, set `CRON_SECRET` (`openssl ran
 
 Optionally, set `ANTHROPIC_API_KEY` too (Anthropic Console → API Keys, scoped to a workspace, with a monthly spend limit). Emails the rules can't settle then go to Claude Haiku 5.5, and job fit scoring turns on; without it, sync runs on rules alone and fit scoring is off.
 
-While the app is in testing, Google lets only the listed test users connect and ends access every 7 days; Trackr then asks to reconnect. `gmail.readonly` is a restricted scope, so opening Gmail to everyone requires Google's verification and a security assessment.
+While the app is in testing, Google lets only the listed test users connect and ends access every 7 days; Callback then asks to reconnect. `gmail.readonly` is a restricted scope, so opening Gmail to everyone requires Google's verification and a security assessment.
 
 ## Deploying to Vercel
 

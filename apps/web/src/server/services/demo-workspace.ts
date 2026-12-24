@@ -374,7 +374,7 @@ export async function seedDemoWorkspace(
     };
   });
 
-  // One email Trackr wasn't sure about, so the review queue has something
+  // One email Callback wasn't sure about, so the review queue has something
   // to show; it goes through the real pipeline, as the sample inbox does.
   const recruiter = DEMO_EMAILS.find((email) => email.id === "recruiter");
   if (recruiter) {

@@ -43,7 +43,7 @@ describe("getAgenda", () => {
     const times = agenda.interviews.map((interview) => interview.at.getTime());
     expect(times).toEqual([...times].sort((a, b) => a - b));
     expect(times.every((time) => time >= now.getTime())).toBe(true);
-    // The demo starts with one email Trackr wasn't sure about.
+    // The demo starts with one email Callback wasn't sure about.
     expect(agenda.reviews).toBe(1);
   });
 

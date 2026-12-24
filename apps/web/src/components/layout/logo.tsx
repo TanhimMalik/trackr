@@ -41,7 +41,7 @@ export function Logo({
           collapsible && "md:sr-only xl:not-sr-only",
         )}
       >
-        Trackr
+        Callback
       </span>
     </Link>
   );

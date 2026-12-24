@@ -22,7 +22,7 @@ import { hasAuthUsersTable } from "./demo-workspace";
 import { disconnectGmail } from "./gmail-connection";
 
 /**
- * Everything Trackr keeps about a user, as JSON. Secrets are left out:
+ * Everything Callback keeps about a user, as JSON. Secrets are left out:
  * OAuth tokens, extension token hashes and sync cursors stay behind.
  */
 export async function exportUserData(
@@ -136,7 +136,7 @@ export async function exportUserData(
 }
 
 /**
- * Deletes what Trackr kept from Gmail: every stored email, the review items
+ * Deletes what Callback kept from Gmail: every stored email, the review items
  * and notifications that came from them. Applications and their history
  * stay; timeline entries simply lose their email preview. Gmail stays
  * connected and only reads new mail from here on.

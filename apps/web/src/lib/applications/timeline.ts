@@ -11,7 +11,7 @@ import {
   type EventSourceType,
 } from "@trackr/domain";
 
-/** What Trackr kept of the email behind an event: never the body. */
+/** What Callback kept of the email behind an event: never the body. */
 export type EmailPreview = {
   gmailMessageId: string;
   senderName: string | null;
@@ -31,7 +31,7 @@ export type TimelineEvent = {
   statusBefore: ApplicationStatus | null;
   statusAfter: ApplicationStatus | null;
   revertedAt: Date | null;
-  /** The email it came from, when Trackr kept one. */
+  /** The email it came from, when Callback kept one. */
   email?: EmailPreview | null;
 };
 
@@ -43,7 +43,7 @@ export type TimelineEntry = {
   transition: { from: ApplicationStatus; to: ApplicationStatus } | null;
   source: {
     label: string;
-    /** Recorded by Trackr rather than by the person. */
+    /** Recorded by Callback rather than by the person. */
     automatic: boolean;
     /** Classified by the language model rather than by rules. */
     aiClassified: boolean;

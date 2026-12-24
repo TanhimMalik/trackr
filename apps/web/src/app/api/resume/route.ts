@@ -24,9 +24,9 @@ const failure = (status: number, error: string) =>
  * against it in the background. The file itself is never stored.
  */
 export async function POST(request: Request) {
-  // Forms on other sites can post here too; only Trackr's own pages may.
+  // Forms on other sites can post here too; only Callback's own pages may.
   if (request.headers.get("origin") !== new URL(request.url).origin) {
-    return failure(403, "Upload from Trackr's settings page.");
+    return failure(403, "Upload from Callback's settings page.");
   }
   const user = await getCurrentUser();
   if (!user) return failure(401, "Sign in to add your resume.");

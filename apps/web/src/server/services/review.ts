@@ -62,7 +62,7 @@ export type ReviewEmail = {
   jobTitle: string | null;
 };
 
-/** An email Trackr wasn't sure about, with the update it would make. */
+/** An email Callback wasn't sure about, with the update it would make. */
 export type EmailReview = {
   id: string;
   kind: Exclude<ReviewItemKind, "POSSIBLE_DUPLICATE">;
@@ -457,7 +457,7 @@ const newApplicationFromEmailSchema = z.object({
   jobTitle: z.string().trim().min(1, "Enter the role.").max(200),
 });
 
-/** It's about a job Trackr doesn't know yet: start an application from it. */
+/** It's about a job Callback doesn't know yet: start an application from it. */
 export async function createApplicationFromEmail(
   userId: string,
   itemId: string,

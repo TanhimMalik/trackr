@@ -169,7 +169,7 @@ export async function disconnectGmailAction(): Promise<ApplicationFormState> {
   revalidatePath("/integrations");
   return {
     ok: true,
-    message: "Gmail disconnected. Trackr's access was revoked.",
+    message: "Gmail disconnected. Callback's access was revoked.",
   };
 }
 
@@ -206,7 +206,8 @@ export async function syncGmailAction(): Promise<GmailSyncState> {
     if (error instanceof GmailReauthRequiredError) {
       return {
         ok: false,
-        error: "Google ended Trackr's access. Reconnect Gmail to keep syncing.",
+        error:
+          "Google ended Callback's access. Reconnect Gmail to keep syncing.",
       };
     }
     if (error instanceof GmailApiDisabledError) {

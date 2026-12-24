@@ -32,7 +32,7 @@ export type GoogleOAuthConfig = { clientId: string; clientSecret: string };
 
 /**
  * The Google OAuth client for Gmail, or null when this deployment doesn't
- * have one. Gmail is optional: without it, the rest of Trackr still works.
+ * have one. Gmail is optional: without it, the rest of Callback still works.
  */
 export function googleOAuthConfig(): GoogleOAuthConfig | null {
   const clientId = process.env.GOOGLE_CLIENT_ID?.trim();

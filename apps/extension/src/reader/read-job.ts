@@ -61,7 +61,7 @@ function linkedInJob(document: Document, url: URL): ReadJob | null {
 }
 
 /**
- * The job posting a tab shows, or null when it isn't one Trackr can read:
+ * The job posting a tab shows, or null when it isn't one Callback can read:
  * the supported job boards first, then the posting a page describes in
  * structured data, which most job sites include for search engines.
  */

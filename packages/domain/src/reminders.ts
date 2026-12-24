@@ -70,7 +70,7 @@ function reminderFor(
 
 /**
  * The follow-ups worth suggesting right now: applications that went quiet
- * after applying, and interviews nobody has replied to. Trackr only suggests;
+ * after applying, and interviews nobody has replied to. Callback only suggests;
  * it never sends anything.
  */
 export function followUpReminders(

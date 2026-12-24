@@ -41,7 +41,7 @@ const RESULT_MESSAGES: Record<
   },
   missing_scope: {
     tone: "error",
-    text: "Gmail wasn't connected: Trackr needs permission to read your email. Connect again and leave the Gmail box checked.",
+    text: "Gmail wasn't connected: Callback needs permission to read your email. Connect again and leave the Gmail box checked.",
   },
   expired: {
     tone: "error",
@@ -170,7 +170,7 @@ export function GmailCard({
           </h2>
           <p className="text-muted-foreground">
             Reads confirmations, interview invites and rejections to update
-            applications for you. Access is read-only. For job email, Trackr
+            applications for you. Access is read-only. For job email, Callback
             keeps the sender, subject, Gmail&apos;s short preview and what it
             found; it never stores the full message, and keeps nothing but an id
             for other email.
@@ -241,7 +241,7 @@ export function GmailCard({
         open={confirming}
         onOpenChange={setConfirming}
         title="Disconnect Gmail?"
-        description="Trackr's access is revoked at Google and it stops reading new email. Applications and their history stay as they are."
+        description="Callback's access is revoked at Google and it stops reading new email. Applications and their history stay as they are."
         confirmLabel="Disconnect"
         pendingLabel="Disconnecting…"
         onConfirm={disconnectGmailAction}
@@ -250,7 +250,7 @@ export function GmailCard({
         open={rechecking}
         onOpenChange={setRechecking}
         title="Re-check the last 90 days?"
-        description="Trackr reads your recent email again with its latest rules. Applications and updates it already made stay as they are; emails waiting for review are looked at afresh."
+        description="Callback reads your recent email again with its latest rules. Applications and updates it already made stay as they are; emails waiting for review are looked at afresh."
         confirmLabel="Re-check"
         pendingLabel="Starting…"
         destructive={false}
@@ -336,8 +336,8 @@ function GmailStatus({ state }: { state: GmailCardState }) {
     return (
       <p className="flex items-start gap-2 text-now">
         <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-        Google ended Trackr&apos;s access. Reconnect to keep applications up to
-        date.
+        Google ended Callback&apos;s access. Reconnect to keep applications up
+        to date.
       </p>
     );
   }

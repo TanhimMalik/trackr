@@ -156,7 +156,7 @@ const AUTOMATION = [
 export function ProductPreview({ now }: { now: Date }) {
   return (
     <figure
-      aria-label="A preview of the Trackr board and its automatic updates"
+      aria-label="A preview of the Callback board and its automatic updates"
       className="overflow-hidden rounded-xl border bg-background shadow-sm"
     >
       <div className="grid xl:grid-cols-[1fr_20rem]">

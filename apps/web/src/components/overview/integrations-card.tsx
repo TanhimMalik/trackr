@@ -49,7 +49,7 @@ export async function IntegrationsCard({
     {
       name: "Gmail",
       description: isDemo
-        ? "Try a sample inbox: each email shows what Trackr does with it."
+        ? "Try a sample inbox: each email shows what Callback does with it."
         : "Finds confirmations, interviews and rejections in your inbox.",
       icon: <Mail aria-hidden="true" />,
       state: gmailState,

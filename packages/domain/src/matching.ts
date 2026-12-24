@@ -177,7 +177,7 @@ export function scoreCandidate(
  * Finds the application a signal belongs to. The same ATS job posting is
  * decisive. Otherwise 80 points is an automatic match and 50 a possible one,
  * and two near-equal automatic candidates are only ever a possible match:
- * Trackr never guesses between two roles.
+ * Callback never guesses between two roles.
  */
 export function matchApplication(
   signal: IncomingSignal,

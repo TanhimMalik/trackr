@@ -21,10 +21,10 @@ import { ApplicationSummary } from "./application-summary";
 const HEADINGS: Record<EmailReview["kind"], string> = {
   EMAIL_POSSIBLE_MATCH: "Is this email about this application?",
   LOW_CONFIDENCE_UPDATE: "Check this update before it's applied",
-  EMAIL_UNMATCHED: "An email about a job Trackr doesn't know",
+  EMAIL_UNMATCHED: "An email about a job Callback doesn't know",
 };
 
-/** One email Trackr wasn't sure about: what it says, and what Trackr would do. */
+/** One email Callback wasn't sure about: what it says, and what Callback would do. */
 export function EmailReviewCard({ item }: { item: EmailReview }) {
   const { email } = item;
   const gmailUrl = gmailMessageUrl(email.gmailMessageId);
@@ -51,7 +51,7 @@ export function EmailReviewCard({ item }: { item: EmailReview }) {
         <h2 className="font-semibold">{HEADINGS[item.kind]}</h2>
         {update && (
           <p className="text-muted-foreground">
-            Trackr would record{" "}
+            Callback would record{" "}
             <span className="font-medium text-foreground">{update}</span>
             {item.candidate
               ? ` on ${item.candidate.companyName} · ${item.candidate.jobTitle}.`

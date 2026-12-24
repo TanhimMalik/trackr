@@ -33,7 +33,7 @@ test("the demo opens on a populated overview", async () => {
       name: /Good (morning|afternoon|evening)/,
     }),
   ).toBeVisible();
-  // What to do next comes first, including the email Trackr asks about.
+  // What to do next comes first, including the email Callback asks about.
   await expect(page.getByRole("heading", { name: "Up next" })).toBeVisible();
   await expect(page.getByText("1 item to review")).toBeVisible();
   await expectAccessible(page);
@@ -146,7 +146,7 @@ test("tab triage saves the strong fits from a pretend window", async () => {
   await expect(page.getByText("Strong fit · 91")).toBeVisible();
   await expectAccessible(page);
   await expectFitsPhone(page);
-  await page.getByRole("button", { name: "Save 2 to Trackr" }).click();
+  await page.getByRole("button", { name: "Save 2 to Callback" }).click();
   await expect(
     page.getByText("Saved 2 jobs to your board, already scored."),
   ).toBeVisible();

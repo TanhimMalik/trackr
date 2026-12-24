@@ -125,7 +125,7 @@ function EmailExcerpt({ email }: { email: EmailPreview }) {
 
 /**
  * An application's history in the order it happened, built from its events.
- * Automatic entries say where they came from and how confident Trackr was.
+ * Automatic entries say where they came from and how confident Callback was.
  */
 export function ApplicationTimeline({ events }: { events: TimelineItem[] }) {
   if (events.length === 0) {

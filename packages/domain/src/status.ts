@@ -36,7 +36,7 @@ export type StatusEvent = {
   type: ApplicationEventType;
   /** When it happened in the world (email date, submission time). */
   occurredAt: Date;
-  /** When Trackr recorded it. Breaks ties between events at the same time. */
+  /** When Callback recorded it. Breaks ties between events at the same time. */
   recordedAt: Date;
   sourceType: EventSourceType;
   metadata?: { isFinalRound?: boolean; toStatus?: ApplicationStatus };

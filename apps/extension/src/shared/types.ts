@@ -43,7 +43,7 @@ export type PopupState = {
   connected: boolean;
   account: Account | null;
   job: JobDraft | null;
-  /** Set when this tab's application was already sent to Trackr. */
+  /** Set when this tab's application was already sent to Callback. */
   tracked: {
     applicationId: string;
     outcome: SubmissionOutcome;
@@ -74,5 +74,5 @@ export type Message =
   | { type: "CONNECT" }
   | { type: "DISCONNECT" };
 
-/** What the Trackr connect page sends, through externally_connectable. */
+/** What the Callback connect page sends, through externally_connectable. */
 export type ExternalMessage = { type: "TRACKR_CONNECT"; code: string };

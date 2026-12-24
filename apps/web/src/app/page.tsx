@@ -14,7 +14,7 @@ import { LogoMark } from "@/components/layout/logo";
 import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {
-  title: { absolute: "Trackr · Your job search, tracked for you" },
+  title: { absolute: "Callback · Job application tracker" },
 };
 
 const FEATURES: {
@@ -38,7 +38,7 @@ const FEATURES: {
     icon: History,
     title: "Every change explained",
     description:
-      "Each update records where it came from and how confident Trackr was, in a timeline you can check. You can always correct a status yourself.",
+      "Each update records where it came from and how confident Callback was, in a timeline you can check. You can always correct a status yourself.",
   },
   {
     icon: ChartNoAxesColumn,
@@ -64,7 +64,9 @@ export default async function LandingPage({ searchParams }: PageProps<"/">) {
       <header className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between px-4 md:px-6">
         <Link href="/" className="flex items-center gap-2">
           <LogoMark />
-          <span className="text-base font-semibold tracking-tight">Trackr</span>
+          <span className="text-base font-semibold tracking-tight">
+            Callback
+          </span>
         </Link>
         <nav aria-label="Account" className="flex items-center gap-1">
           <Button variant="ghost" asChild>
@@ -90,8 +92,8 @@ export default async function LandingPage({ searchParams }: PageProps<"/">) {
             Your job search, tracked for you.
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-base text-pretty text-muted-foreground">
-            Trackr records applications as you submit them and keeps each one up
-            to date from your inbox, from the confirmation to the offer, with
+            Callback records applications as you submit them and keeps each one
+            up to date from your inbox, from the confirmation to the offer, with
             every change explained.
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:items-start">

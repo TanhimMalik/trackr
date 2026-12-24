@@ -15,7 +15,7 @@ export default function DemoPage() {
     <div className="flex min-h-dvh flex-col items-center justify-center gap-6 px-4 text-center">
       <div className="flex items-center gap-2">
         <LogoMark />
-        <span className="text-base font-semibold tracking-tight">Trackr</span>
+        <span className="text-base font-semibold tracking-tight">Callback</span>
       </div>
       <div className="space-y-1">
         <h1 className="text-lg font-semibold">Opening the demo</h1>
@@ -28,7 +28,7 @@ export default function DemoPage() {
         href="/"
         className="text-xs text-muted-foreground underline-offset-4 hover:underline"
       >
-        Learn about Trackr first
+        Learn about Callback first
       </Link>
     </div>
   );

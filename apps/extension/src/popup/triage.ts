@@ -77,7 +77,7 @@ function row(item: TriageItem, kept: Set<string>, onToggle: () => void) {
               className: "tag link",
               onclick: openTab(`/applications/${item.applicationId}`),
             },
-            "In Trackr",
+            "In Callback",
           )
         : item.closed
           ? h("span", { className: "tag" }, "Closed")
@@ -112,7 +112,7 @@ export function renderTriage(
     );
     const saving = toSave(run.items, kept).length;
     const closing = toClose(run.items, kept).length;
-    save.textContent = saving > 0 ? `Save ${saving} to Trackr` : "Save";
+    save.textContent = saving > 0 ? `Save ${saving} to Callback` : "Save";
     save.disabled = saving === 0;
     close.textContent = confirming
       ? `Close ${plural(closing, "tab")}?`
@@ -136,7 +136,7 @@ export function renderTriage(
     save.textContent = "Saving…";
     void apply(
       send({ type: "TRIAGE_SAVE", windowId: run.windowId, keys }),
-      `Saved ${plural(keys.length, "job")} to Trackr, ready for when you apply.`,
+      `Saved ${plural(keys.length, "job")} to Callback, ready for when you apply.`,
     );
   };
   close.onclick = () => {
@@ -158,7 +158,7 @@ export function renderTriage(
   const strong = scored.filter((item) => item.fit!.label === "STRONG").length;
   const notes = [
     run.unreadable > 0 &&
-      `${plural(run.unreadable, "tab")} ${run.unreadable === 1 ? "wasn't a job post" : "weren't job posts"} Trackr can read.`,
+      `${plural(run.unreadable, "tab")} ${run.unreadable === 1 ? "wasn't a job post" : "weren't job posts"} Callback can read.`,
     run.skipped > 0 && `${run.skipped} more postings weren't checked.`,
   ].filter(Boolean) as string[];
 
@@ -184,7 +184,7 @@ export function renderTriage(
         "p",
         {},
         run.items.length === 0
-          ? "No job posts Trackr can read are open in this window."
+          ? "No job posts Callback can read are open in this window."
           : `${plural(run.items.length, "job post")}, ${strong} strong ${strong === 1 ? "fit" : "fits"}. Strong fits are kept; untick any you'd rather close.`,
       ),
       notes.length > 0 && h("p", { className: "muted" }, notes.join(" ")),

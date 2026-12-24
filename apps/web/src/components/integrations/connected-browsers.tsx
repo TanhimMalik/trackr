@@ -17,7 +17,7 @@ export function ConnectedBrowsers({
   if (browsers.length === 0) {
     return (
       <p className="px-4 py-6 text-center text-muted-foreground">
-        No browsers connected. Install the Trackr extension and choose Connect
+        No browsers connected. Install the Callback extension and choose Connect
         account in its popup.
       </p>
     );

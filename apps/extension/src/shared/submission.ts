@@ -7,10 +7,10 @@ import {
 import { structuredJobFromJson } from "../detectors/structured-data";
 import type { JobDraft } from "./types";
 
-// Trackr turns away longer ones; the requirements come well before this.
+// Callback turns away longer ones; the requirements come well before this.
 const MAX_DESCRIPTION = 50_000;
 
-/** The report sent to Trackr for a job applied to or saved, captured automatically or from the popup. */
+/** The report sent to Callback for a job applied to or saved, captured automatically or from the popup. */
 export function buildSubmission(
   job: JobDraft,
   captureMode: CaptureMode,

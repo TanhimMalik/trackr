@@ -32,7 +32,7 @@ if (!values.email) {
 const user = await findUserByEmail(values.email);
 if (!user) {
   console.error(
-    `No Trackr account for ${values.email}. Sign in to the app once first.`,
+    `No Callback account for ${values.email}. Sign in to the app once first.`,
   );
   process.exit(1);
 }

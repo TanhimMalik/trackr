@@ -147,7 +147,7 @@ export function SimulateTriage({
             {scored.filter((item) => item.fit.score >= 75).length} strong fits.
             Strong fits are kept; untick any you&apos;d rather close.
             {unreadable > 0 &&
-              ` ${plural(unreadable, "tab")} ${unreadable === 1 ? "wasn't a job post" : "weren't job posts"} Trackr can read.`}
+              ` ${plural(unreadable, "tab")} ${unreadable === 1 ? "wasn't a job post" : "weren't job posts"} Callback can read.`}
           </p>
           <ul className="divide-y rounded-lg border">
             {orderedByFit(items).map((item) => (
@@ -187,7 +187,7 @@ export function SimulateTriage({
                     href={`/applications/${item.applicationId}`}
                     className="shrink-0 rounded-md border px-1.5 py-0.5 text-xs font-medium text-foreground"
                   >
-                    In Trackr
+                    In Callback
                   </Link>
                 ) : item.closed ? (
                   <span className="inline-flex shrink-0 items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs text-muted-foreground">
@@ -209,7 +209,7 @@ export function SimulateTriage({
               {saving
                 ? "Saving…"
                 : saveList.length > 0
-                  ? `Save ${saveList.length} to Trackr`
+                  ? `Save ${saveList.length} to Callback`
                   : "Save"}
             </Button>
             <Button

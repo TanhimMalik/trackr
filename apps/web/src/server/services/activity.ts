@@ -106,7 +106,7 @@ export async function listActivity(
 }
 
 /**
- * The latest updates Trackr recorded on its own (from Gmail, the browser
+ * The latest updates Callback recorded on its own (from Gmail, the browser
  * extension or the system), newest first. Undone updates are left out.
  */
 export async function listRecentAutomation(

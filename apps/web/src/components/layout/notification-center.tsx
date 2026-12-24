@@ -20,7 +20,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import type { NotificationItem } from "@/server/services/notifications";
 
-/** The header's bell: what Trackr noticed lately, each linking to its application. */
+/** The header's bell: what Callback noticed lately, each linking to its application. */
 export function NotificationCenter({ unreadCount }: { unreadCount: number }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -146,7 +146,7 @@ function NotificationList({
       <div className="px-4 py-8 text-center">
         <p className="font-medium">You&apos;re all caught up</p>
         <p className="mt-1 text-muted-foreground">
-          Changes Trackr picks up from your email appear here.
+          Changes Callback picks up from your email appear here.
         </p>
       </div>
     );

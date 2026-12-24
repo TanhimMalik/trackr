@@ -13,7 +13,7 @@ const tile =
 const missingLogos = new Set<string>();
 
 /**
- * A company's logo, served through Trackr's own logo route, with initials as
+ * A company's logo, served through Callback's own logo route, with initials as
  * the fallback when there is no domain or no logo. Logos sit on a white tile
  * in both themes so dark marks stay visible.
  */

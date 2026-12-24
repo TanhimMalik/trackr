@@ -31,7 +31,7 @@ const rate = (
 
 // Fictional companies: the postings are made up, so no real employer's name
 // is attached to them. The one exception is the demo's own saved Supabase
-// job, which shows how a posting already in Trackr is left alone.
+// job, which shows how a posting already in Callback is left alone.
 export const DEMO_TABS: DemoTab[] = [
   {
     id: "northwind",

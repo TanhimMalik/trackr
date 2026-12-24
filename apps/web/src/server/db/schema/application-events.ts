@@ -57,7 +57,7 @@ export const applicationEvents = pgTable(
     statusAfter: applicationStatusEnum("status_after"),
     revertedAt: timestamp("reverted_at", { withTimezone: true }),
 
-    // When Trackr recorded it.
+    // When Callback recorded it.
     createdAt: createdAt(),
   },
   (table) => [

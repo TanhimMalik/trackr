@@ -48,7 +48,7 @@ export function FollowUpSettings({ initial }: { initial: Settings }) {
           </Label>
           <p className="text-muted-foreground">
             Applications with no reply, and interviews with no news{" "}
-            {INTERVIEW_FOLLOW_UP_AFTER_DAYS} days later. Trackr never emails
+            {INTERVIEW_FOLLOW_UP_AFTER_DAYS} days later. Callback never emails
             anyone for you.
           </p>
         </div>

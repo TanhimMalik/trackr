@@ -25,14 +25,14 @@ export const metadata: Metadata = {
     process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
   ),
   title: {
-    default: "Trackr",
-    template: "%s · Trackr",
+    default: "Callback · Job application tracker",
+    template: "%s · Callback",
   },
   description,
   openGraph: {
     type: "website",
-    siteName: "Trackr",
-    title: "Trackr · Your job search, tracked for you",
+    siteName: "Callback",
+    title: "Callback · Your job search, tracked for you",
     description,
   },
   twitter: { card: "summary_large_image" },

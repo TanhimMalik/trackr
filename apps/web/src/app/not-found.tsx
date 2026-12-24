@@ -19,7 +19,7 @@ export default function NotFound() {
         </p>
       </div>
       <Button asChild>
-        <Link href="/">Go to Trackr</Link>
+        <Link href="/">Go to Callback</Link>
       </Button>
     </div>
   );

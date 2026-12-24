@@ -5,7 +5,7 @@ import {
   type EmailMetadata,
 } from "@trackr/domain";
 
-/** The parts of Gmail's message resource Trackr reads. */
+/** The parts of Gmail's message resource Callback reads. */
 export type GmailPart = {
   mimeType?: string;
   headers?: { name: string; value: string }[];

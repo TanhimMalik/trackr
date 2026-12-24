@@ -15,7 +15,7 @@ import {
 import type { Database } from "@/server/db/types";
 
 const HOUR_MS = 60 * 60 * 1000;
-/** How often reminders are looked for while someone is using Trackr. */
+/** How often reminders are looked for while someone is using Callback. */
 const REMINDER_CHECK_INTERVAL_MS = HOUR_MS;
 
 export type DueFollowUp = FollowUpReminder & {

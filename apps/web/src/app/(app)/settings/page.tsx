@@ -63,7 +63,7 @@ export default async function SettingsPage() {
             Resume
           </h2>
           <p className="text-muted-foreground">
-            Trackr scores how well each job fits you: skills, seniority,
+            Callback scores how well each job fits you: skills, seniority,
             industry, and location and pay.
           </p>
         </div>
@@ -88,7 +88,7 @@ export default async function SettingsPage() {
         <div className="space-y-0.5 border-b p-4">
           <h2 className="font-semibold">Updates from email</h2>
           <p className="text-muted-foreground">
-            What Trackr may change on its own when it reads your job email.
+            What Callback may change on its own when it reads your job email.
             Offers and rejections found only by the language model are always
             asked about.
           </p>
@@ -100,7 +100,7 @@ export default async function SettingsPage() {
         <div className="space-y-0.5 border-b p-4">
           <h2 className="font-semibold">Browser extension</h2>
           <p className="text-muted-foreground">
-            How the Trackr extension records applications.
+            How the Callback extension records applications.
           </p>
         </div>
         <AutoTrackSetting initial={autoTrack} />
@@ -111,7 +111,7 @@ export default async function SettingsPage() {
           <div className="space-y-0.5">
             <h2 className="font-semibold">Appearance</h2>
             <p className="text-muted-foreground">
-              Choose how Trackr looks on this device.
+              Choose how Callback looks on this device.
             </p>
           </div>
           <ThemeSelect />

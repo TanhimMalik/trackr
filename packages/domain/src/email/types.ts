@@ -1,4 +1,4 @@
-/** What Gmail tells Trackr before any body is fetched. */
+/** What Gmail tells Callback before any body is fetched. */
 export type EmailMetadata = {
   fromName: string | null;
   fromEmail: string;

@@ -20,8 +20,8 @@ import {
 import { users } from "./users";
 
 /**
- * One queue for everything Trackr isn't sure about, such as a submission that
- * may duplicate an application, or an email Trackr couldn't place.
+ * One queue for everything Callback isn't sure about, such as a submission that
+ * may duplicate an application, or an email Callback couldn't place.
  */
 export const reviewItems = pgTable(
   "review_items",

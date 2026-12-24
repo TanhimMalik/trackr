@@ -122,7 +122,7 @@ function fakeGmail({
 }: {
   disabled?: boolean;
   mailbox?: Mail[];
-  /** Listed by Gmail, but gone by the time Trackr reads them. */
+  /** Listed by Gmail, but gone by the time Callback reads them. */
   deleted?: string[];
   /** Gmail signals rate limits as 429, or as 403 with a reason. */
   rateLimitOnce?: false | 429 | 403;
@@ -355,7 +355,7 @@ describe("syncGmail", () => {
   });
 });
 
-describe("resolving emails Trackr wasn't sure about", () => {
+describe("resolving emails Callback wasn't sure about", () => {
   // Two open Fabrikam applications, so an email that names no role is a
   // question rather than an update.
   beforeEach(async () => {
@@ -386,7 +386,7 @@ describe("resolving emails Trackr wasn't sure about", () => {
     };
   }
 
-  it("shows each email with what Trackr would do", async () => {
+  it("shows each email with what Callback would do", async () => {
     const { possible, unmatched } = await syncAndList();
     expect(possible).toMatchObject({
       eventType: "INTERVIEW_REQUESTED",

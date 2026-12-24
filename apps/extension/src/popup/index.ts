@@ -10,7 +10,7 @@ const status = document.getElementById("status")!;
 
 const DUPLICATE: [string, string] = [
   "Added for review",
-  "It looks like one you already track, so Trackr asks you to confirm.",
+  "It looks like one you already track, so Callback asks you to confirm.",
 ];
 
 const OUTCOME_MESSAGES: Record<
@@ -18,7 +18,7 @@ const OUTCOME_MESSAGES: Record<
   Record<SubmissionOutcome, [string, string]>
 > = {
   APPLIED: {
-    CREATED: ["Added to Trackr", "It's on your board as Applied."],
+    CREATED: ["Added to Callback", "It's on your board as Applied."],
     MATCHED_EXISTING: [
       "Already tracked",
       "Marked as applied on the existing application.",
@@ -26,7 +26,7 @@ const OUTCOME_MESSAGES: Record<
     POSSIBLE_DUPLICATE: DUPLICATE,
   },
   SAVED: {
-    CREATED: ["Saved to Trackr", "It's in Saved, ready for when you apply."],
+    CREATED: ["Saved to Callback", "It's in Saved, ready for when you apply."],
     MATCHED_EXISTING: [
       "Already tracked",
       "Filled in anything the application was missing.",
@@ -59,7 +59,7 @@ function trackedNotice(
             : `/applications/${applicationId}`,
         ),
       },
-      "Open in Trackr ↗",
+      "Open in Callback ↗",
     ),
   );
 }
@@ -111,7 +111,7 @@ function renderDisconnected(state: PopupState) {
       h(
         "p",
         {},
-        "Connect your Trackr account, and applications you submit on Greenhouse, Lever and Ashby are added automatically.",
+        "Connect your Callback account, and applications you submit on Greenhouse, Lever and Ashby are added automatically.",
       ),
       state.pendingSubmissions > 0 &&
         h(
@@ -272,7 +272,7 @@ function renderConnected(
         h(
           "p",
           { className: "muted" },
-          `${state.pendingSubmissions} waiting to sync. Trackr retries automatically.`,
+          `${state.pendingSubmissions} waiting to sync. Callback retries automatically.`,
         ),
       h(
         "div",
@@ -280,7 +280,7 @@ function renderConnected(
         h(
           "button",
           { type: "button", className: "link", onclick: openTab("/overview") },
-          "Open Trackr ↗",
+          "Open Callback ↗",
         ),
         h(
           "button",
@@ -328,7 +328,7 @@ render().catch(() => {
     h(
       "p",
       { className: "error" },
-      "Something went wrong. Close and reopen Trackr.",
+      "Something went wrong. Close and reopen Callback.",
     ),
   );
 });

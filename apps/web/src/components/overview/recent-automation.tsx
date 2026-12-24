@@ -10,7 +10,7 @@ const ID = "recent-automation";
 const TITLE = "Recent automation";
 
 /**
- * The latest updates Trackr made on its own, each linking to its
+ * The latest updates Callback made on its own, each linking to its
  * application. The dot says what happened to the update: green means it was
  * applied automatically.
  */
@@ -29,7 +29,7 @@ export async function RecentAutomation({ userId }: { userId: string }) {
     >
       {items.length === 0 ? (
         <p className="py-6 text-center text-muted-foreground">
-          Updates Trackr detects in Gmail and from the browser extension will
+          Updates Callback detects in Gmail and from the browser extension will
           appear here.
         </p>
       ) : (

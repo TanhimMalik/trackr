@@ -12,7 +12,9 @@ export default function AuthLayout({
       <div className="w-full max-w-sm space-y-6">
         <Link href="/" className="flex items-center justify-center gap-2">
           <LogoMark />
-          <span className="text-base font-semibold tracking-tight">Trackr</span>
+          <span className="text-base font-semibold tracking-tight">
+            Callback
+          </span>
         </Link>
         <main className="rounded-xl border bg-card p-6">{children}</main>
         <p className="text-center text-xs text-muted-foreground">

@@ -26,7 +26,7 @@ import {
 } from "./fit";
 import { findMatchCandidates } from "./matching";
 
-/** The application a posting already is, if Trackr clearly tracks it. */
+/** The application a posting already is, if Callback clearly tracks it. */
 export async function trackedApplication(
   db: Database,
   userId: string,

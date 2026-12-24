@@ -59,7 +59,7 @@ export function scoreRelevance(email: EmailMetadata): Relevance {
   const localPart = email.fromEmail.split("@")[0] ?? "";
   const text = `${email.subject} ${email.snippet}`;
 
-  // A conversation Trackr already follows, or someone it knows from an application.
+  // A conversation Callback already follows, or someone it knows from an application.
   if (email.knownThread) signals.KNOWN_THREAD = 3;
   if (email.knownContact) signals.KNOWN_CONTACT = 3;
   if (isFromDomain(email.fromEmail, ATS_SENDER_DOMAINS)) signals.ATS_SENDER = 3;

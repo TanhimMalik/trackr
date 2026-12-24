@@ -53,7 +53,7 @@ async function NeedsReview({ userId }: { userId: string }) {
       <EmptyState
         icon={CircleCheck}
         title="Nothing to review"
-        description="When Trackr isn't sure about something, such as a possible duplicate, it asks you here."
+        description="When Callback isn't sure about something, such as a possible duplicate, it asks you here."
       />
     );
   }
@@ -102,7 +102,7 @@ async function AllActivity({
           <EmptyState
             icon={History}
             title="No activity yet"
-            description="Applications you add, and updates Trackr detects from the browser extension and Gmail, will show up here."
+            description="Applications you add, and updates Callback detects from the browser extension and Gmail, will show up here."
           />
         )
       ) : (

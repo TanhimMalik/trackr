@@ -2,7 +2,7 @@ import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import type * as schema from "./schema";
 
 /**
- * Any Drizzle Postgres database with Trackr's schema: postgres-js in the app,
+ * Any Drizzle Postgres database with Callback's schema: postgres-js in the app,
  * PGlite in tests. Services accept this type so they run against either.
  */
 export type Database = PgDatabase<PgQueryResultHKT, typeof schema>;

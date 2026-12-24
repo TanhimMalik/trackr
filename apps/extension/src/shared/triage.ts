@@ -14,7 +14,7 @@ export type TriageItem = {
   job: ReadJob;
   status: TriageStatus;
   fit: Pick<FitResult, "score" | "label" | "summary" | "gaps"> | null;
-  /** Set when Trackr already tracks it, or once it's saved from here. */
+  /** Set when Callback already tracks it, or once it's saved from here. */
   applicationId: string | null;
   saved: boolean;
   closed: boolean;
@@ -24,7 +24,7 @@ export type TriageRun = {
   at: string;
   windowId: number;
   items: TriageItem[];
-  /** Tabs that aren't a posting Trackr can read. */
+  /** Tabs that aren't a posting Callback can read. */
   unreadable: number;
   /** Postings past the per-request limit, left unchecked. */
   skipped: number;

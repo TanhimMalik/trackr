@@ -85,7 +85,7 @@ export async function UpNext({ agenda }: { agenda: Promise<Agenda> }) {
                   : `${reviews} items to review`}
               </span>
               <span className="block text-xs text-muted-foreground">
-                Trackr wasn&apos;t sure and is asking you
+                Callback wasn&apos;t sure and is asking you
               </span>
             </Row>
           )}

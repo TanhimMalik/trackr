@@ -49,7 +49,7 @@ async function recordSent(
 ) {
   if (tabId !== null) {
     await setTracked(tabId, { ...response, intent }).catch(() => {});
-    await flashBadge(tabId, "✓", "#16a34a");
+    await flashBadge(tabId, "✓", "#08794a");
   }
 }
 
@@ -68,17 +68,17 @@ async function submit(
     return {
       ok: false,
       queued: false,
-      error: "Trackr couldn't accept these details.",
+      error: "Callback couldn't accept these details.",
     };
   }
   await enqueue(payload, tabId);
   const connected = (await getAuth()) !== null;
-  await flashBadge(tabId, "…", "#64748b");
+  await flashBadge(tabId, "…", "#535d66");
   return {
     ok: false,
     queued: true,
     error: connected
-      ? "Trackr is unreachable. It will be sent automatically."
+      ? "Callback is unreachable. It will be sent automatically."
       : "Connect your account and it will be sent automatically.",
   };
 }
@@ -88,7 +88,7 @@ async function onApplicationSubmitted(tabId: number) {
   const job = await getJob(tabId);
   // Confirmation without a job seen earlier in the tab is never enough.
   if (!job) return;
-  // Check the setting now, since it may have changed in Trackr; offline,
+  // Check the setting now, since it may have changed in Callback; offline,
   // go by the last known value.
   const auth = (await refreshAccount().catch(() => null)) ?? (await getAuth());
   if (auth && !auth.autoTrack) return;
@@ -162,7 +162,7 @@ chrome.runtime.onMessage.addListener(
 
 chrome.runtime.onMessageExternal.addListener(
   (message: ExternalMessage, sender, sendResponse) => {
-    // Only the Trackr site may hand over a connect code.
+    // Only the Callback site may hand over a connect code.
     if (!sender.url || new URL(sender.url).origin !== TRACKR_URL) return false;
     if (
       message?.type !== "TRACKR_CONNECT" ||

@@ -70,7 +70,7 @@ function UploadButton({
         toast.error(result?.error ?? "Couldn't upload that. Try again.");
       }
     } catch {
-      toast.error("Couldn't reach Trackr. Try again.");
+      toast.error("Couldn't reach Callback. Try again.");
     } finally {
       setReading(false);
       if (input.current) input.current.value = "";
@@ -218,7 +218,7 @@ export function ResumeProfileSettings({
       <div className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-muted-foreground">
           {available
-            ? "Upload your resume as a PDF. Claude reads it once; Trackr keeps the summary, not the file."
+            ? "Upload your resume as a PDF. Claude reads it once; Callback keeps the summary, not the file."
             : "Fit scoring isn't set up on this site."}
         </p>
         {available && !isDemo && <UploadButton label="Upload resume" />}
@@ -314,7 +314,7 @@ export function ResumeProfileSettings({
         open={confirming}
         onOpenChange={setConfirming}
         title="Delete your resume profile?"
-        description="Trackr forgets what it read from your resume and every fit score made from it. Applications stay as they are."
+        description="Callback forgets what it read from your resume and every fit score made from it. Applications stay as they are."
         onConfirm={deleteResumeProfileAction}
       />
     </div>

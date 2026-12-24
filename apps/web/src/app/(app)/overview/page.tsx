@@ -48,7 +48,7 @@ export default async function OverviewPage({
         <EmptyState
           icon={BriefcaseBusiness}
           title="No applications yet"
-          description="Add an application to get started. Once Gmail and the browser extension are connected, Trackr will add and update them for you."
+          description="Add an application to get started. Once Gmail and the browser extension are connected, Callback will add and update them for you."
           action={<AddApplicationButton />}
         />
       </div>

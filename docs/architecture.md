@@ -1,6 +1,6 @@
 # Architecture
 
-Trackr is one Next.js application holding the UI, the API and the business logic, plus a Chrome extension and a shared package of pure domain code, backed by PostgreSQL. There are no queues or background workers.
+Callback is one Next.js application holding the UI, the API and the business logic, plus a Chrome extension and a shared package of pure domain code, backed by PostgreSQL. There are no queues or background workers.
 
 This document covers how the parts fit and the rules that aren't obvious from the code.
 
@@ -38,7 +38,7 @@ Everything that happens to an application is an append-only event with a source 
 An email or a captured application is scored against existing applications by job ID, email thread, company, title and date (`packages/domain`, one weights object).
 
 - 80 points or more is a match, 50 to 79 asks the person, less is no match.
-- Two close candidates also ask. Trackr never guesses between two roles at one company.
+- Two close candidates also ask. Callback never guesses between two roles at one company.
 - Hiring platforms such as Greenhouse are never treated as the company.
 
 ## Email
@@ -75,7 +75,7 @@ The resume file is never stored, only the profile read from it. Scores haven't b
 
 ## Privacy and security
 
-- Email bodies are never stored or logged. Trackr keeps the sender, subject, date, Gmail's short preview and what it found.
+- Email bodies are never stored or logged. Callback keeps the sender, subject, date, Gmail's short preview and what it found.
 - The logger drops any field that isn't on an allowlist.
 - Gmail tokens are encrypted with AES-256-GCM and never reach the browser. Extension tokens are stored as hashes.
 - Row-level security is on with no policies, and Supabase's Data API is off, so the public key can't read any table.
