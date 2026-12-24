@@ -42,13 +42,11 @@ export const BOARD_COLUMNS = [
 export type BoardColumn = (typeof BOARD_COLUMNS)[number];
 export type BoardColumnId = BoardColumn["id"];
 
-/** Columns shown on the Overview, which focuses on the active pipeline. */
-export const ACTIVE_BOARD_COLUMN_IDS = [
-  "applied",
-  "assessment",
-  "interview",
-  "offer",
-] as const satisfies readonly BoardColumnId[];
+/** Statuses still in play: sent, and neither saved for later nor closed. */
+export const ACTIVE_STATUSES: readonly ApplicationStatus[] =
+  BOARD_COLUMNS.filter(({ id }) => id !== "saved" && id !== "closed").flatMap(
+    ({ statuses }) => statuses,
+  );
 
 export function boardColumnForStatus(status: ApplicationStatus): BoardColumnId {
   const column = BOARD_COLUMNS.find((candidate) =>

@@ -1,5 +1,7 @@
 import "server-only";
 import {
+  ACTIVE_STATUSES,
+  applicationTrack,
   CARD_SIGNAL_EVENT_TYPES,
   cardSignal,
   RESPONSE_EVENT_TYPES,
@@ -11,6 +13,7 @@ import {
   normalizeCompanyName,
   normalizeJobTitle,
   type ApplicationStatus,
+  type ApplicationTrack,
   type CardSignal,
   type CardSignalEventType,
 } from "@trackr/domain";
@@ -50,7 +53,6 @@ import { getDb } from "@/server/db/client";
 import {
   applicationEvents,
   applications,
-  emails,
   interviews,
   resumeVersions,
 } from "@/server/db/schema";
@@ -62,6 +64,7 @@ import type {
   Interview,
 } from "@/server/db/types";
 import { listContacts } from "./contacts";
+import { withEmailPreviews } from "./email-previews";
 import { NotFoundError } from "./errors";
 import { assertId } from "./ids";
 import { listInterviews } from "./interviews";
@@ -69,6 +72,7 @@ import {
   insertEvent,
   processApplicationEvent,
   recomputeApplicationState,
+  toStatusEvent,
   validateEventInput,
   type ApplicationEventInput,
   type ProcessedEvent,
@@ -409,50 +413,9 @@ export async function getApplication(
       listInterviews(userId, applicationId, db),
     ]);
 
-  const messageIds = events.flatMap((event) =>
-    event.sourceType === "EMAIL" && event.sourceReference
-      ? [event.sourceReference]
-      : [],
-  );
-  const previews =
-    messageIds.length === 0
-      ? []
-      : await db
-          .select({
-            gmailMessageId: emails.gmailMessageId,
-            senderName: emails.senderName,
-            senderEmail: emails.senderEmail,
-            subject: emails.subject,
-            snippet: emails.snippet,
-            extracted: emails.extractedJson,
-          })
-          .from(emails)
-          .where(
-            and(
-              eq(emails.userId, userId),
-              inArray(emails.gmailMessageId, messageIds),
-            ),
-          );
-  const byMessage = new Map(
-    previews.map(({ extracted, ...preview }) => [
-      preview.gmailMessageId,
-      {
-        ...preview,
-        evidence:
-          typeof extracted?.evidence === "string" ? extracted.evidence : null,
-      },
-    ]),
-  );
-
   return {
     application,
-    events: events.map((event) => ({
-      ...event,
-      email:
-        event.sourceType === "EMAIL" && event.sourceReference
-          ? (byMessage.get(event.sourceReference) ?? null)
-          : null,
-    })),
+    events: await withEmailPreviews(userId, events, db),
     resume: resumes[0] ?? null,
     contacts: applicationContacts,
     interviews: applicationInterviews,
@@ -763,4 +726,51 @@ export async function listBoardApplications(
       }),
     };
   });
+}
+
+export type ActiveApplication = Application & { track: ApplicationTrack };
+
+/**
+ * Applications still in play, furthest along first, with their history as a
+ * line. `total` also counts the ones past the limit.
+ */
+export async function listActiveApplications(
+  userId: string,
+  { limit, now = new Date() }: { limit: number; now?: Date },
+  db: Database = getDb(),
+): Promise<{ applications: ActiveApplication[]; total: number }> {
+  const active = await listApplications(
+    userId,
+    { statuses: [...ACTIVE_STATUSES], sort: "status" },
+    db,
+    now,
+  );
+  const shown = active.slice(0, limit);
+  if (shown.length === 0) return { applications: [], total: 0 };
+
+  const events = await db
+    .select()
+    .from(applicationEvents)
+    .where(
+      and(
+        eq(applicationEvents.userId, userId),
+        inArray(
+          applicationEvents.applicationId,
+          shown.map((application) => application.id),
+        ),
+        isNull(applicationEvents.revertedAt),
+      ),
+    );
+  const eventsById = Map.groupBy(events, (event) => event.applicationId);
+
+  return {
+    applications: shown.map((application) => ({
+      ...application,
+      track: applicationTrack(
+        (eventsById.get(application.id) ?? []).map(toStatusEvent),
+        now,
+      ),
+    })),
+    total: active.length,
+  };
 }

@@ -1,5 +1,5 @@
 import "server-only";
-import type { InterviewType } from "@trackr/domain";
+import type { FollowUpReminder, InterviewType } from "@trackr/domain";
 import { and, asc, eq, gte } from "drizzle-orm";
 import { getDb } from "@/server/db/client";
 import { applications, interviews } from "@/server/db/schema";
@@ -20,9 +20,11 @@ export type Agenda = {
   interviews: (AgendaApplication & {
     at: Date;
     interviewType: InterviewType;
+    meetingUrl: string | null;
   })[];
   /** Applications due a follow-up, most recently due first. */
-  followUps: (AgendaApplication & { dueAt: Date })[];
+  followUps: (AgendaApplication &
+    Pick<FollowUpReminder, "kind" | "quietSince" | "dueAt">)[];
   /** Emails and possible duplicates waiting for a decision. */
   reviews: number;
 };
@@ -37,7 +39,7 @@ const application = {
 /** What needs the person next: upcoming interviews, follow-ups due, reviews. */
 export async function getAgenda(
   userId: string,
-  { now = new Date(), limit = 4 }: { now?: Date; limit?: number } = {},
+  { now = new Date() }: { now?: Date } = {},
   db: Database = getDb(),
 ): Promise<Agenda> {
   const [upcoming, followUps, reviews] = await Promise.all([
@@ -46,6 +48,7 @@ export async function getAgenda(
         ...application,
         at: interviews.scheduledAt,
         interviewType: interviews.interviewType,
+        meetingUrl: interviews.meetingUrl,
       })
       .from(interviews)
       .innerJoin(applications, eq(applications.id, interviews.applicationId))
@@ -56,8 +59,7 @@ export async function getAgenda(
           gte(interviews.scheduledAt, now),
         ),
       )
-      .orderBy(asc(interviews.scheduledAt))
-      .limit(limit),
+      .orderBy(asc(interviews.scheduledAt)),
     // From the applications, not the notifications: reading a reminder
     // doesn't mean the follow-up happened.
     getFollowUpSettings(userId, db).then(async ({ enabled, afterDays }) =>
@@ -67,18 +69,7 @@ export async function getAgenda(
   ]);
   return {
     interviews: upcoming.map((row) => ({ ...row, at: row.at! })),
-    followUps: followUps
-      .sort((a, b) => b.dueAt.getTime() - a.dueAt.getTime())
-      .slice(0, limit)
-      .map(
-        ({ applicationId, companyName, companyDomain, jobTitle, dueAt }) => ({
-          applicationId,
-          companyName,
-          companyDomain,
-          jobTitle,
-          dueAt,
-        }),
-      ),
+    followUps: followUps.sort((a, b) => b.dueAt.getTime() - a.dueAt.getTime()),
     reviews,
   };
 }

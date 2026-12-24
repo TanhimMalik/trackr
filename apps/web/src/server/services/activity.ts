@@ -1,9 +1,11 @@
 import "server-only";
 import { and, desc, eq, isNull, ne, sql, type SQL } from "drizzle-orm";
 import type { ActivityCursor, ActivitySource } from "@/lib/activity/activity";
+import type { EmailPreview } from "@/lib/applications/timeline";
 import { getDb } from "@/server/db/client";
 import { applicationEvents, applications } from "@/server/db/schema";
 import type { ApplicationEvent, Database } from "@/server/db/types";
+import { withEmailPreviews } from "./email-previews";
 
 export type ActivityItem = ApplicationEvent & {
   application: {
@@ -107,17 +109,18 @@ export async function listActivity(
 
 /**
  * The latest updates Callback recorded on its own (from Gmail, the browser
- * extension or the system), newest first. Undone updates are left out.
+ * extension or the system), newest first, with the email behind each. Undone
+ * updates are left out.
  */
 export async function listRecentAutomation(
   userId: string,
-  limit = 6,
+  limit: number,
   db: Database = getDb(),
-): Promise<ActivityItem[]> {
+): Promise<(ActivityItem & { email: EmailPreview | null })[]> {
   const { items } = await listActivity(
     userId,
     { source: "automatic", includeReverted: false, limit },
     db,
   );
-  return items;
+  return withEmailPreviews(userId, items, db);
 }

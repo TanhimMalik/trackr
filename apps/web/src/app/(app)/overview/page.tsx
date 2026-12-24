@@ -1,50 +1,58 @@
 import { BriefcaseBusiness } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Suspense } from "react";
 import { AddApplicationButton } from "@/components/applications/application-dialogs";
-import {
-  ViewToggle,
-  type ApplicationsView,
-} from "@/components/applications/view-toggle";
 import { EmptyState } from "@/components/empty-state";
-import { Greeting } from "@/components/overview/greeting";
-import { IntegrationsCard } from "@/components/overview/integrations-card";
-import {
-  OverviewApplications,
-  OverviewApplicationsSkeleton,
-} from "@/components/overview/overview-applications";
-import {
-  OverviewFunnel,
-  OverviewFunnelSkeleton,
-} from "@/components/overview/overview-funnel";
-import {
-  OverviewMetrics,
-  OverviewMetricsSkeleton,
-} from "@/components/overview/overview-metrics";
-import { UpNext, UpNextSkeleton } from "@/components/overview/up-next";
-import {
-  RecentAutomation,
-  RecentAutomationSkeleton,
-} from "@/components/overview/recent-automation";
+import { PageHeader } from "@/components/layout/page-header";
+import { ActiveTimeline } from "@/components/overview/active-timeline";
+import { Figures } from "@/components/overview/figures";
+import { NeedsYou, type GmailProblem } from "@/components/overview/needs-you";
+import { RecentChanges } from "@/components/overview/recent-changes";
+import { gmailState } from "@/lib/gmail-state";
 import { requireUser } from "@/server/auth/session";
+import { listRecentAutomation } from "@/server/services/activity";
 import { getAgenda } from "@/server/services/agenda";
-import { getOverviewAnalytics } from "@/server/services/analytics";
-import { countApplications } from "@/server/services/applications";
+import { getFunnels } from "@/server/services/analytics";
+import {
+  countApplications,
+  listActiveApplications,
+} from "@/server/services/applications";
+import {
+  getGmailConnection,
+  type GmailConnection,
+} from "@/server/services/gmail-connection";
 
 export const metadata: Metadata = { title: "Overview" };
 
-export default async function OverviewPage({
-  searchParams,
-}: PageProps<"/overview">) {
-  const user = await requireUser();
-  const view: ApplicationsView =
-    (await searchParams).view === "table" ? "table" : "board";
+/** Long searches show the ones furthest along, and link to the rest. */
+const MAX_ROWS = 20;
+const MAX_CHANGES = 5;
 
-  if ((await countApplications(user.id)) === 0) {
+function gmailProblem(
+  connection: GmailConnection | null,
+  now: Date,
+): GmailProblem | null {
+  const state = gmailState(connection, now);
+  return state === "reconnect" || state === "not-syncing"
+    ? { state, lastSyncedAt: connection?.lastSyncedAt ?? null }
+    : null;
+}
+
+export default async function OverviewPage() {
+  const user = await requireUser();
+  const now = new Date();
+  const [count, active, agenda, funnels, changes, gmail] = await Promise.all([
+    countApplications(user.id),
+    listActiveApplications(user.id, { limit: MAX_ROWS, now }),
+    getAgenda(user.id, { now }),
+    getFunnels(user.id),
+    listRecentAutomation(user.id, MAX_CHANGES),
+    getGmailConnection(user.id),
+  ]);
+
+  if (count === 0) {
     return (
-      <div className="flex flex-col gap-6">
-        <Greeting name={user.name} />
+      <div className="flex flex-col gap-5">
+        <PageHeader title="Overview" />
         <EmptyState
           icon={BriefcaseBusiness}
           title="No applications yet"
@@ -55,54 +63,28 @@ export default async function OverviewPage({
     );
   }
 
-  // One read feeds both the summary and the funnel; each streams on its own.
-  const analytics = getOverviewAnalytics(user.id);
-
   return (
-    <div className="flex flex-col gap-6">
-      <Greeting name={user.name} />
-
-      {/* What to do next comes before how it's going. */}
-      <Suspense fallback={<UpNextSkeleton />}>
-        <UpNext agenda={getAgenda(user.id)} />
-      </Suspense>
-
-      <Suspense fallback={<OverviewMetricsSkeleton />}>
-        <OverviewMetrics analytics={analytics} />
-      </Suspense>
-
-      <section
-        aria-labelledby="overview-applications"
-        className="flex flex-col gap-3"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-baseline gap-3">
-            <h2 id="overview-applications" className="font-semibold">
-              Applications
-            </h2>
-            <Link href="/applications" className="text-xs link">
-              View all
-            </Link>
-          </div>
-          <div className="flex items-center gap-2">
-            <ViewToggle view={view} />
-            <AddApplicationButton />
-          </div>
-        </div>
-        <Suspense key={view} fallback={<OverviewApplicationsSkeleton />}>
-          <OverviewApplications userId={user.id} view={view} />
-        </Suspense>
-      </section>
-
-      <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-[1.25fr_1.25fr_1fr]">
-        <Suspense fallback={<RecentAutomationSkeleton />}>
-          <RecentAutomation userId={user.id} />
-        </Suspense>
-        <Suspense fallback={<OverviewFunnelSkeleton />}>
-          <OverviewFunnel analytics={analytics} />
-        </Suspense>
-        <IntegrationsCard userId={user.id} isDemo={user.isDemo} />
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-3 sm:gap-x-6">
+        <h1 className="text-2xl font-semibold tracking-tight max-sm:flex-1">
+          {active.total === 1
+            ? "1 application in play"
+            : `${active.total} applications in play`}
+        </h1>
+        <Figures funnels={funnels} />
       </div>
+      <NeedsYou
+        agenda={agenda}
+        gmail={user.isDemo ? null : gmailProblem(gmail, now)}
+        now={now}
+      />
+      <ActiveTimeline
+        applications={active.applications}
+        total={active.total}
+        agenda={agenda}
+        now={now}
+      />
+      <RecentChanges items={changes} />
     </div>
   );
 }

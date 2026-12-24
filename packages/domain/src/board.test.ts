@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  ACTIVE_BOARD_COLUMN_IDS,
+  ACTIVE_STATUSES,
   BOARD_COLUMNS,
   boardColumnForStatus,
   statusForBoardDrop,
@@ -30,13 +30,12 @@ describe("board columns", () => {
     }
   });
 
-  it("only offers active columns on the overview", () => {
-    expect(ACTIVE_BOARD_COLUMN_IDS).toEqual([
-      "applied",
-      "assessment",
-      "interview",
-      "offer",
-    ]);
+  it("counts everything sent and not closed as active", () => {
+    expect(ACTIVE_STATUSES).toContain("APPLIED");
+    expect(ACTIVE_STATUSES).toContain("OFFER");
+    for (const status of ["SAVED", "REJECTED", "WITHDRAWN"] as const) {
+      expect(ACTIVE_STATUSES).not.toContain(status);
+    }
   });
 });
 

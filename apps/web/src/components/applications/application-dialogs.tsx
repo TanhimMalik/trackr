@@ -69,14 +69,16 @@ export function AddApplicationDialog({
 
 export function AddApplicationButton({
   size = "default",
+  variant = "default",
 }: {
   size?: "default" | "sm";
+  variant?: "default" | "outline";
 }) {
   const [open, setOpen] = useState(false);
 
   return (
     <AddApplicationDialog open={open} onOpenChange={setOpen}>
-      <Button size={size}>
+      <Button size={size} variant={variant}>
         <Plus />
         Add application
       </Button>

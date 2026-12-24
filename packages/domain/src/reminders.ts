@@ -23,6 +23,8 @@ export type FollowUpReminder = {
   applicationId: string;
   kind: "NO_RESPONSE" | "AFTER_INTERVIEW";
   title: string;
+  /** The last news, or the interview nobody has replied to. */
+  quietSince: Date;
   /** When the reminder came due. */
   dueAt: Date;
   /** One reminder per quiet stretch; any new activity starts a new one. */
@@ -44,6 +46,7 @@ function reminderFor(
       applicationId: id,
       kind: "NO_RESPONSE",
       title: `${companyName} hasn't responded in ${afterDays} days`,
+      quietSince: lastActivityAt,
       dueAt: addDays(lastActivityAt, afterDays),
       dedupeKey: `stale:${id}:${lastActivityAt.toISOString()}`,
     };
@@ -60,6 +63,7 @@ function reminderFor(
       applicationId: id,
       kind: "AFTER_INTERVIEW",
       title: `No reply from ${companyName} ${INTERVIEW_FOLLOW_UP_AFTER_DAYS} days after your interview`,
+      quietSince: scheduledAt,
       dueAt: addDays(scheduledAt, INTERVIEW_FOLLOW_UP_AFTER_DAYS),
       dedupeKey: `interview:${latestInterview.id}:${scheduledAt.toISOString()}`,
     };

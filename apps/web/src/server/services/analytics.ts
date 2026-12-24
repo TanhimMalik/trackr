@@ -1,13 +1,11 @@
 import "server-only";
 import {
-  computeOverviewMetrics,
   FUNNEL_PERIODS,
   funnelForPeriod,
   summarizeProgress,
   type ApplicationProgress,
   type Funnel,
   type FunnelPeriod,
-  type OverviewMetrics,
   type ProgressEvent,
 } from "@trackr/domain";
 import { and, asc, eq, isNull } from "drizzle-orm";
@@ -65,24 +63,15 @@ export async function loadApplicationProgress(
   );
 }
 
-export type OverviewAnalytics = {
-  metrics: OverviewMetrics;
-  funnels: Record<FunnelPeriod, Funnel>;
-};
-
-/** Summary metrics and the funnel for every period, from one read. */
-export async function getOverviewAnalytics(
+/** How far applications got, for every period, from one read. */
+export async function getFunnels(
   userId: string,
   db: Database = getDb(),
   now: Date = new Date(),
-): Promise<OverviewAnalytics> {
+): Promise<Record<FunnelPeriod, Funnel>> {
   const progress = await loadApplicationProgress(userId, db);
   const periods = Object.keys(FUNNEL_PERIODS) as FunnelPeriod[];
-
-  return {
-    metrics: computeOverviewMetrics(progress, now),
-    funnels: Object.fromEntries(
-      periods.map((period) => [period, funnelForPeriod(progress, period, now)]),
-    ) as Record<FunnelPeriod, Funnel>,
-  };
+  return Object.fromEntries(
+    periods.map((period) => [period, funnelForPeriod(progress, period, now)]),
+  ) as Record<FunnelPeriod, Funnel>;
 }

@@ -3,6 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { applicationEvents } from "@/server/db/schema";
 import {
   createApplication,
+  listActiveApplications,
   listBoardApplications,
 } from "@/server/services/applications";
 import {
@@ -146,6 +147,65 @@ describe("listBoardApplications", () => {
     );
     expect(board.map((application) => application.companyName)).toEqual([
       "Saved Co",
+    ]);
+  });
+});
+
+describe("listActiveApplications", () => {
+  const apply = (companyName: string, days: number) =>
+    createApplication(
+      userId,
+      { companyName, jobTitle: "Engineer", appliedAt: daysAgo(days) },
+      testDb.db,
+    );
+
+  it("lists open applications furthest along first, and counts the rest", async () => {
+    await apply("Figma", 12);
+    const ramp = await apply("Ramp", 30);
+    await email(ramp.id, "INTERVIEW_REQUESTED", 5);
+    const vercel = await apply("Vercel", 20);
+    await email(vercel.id, "REJECTION_RECEIVED", 2);
+    await createApplication(
+      userId,
+      { companyName: "Notion", jobTitle: "Engineer", status: "SAVED" },
+      testDb.db,
+    );
+    await apply("Linear", 3);
+
+    const { applications, total } = await listActiveApplications(
+      userId,
+      { limit: 2 },
+      testDb.db,
+    );
+
+    expect(applications.map(({ companyName }) => companyName)).toEqual([
+      "Ramp",
+      "Linear",
+    ]);
+    expect(total).toBe(3);
+  });
+
+  it("draws each line without undone events", async () => {
+    const ramp = await apply("Ramp", 30);
+    await email(ramp.id, "INTERVIEW_REQUESTED", 10);
+    const { event } = await email(ramp.id, "OFFER_RECEIVED", 5);
+    await testDb.db
+      .update(applicationEvents)
+      .set({ revertedAt: new Date() })
+      .where(eq(applicationEvents.id, event.id));
+    await testDb.db.transaction((tx) =>
+      recomputeApplicationState(tx, userId, ramp.id),
+    );
+
+    const { applications } = await listActiveApplications(
+      userId,
+      { limit: 20 },
+      testDb.db,
+    );
+
+    expect(applications[0]!.track.spans.map(({ status }) => status)).toEqual([
+      "APPLIED",
+      "INTERVIEW",
     ]);
   });
 });

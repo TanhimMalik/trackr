@@ -30,11 +30,11 @@ test("the demo opens on a populated overview", async () => {
   await expect(
     page.getByRole("heading", {
       level: 1,
-      name: /Good (morning|afternoon|evening)/,
+      name: /^\d+ applications in play$/,
     }),
   ).toBeVisible();
   // What to do next comes first, including the email Callback asks about.
-  await expect(page.getByRole("heading", { name: "Up next" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Needs you" })).toBeVisible();
   await expect(page.getByText("1 item to review")).toBeVisible();
   await expectAccessible(page);
 
@@ -44,6 +44,18 @@ test("the demo opens on a populated overview", async () => {
   ).toContainText("Stripe sent you an offer");
   await expectAccessible(page);
   await page.keyboard.press("Escape");
+});
+
+test("a follow-up is logged and undone from the overview", async () => {
+  const needsYou = page.getByRole("region", { name: "Needs you" });
+  const notion = needsYou.getByRole("button", {
+    name: "Log follow-up with Notion",
+  });
+  await notion.click();
+  await expect(notion).toBeHidden();
+  await page.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(notion).toBeVisible();
+  await expectFitsPhone(page);
 });
 
 test("the navigation shows what's waiting for review", async () => {

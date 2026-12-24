@@ -69,7 +69,11 @@ describe("getAgenda", () => {
         .where(eq(notifications.userId, userId));
       const { followUps } = await getAgenda(userId, { now }, testDb.db);
       expect(followUps).toEqual([
-        expect.objectContaining({ applicationId, companyName: "Initech" }),
+        expect.objectContaining({
+          applicationId,
+          companyName: "Initech",
+          kind: "NO_RESPONSE",
+        }),
       ]);
     });
 

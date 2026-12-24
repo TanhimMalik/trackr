@@ -161,11 +161,20 @@ export function validateEventInput(
   };
 }
 
-function statusMetadata(metadata: Record<string, unknown>) {
-  const toStatus = applicationStatusSchema.safeParse(metadata.toStatus);
+/** A stored event as the status rules read it. */
+export function toStatusEvent(row: ApplicationEvent): StatusEvent {
+  const toStatus = applicationStatusSchema.safeParse(row.metadata.toStatus);
   return {
-    isFinalRound: metadata.isFinalRound === true,
-    toStatus: toStatus.success ? toStatus.data : undefined,
+    id: row.id,
+    type: row.eventType,
+    occurredAt: row.eventTimestamp,
+    recordedAt: row.createdAt,
+    sourceType: row.sourceType,
+    metadata: {
+      isFinalRound: row.metadata.isFinalRound === true,
+      toStatus: toStatus.success ? toStatus.data : undefined,
+    },
+    revertedAt: row.revertedAt,
   };
 }
 
@@ -189,17 +198,7 @@ export async function recomputeApplicationState(
     )
     .orderBy(asc(applicationEvents.eventTimestamp));
 
-  const state = deriveApplicationState(
-    rows.map((row): StatusEvent => ({
-      id: row.id,
-      type: row.eventType,
-      occurredAt: row.eventTimestamp,
-      recordedAt: row.createdAt,
-      sourceType: row.sourceType,
-      metadata: statusMetadata(row.metadata),
-      revertedAt: row.revertedAt,
-    })),
-  );
+  const state = deriveApplicationState(rows.map(toStatusEvent));
 
   await tx
     .update(applications)

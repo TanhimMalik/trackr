@@ -3,7 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { applicationEvents } from "@/server/db/schema";
 import { listRecentAutomation } from "@/server/services/activity";
 import {
-  getOverviewAnalytics,
+  getFunnels,
   loadApplicationProgress,
 } from "@/server/services/analytics";
 import { createApplication } from "@/server/services/applications";
@@ -100,8 +100,8 @@ describe("loadApplicationProgress", () => {
   });
 });
 
-describe("getOverviewAnalytics", () => {
-  it("computes the summary metrics and a funnel per period", async () => {
+describe("getFunnels", () => {
+  it("counts how far applications got, per period", async () => {
     const stripe = await apply("Stripe", 50);
     await email(stripe.id, "INTERVIEW_REQUESTED", 40);
     await email(stripe.id, "OFFER_RECEIVED", 4);
@@ -109,19 +109,8 @@ describe("getOverviewAnalytics", () => {
     await email(ramp.id, "ASSESSMENT_RECEIVED", 15);
     await apply("Figma", 2);
 
-    const { metrics, funnels } = await getOverviewAnalytics(userId, testDb.db);
+    const funnels = await getFunnels(userId, testDb.db);
 
-    expect(metrics.applications).toMatchObject({
-      total: 3,
-      recent: 2,
-      previous: 1,
-    });
-    expect(metrics.interviews).toMatchObject({ total: 1, recent: 0 });
-    expect(metrics.offers).toMatchObject({ total: 1, recent: 1 });
-    expect(metrics.responseRate).toMatchObject({
-      numerator: 2,
-      denominator: 3,
-    });
     expect(funnels["30d"]).toMatchObject({ applications: 2, responses: 1 });
     expect(funnels.all).toMatchObject({
       applications: 3,

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ApplicationEventType } from "./enums";
 import type { StatusEvent } from "./status";
-import { applicationTrack } from "./track";
+import { applicationTrack, trackWindow } from "./track";
 
 const day = (d: number, hour = 12) => new Date(Date.UTC(2026, 9, d, hour));
 const NOW = day(30);
@@ -111,5 +111,28 @@ describe("applicationTrack", () => {
     );
     expect(spans).toEqual([{ status: "APPLIED", start: day(1), end: NOW }]);
     expect(marks).toHaveLength(1);
+  });
+});
+
+describe("trackWindow", () => {
+  const DAY = 24 * 60 * 60 * 1000;
+  const appliedDaysAgo = (days: number) =>
+    applicationTrack(
+      [event("APPLICATION_SUBMITTED", new Date(NOW.getTime() - days * DAY))],
+      NOW,
+    );
+  const daysBack = (...ages: number[]) =>
+    (NOW.getTime() -
+      trackWindow(NOW, ages.map(appliedDaysAgo)).start.getTime()) /
+    DAY;
+
+  it("shows at least seven weeks", () => {
+    expect(daysBack()).toBe(48);
+    expect(daysBack(3, 20)).toBe(48);
+  });
+
+  it("reaches back to the oldest application, up to six months", () => {
+    expect(daysBack(20, 100)).toBe(101);
+    expect(daysBack(400)).toBe(182);
   });
 });

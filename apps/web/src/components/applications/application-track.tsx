@@ -22,15 +22,20 @@ const percentIn = ({ start, end }: TrackWindow, date: Date) =>
   ((date.getTime() - start.getTime()) / (end.getTime() - start.getTime())) *
   100;
 
-/** Whole weeks before now that fit in the window, oldest first. */
-function weeksBefore(now: Date, window: TrackWindow): Date[] {
-  const weeks: Date[] = [];
-  let date = new Date(now.getTime() - WEEK_MS);
-  while (date > window.start) {
-    weeks.unshift(date);
-    date = new Date(date.getTime() - WEEK_MS);
-  }
-  return weeks;
+/**
+ * Whole weeks before now that fit in the window, latest first. Every second
+ * one is dated, or fewer when the window is long.
+ */
+function weeksBefore(
+  now: Date,
+  window: TrackWindow,
+): { date: Date; dated: boolean }[] {
+  const count = Math.floor((now.getTime() - window.start.getTime()) / WEEK_MS);
+  const step = Math.max(2, Math.ceil(count / 4));
+  return Array.from({ length: count }, (_, index) => ({
+    date: new Date(now.getTime() - (index + 1) * WEEK_MS),
+    dated: (index + 1) % step === 0,
+  }));
 }
 
 /**
@@ -61,13 +66,15 @@ export function ApplicationTrack({
       aria-hidden="true"
       className={cn("relative h-full overflow-x-clip", className)}
     >
-      {weeksBefore(now, window).map((date) => (
-        <span
-          key={date.getTime()}
-          className="absolute inset-y-0 border-l border-border/70"
-          style={{ left: `${percentIn(window, date)}%` }}
-        />
-      ))}
+      {weeksBefore(now, window)
+        .filter(({ dated }, _, { length }) => dated || length <= 12)
+        .map(({ date }) => (
+          <span
+            key={date.getTime()}
+            className="absolute inset-y-0 border-l border-border/70"
+            style={{ left: `${percentIn(window, date)}%` }}
+          />
+        ))}
       {track.spans
         .filter((span) => span.end > window.start)
         .map((span) => (
@@ -84,7 +91,7 @@ export function ApplicationTrack({
           />
         ))}
       <span
-        className="absolute inset-y-0 -ml-px w-0.5 bg-now"
+        className="absolute -top-px bottom-0 -ml-px w-0.5 bg-now"
         style={{ left: `${today}%` }}
       />
       {track.marks
@@ -112,7 +119,7 @@ export function ApplicationTrack({
   );
 }
 
-/** The dates above a set of tracks: every second week, and today. */
+/** The dates above a set of tracks, and today. Phones only have room for today. */
 export function TrackAxis({
   now,
   window,
@@ -132,13 +139,12 @@ export function TrackAxis({
       )}
     >
       {weeksBefore(now, window)
-        .toReversed()
-        .filter((_, index) => index % 2 === 1)
-        .map((date) => (
+        .filter(({ dated }) => dated)
+        .map(({ date }) => (
           <DateText
             key={date.getTime()}
             date={date}
-            className={label}
+            className={cn(label, "max-md:hidden")}
             style={{ left: `${percentIn(window, date)}%` }}
           />
         ))}
@@ -149,5 +155,34 @@ export function TrackAxis({
         Today
       </span>
     </div>
+  );
+}
+
+/** What the marks mean. Shown once on a page that draws tracks. */
+export function TrackKey({ className }: { className?: string }) {
+  const mark = "inline-block shrink-0";
+  return (
+    <ul
+      className={cn(
+        "flex flex-wrap items-center gap-x-4 gap-y-1 font-condensed text-xs font-medium text-muted-foreground [&>li]:flex [&>li]:items-center [&>li]:gap-1.5",
+        className,
+      )}
+    >
+      <li>
+        <span aria-hidden="true" className={cn(mark, MARK.automatic)} />
+        Recorded by Callback
+      </li>
+      <li>
+        <span aria-hidden="true" className={cn(mark, MARK.manual)} />
+        Added by you
+      </li>
+      <li>
+        <span
+          aria-hidden="true"
+          className={cn(mark, "size-[7px] rotate-45 bg-now")}
+        />
+        Interview coming up
+      </li>
+    </ul>
   );
 }

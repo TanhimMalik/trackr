@@ -227,20 +227,3 @@ export function averageDaysToResponse(
   if (durations.length === 0) return null;
   return durations.reduce((sum, days) => sum + days, 0) / durations.length;
 }
-
-/** Relative change for counts, e.g. 0.12 for +12%. Null when there is no baseline. */
-export function percentChange(
-  current: number,
-  previous: number,
-): number | null {
-  return previous === 0 ? null : (current - previous) / previous;
-}
-
-/** Change between two rates in percentage points, e.g. 6 for 18% → 24%. */
-export function percentagePointChange(
-  current: number | null,
-  previous: number | null,
-): number | null {
-  if (current === null || previous === null) return null;
-  return (current - previous) * 100;
-}

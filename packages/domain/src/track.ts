@@ -2,8 +2,9 @@ import type { ApplicationStatus } from "./enums";
 import { deriveApplicationState, type StatusEvent } from "./status";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const TRACK_DAYS_BEFORE = 48;
-const TRACK_DAYS_AFTER = 12;
+const MIN_DAYS_BEFORE = 48;
+const MAX_DAYS_BEFORE = 182;
+const DAYS_AFTER = 12;
 
 /** A stretch of time an application spent at one status. */
 export type TrackSpan = { status: ApplicationStatus; start: Date; end: Date };
@@ -19,10 +20,24 @@ export type ApplicationTrack = { spans: TrackSpan[]; marks: TrackMark[] };
 /** The dates a set of tracks is drawn between. */
 export type TrackWindow = { start: Date; end: Date };
 
-export function trackWindow(now: Date): TrackWindow {
+/** Reaches back to where the oldest track starts, from 7 weeks to 6 months. */
+export function trackWindow(
+  now: Date,
+  tracks: readonly ApplicationTrack[] = [],
+): TrackWindow {
+  const starts = tracks.flatMap(({ spans }) => spans.slice(0, 1));
+  const oldest = Math.max(
+    0,
+    ...starts.map(({ start }) => (now.getTime() - start.getTime()) / DAY_MS),
+  );
+  // A day to spare keeps the first mark off the edge.
+  const daysBefore = Math.min(
+    MAX_DAYS_BEFORE,
+    Math.max(MIN_DAYS_BEFORE, oldest + 1),
+  );
   return {
-    start: new Date(now.getTime() - TRACK_DAYS_BEFORE * DAY_MS),
-    end: new Date(now.getTime() + TRACK_DAYS_AFTER * DAY_MS),
+    start: new Date(now.getTime() - daysBefore * DAY_MS),
+    end: new Date(now.getTime() + DAYS_AFTER * DAY_MS),
   };
 }
 

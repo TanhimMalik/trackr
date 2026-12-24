@@ -3,8 +3,6 @@ import {
   averageDaysToResponse,
   computeFunnel,
   computeRates,
-  percentagePointChange,
-  percentChange,
   summarizeProgress,
   type ApplicationProgress,
   type ProgressEvent,
@@ -303,18 +301,5 @@ describe("funnel and rates", () => {
     expect(
       averageDaysToResponse([progressFor("APPLIED", [submitted])]),
     ).toBeNull();
-  });
-});
-
-describe("period comparisons", () => {
-  it("computes relative change for counts", () => {
-    expect(percentChange(56, 50)).toBeCloseTo(0.12);
-    expect(percentChange(8, 6)).toBeCloseTo(1 / 3);
-    expect(percentChange(5, 0)).toBeNull();
-  });
-
-  it("computes percentage-point change for rates", () => {
-    expect(percentagePointChange(0.24, 0.18)).toBeCloseTo(6);
-    expect(percentagePointChange(null, 0.2)).toBeNull();
   });
 });
