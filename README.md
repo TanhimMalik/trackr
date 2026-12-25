@@ -108,7 +108,7 @@ The web app deploys to Vercel's free plan from this repository; no custom domain
    | `DATABASE_URL`                         | Supabase's **transaction pooler** connection string (port 6543), which suits serverless functions |
    | `ENABLE_EXPERIMENTAL_COREPACK`         | `1`, so Vercel installs the pnpm version pinned in `package.json`                                 |
 
-3. **Supabase**, under Authentication → URL Configuration: set the site URL to the deployment's address and add `https://<deployment>/auth/callback**` to the redirect URLs, keeping the `localhost` entry for development. Keep anonymous sign-ins on for the demo.
+3. **Supabase**, under Authentication → URL Configuration: set the site URL to the deployment's address and add `https://<deployment>/auth/callback**` to the redirect URLs, keeping the `localhost` entry for development. Keep anonymous sign-ins on for the demo. Password reset emails need [your own SMTP server](https://supabase.com/docs/guides/auth/auth-smtp): Supabase's built-in one only writes to members of your Supabase team.
 4. **Migrations** run from your machine against the same database: `pnpm db:migrate`.
 5. Optionally, under Settings → Functions, pick the region closest to your Supabase project.
 

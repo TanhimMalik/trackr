@@ -28,11 +28,15 @@ export const signUpSchema = z.object({
   password,
 });
 
+export const forgotPasswordSchema = z.object({ email });
+
+export const newPasswordSchema = z.object({ password });
+
 export type AuthFormState =
   | {
       error?: string;
       fieldErrors?: Partial<Record<"name" | "email" | "password", string>>;
-      /** Shown after sign-up when the email address must be confirmed first. */
+      /** Shown instead of the form once there's nothing left to fill in. */
       notice?: string;
       /** Echoed back so the form keeps what the user typed. */
       values?: { name?: string; email?: string };
@@ -54,6 +58,12 @@ export function authErrorMessage(code: string | undefined): string {
       return "An account with this email already exists. Sign in instead.";
     case "weak_password":
       return "Choose a stronger password.";
+    case "same_password":
+      return "That's your current password. Choose a different one.";
+    case "reauthentication_needed":
+      return "It's been too long since you signed in. Ask for a new reset link.";
+    case "email_address_not_authorized":
+      return "Callback can't send email to that address.";
     case "over_email_send_rate_limit":
     case "over_request_rate_limit":
       return "Too many attempts. Wait a minute and try again.";

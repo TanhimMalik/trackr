@@ -7,6 +7,7 @@ describe("routeAccess", () => {
     expect(routeAccess("/demo")).toBe("entry");
     expect(routeAccess("/login")).toBe("entry");
     expect(routeAccess("/signup")).toBe("entry");
+    expect(routeAccess("/forgot-password")).toBe("entry");
   });
 
   it("leaves auth callbacks, API routes and metadata files public", () => {
@@ -21,6 +22,7 @@ describe("routeAccess", () => {
     expect(routeAccess("/demo/anything")).toBe("protected");
     expect(routeAccess("/applications/123")).toBe("protected");
     expect(routeAccess("/login-help")).toBe("protected");
+    expect(routeAccess("/new-password")).toBe("protected");
   });
 });
 

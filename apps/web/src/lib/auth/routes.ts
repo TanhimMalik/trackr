@@ -1,10 +1,20 @@
 export const DEFAULT_AUTHENTICATED_PATH = "/overview";
 export const SIGN_IN_PATH = "/login";
+/** Asks for an email address and sends the reset link. */
+export const FORGOT_PASSWORD_PATH = "/forgot-password";
+/** Where that link leads: signed in by it, the person sets a new password. */
+export const NEW_PASSWORD_PATH = "/new-password";
 
 export const DEMO_PATH = "/demo";
 
-// The landing page, the demo starter, and sign-in and sign-up.
-const ENTRY_PAGES = new Set(["/", DEMO_PATH, "/login", "/signup"]);
+// The landing page, the demo starter, sign-in, sign-up and password reset.
+const ENTRY_PAGES = new Set([
+  "/",
+  DEMO_PATH,
+  "/login",
+  "/signup",
+  FORGOT_PASSWORD_PATH,
+]);
 
 export type RouteAccess =
   /** Ways in for signed-out visitors: signed-in users are sent to the app. */

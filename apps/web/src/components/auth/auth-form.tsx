@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useId } from "react";
+import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Notice } from "@/components/ui/notice";
 import type { AuthFormState } from "@/lib/auth/forms";
+import { FORGOT_PASSWORD_PATH } from "@/lib/auth/routes";
 import { signIn, signUp } from "@/server/auth/actions";
+import { Field } from "./field";
 
 type Mode = "sign-in" | "sign-up";
 
@@ -27,41 +27,6 @@ const COPY = {
     switchHref: "/login",
   },
 } satisfies Record<Mode, Record<string, string>>;
-
-function Field({
-  label,
-  hint,
-  error,
-  ...input
-}: React.ComponentProps<typeof Input> & {
-  label: string;
-  hint?: string;
-  error?: string;
-}) {
-  const id = useId();
-  const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
-
-  return (
-    <div className="space-y-1.5">
-      <Label htmlFor={id}>{label}</Label>
-      <Input
-        id={id}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy}
-        {...input}
-      />
-      {error ? (
-        <p id={`${id}-error`} className="text-xs text-destructive">
-          {error}
-        </p>
-      ) : hint ? (
-        <p id={`${id}-hint`} className="text-xs text-muted-foreground">
-          {hint}
-        </p>
-      ) : null}
-    </div>
-  );
-}
 
 export function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
   const [state, formAction, pending] = useActionState<AuthFormState, FormData>(
@@ -123,12 +88,22 @@ export function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
         {pending ? copy.pending : copy.submit}
       </Button>
 
-      <p className="text-muted-foreground">
-        {copy.switchPrompt}{" "}
-        <Link href={switchHref} className="link">
-          {copy.switchLabel}
-        </Link>
-      </p>
+      <div className="space-y-1 text-muted-foreground">
+        {mode === "sign-in" && (
+          <p>
+            Forgot your password?{" "}
+            <Link href={FORGOT_PASSWORD_PATH} className="link">
+              Reset it
+            </Link>
+          </p>
+        )}
+        <p>
+          {copy.switchPrompt}{" "}
+          <Link href={switchHref} className="link">
+            {copy.switchLabel}
+          </Link>
+        </p>
+      </div>
     </form>
   );
 }
