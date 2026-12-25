@@ -17,7 +17,8 @@ export type GmailProblem = {
   lastSyncedAt: Date | null;
 };
 
-function Item({
+/** One thing waiting: what, how soon, and the way to deal with it. */
+export function NeedsYouItem({
   icon,
   title,
   href,
@@ -78,7 +79,7 @@ export function NeedsYou({
     interviews.length === 0 && followUps.length === 0 && !reviews && !gmail;
 
   const followUpItem = (followUp: Agenda["followUps"][number]) => (
-    <Item
+    <NeedsYouItem
       key={followUp.applicationId}
       icon={
         <CompanyAvatar
@@ -114,7 +115,7 @@ export function NeedsYou({
       ) : (
         <ul className="grid gap-x-8 lg:grid-cols-2">
           {interviews.map((interview) => (
-            <Item
+            <NeedsYouItem
               key={`${interview.applicationId}-${interview.at.toISOString()}`}
               icon={
                 <CompanyAvatar
@@ -149,7 +150,7 @@ export function NeedsYou({
             />
           ))}
           {gmail && (
-            <Item
+            <NeedsYouItem
               icon={<Unplug className="size-4" aria-hidden="true" />}
               title={
                 gmail.state === "reconnect"
@@ -173,7 +174,7 @@ export function NeedsYou({
             />
           )}
           {reviews > 0 && (
-            <Item
+            <NeedsYouItem
               icon={<Inbox className="size-4" aria-hidden="true" />}
               title={
                 reviews === 1

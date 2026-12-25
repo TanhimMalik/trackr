@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Callback: your job search, tracked for you";
+export const alt = "Callback: see where every job application stands";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -42,8 +42,15 @@ export default function OpenGraphImage() {
           Job application tracker
         </span>
       </div>
-      <span style={{ fontSize: 66, fontWeight: 600, letterSpacing: -1 }}>
-        Your job search, tracked for you.
+      <span
+        style={{
+          maxWidth: 800,
+          fontSize: 66,
+          fontWeight: 600,
+          letterSpacing: -1,
+        }}
+      >
+        See where every job application stands.
       </span>
       <div style={{ display: "flex", alignItems: "flex-end" }}>
         {STAGES.map((stage) => (

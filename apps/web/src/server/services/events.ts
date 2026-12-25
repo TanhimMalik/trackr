@@ -165,7 +165,12 @@ export function validateEventInput(
 }
 
 /** A stored event as the status rules read it. */
-export function toStatusEvent(row: ApplicationEvent): StatusEvent {
+export function toStatusEvent(
+  row: Pick<
+    ApplicationEvent,
+    "id" | "eventType" | "eventTimestamp" | "createdAt" | "sourceType"
+  > & { metadata: Record<string, unknown>; revertedAt?: Date | null },
+): StatusEvent {
   const toStatus = applicationStatusSchema.safeParse(row.metadata.toStatus);
   return {
     id: row.id,

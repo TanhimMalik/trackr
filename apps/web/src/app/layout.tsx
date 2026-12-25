@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "Callback",
-    title: "Callback · Your job search, tracked for you",
+    title: "Callback · See where every job application stands",
     description,
   },
   twitter: { card: "summary_large_image" },

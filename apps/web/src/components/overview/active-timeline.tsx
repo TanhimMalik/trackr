@@ -1,27 +1,18 @@
 import { ACTIVE_STATUSES, trackWindow } from "@trackr/domain";
 import Link from "next/link";
 import { AddApplicationButton } from "@/components/applications/application-dialogs";
-import {
-  ApplicationTrack,
-  TrackAxis,
-  TrackKey,
-} from "@/components/applications/application-track";
-import { CompanyAvatar } from "@/components/applications/company-avatar";
-import { LastNews } from "@/components/applications/last-news";
+import { TrackKey } from "@/components/applications/application-track";
 import { agendaDates } from "@/components/applications/list-items";
-import { StatusBadge } from "@/components/applications/status-badge";
+import {
+  TIMELINE_ROW,
+  TimelineCells,
+  TimelineHead,
+} from "@/components/applications/timeline-row";
 import { cn } from "@/lib/utils";
 import type { Agenda } from "@/server/services/agenda";
 import type { TrackedApplication } from "@/server/services/applications";
 
-/** Phones put the line under the name; wider screens put it all on one row. */
-const TIMELINE_ROW =
-  "grid grid-cols-[20px_minmax(0,1fr)_8.25rem] items-center gap-x-3 px-4 md:grid-cols-[20px_10rem_minmax(0,1fr)_8.25rem_6rem] lg:grid-cols-[20px_16rem_minmax(0,1fr)_8.25rem_6.5rem] lg:gap-x-3.5";
-
-/**
- * Applications in play as lines through time. The stage and the last news are
- * also in words, since the lines themselves are only drawn.
- */
+/** Applications in play as lines through time. */
 export function ActiveTimeline({
   applications,
   total,
@@ -51,68 +42,26 @@ export function ActiveTimeline({
         </p>
       ) : (
         <>
-          <div
-            aria-hidden="true"
-            className={cn(
-              TIMELINE_ROW,
-              "h-8 font-condensed text-xs font-medium text-muted-foreground",
-            )}
-          >
-            <span className="col-span-2 max-md:hidden">Company</span>
-            <TrackAxis
-              now={now}
-              window={window}
-              className="max-md:col-span-2"
-            />
-            <span>Stage</span>
-            <span className="text-right max-md:hidden">Last news</span>
-          </div>
+          <TimelineHead now={now} window={window} />
           <ul>
-            {applications.map((application) => {
-              const dates = datesFor(application.id);
-              return (
-                <li key={application.id} className="border-t">
-                  <Link
-                    href={`/applications/${application.id}`}
-                    className={cn(
-                      TIMELINE_ROW,
-                      "h-9 outline-none hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset max-md:h-auto max-md:py-2",
-                    )}
-                  >
-                    <CompanyAvatar
-                      name={application.companyName}
-                      domain={application.companyDomain}
-                      className="size-5 rounded-sm"
-                    />
-                    <span className="truncate">
-                      <span className="font-semibold">
-                        {application.companyName}
-                      </span>{" "}
-                      <span className="font-condensed font-medium text-muted-foreground">
-                        {application.jobTitle}
-                      </span>
-                    </span>
-                    <ApplicationTrack
-                      track={application.track}
-                      next={dates.nextInterviewAt}
-                      now={now}
-                      window={window}
-                      className="max-md:col-span-2 max-md:row-start-2 max-md:mt-1 max-md:h-5"
-                    />
-                    <StatusBadge status={application.currentStatus} />
-                    <LastNews
-                      news={{
-                        status: application.currentStatus,
-                        lastActivityAt: application.lastActivityAt,
-                        ...dates,
-                      }}
-                      now={now}
-                      className="max-md:mt-1 max-md:pl-5.5 md:text-right"
-                    />
-                  </Link>
-                </li>
-              );
-            })}
+            {applications.map((application) => (
+              <li key={application.id} className="border-t">
+                <Link
+                  href={`/applications/${application.id}`}
+                  className={cn(
+                    TIMELINE_ROW,
+                    "h-9 outline-none hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset max-md:h-auto max-md:py-2",
+                  )}
+                >
+                  <TimelineCells
+                    application={application}
+                    dates={datesFor(application.id)}
+                    now={now}
+                    window={window}
+                  />
+                </Link>
+              </li>
+            ))}
           </ul>
         </>
       )}

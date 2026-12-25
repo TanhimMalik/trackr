@@ -21,7 +21,7 @@ import { TimelineEventAction } from "./timeline-event-action";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-type TimelineItem = TimelineEvent & { id: string; eventTimestamp: Date };
+export type TimelineItem = TimelineEvent & { id: string; eventTimestamp: Date };
 
 const META = "font-condensed text-xs font-medium text-muted-foreground";
 
@@ -114,7 +114,8 @@ function EmailExcerpt({ email }: { email: EmailPreview }) {
   );
 }
 
-function Event({
+/** One event: what happened, the email's words, and where it came from. */
+export function EventRecord({
   event,
   activeEvents,
 }: {
@@ -231,7 +232,7 @@ export function ApplicationTimeline({
                 : undefined
             }
           >
-            <Event event={event} activeEvents={activeEvents} />
+            <EventRecord event={event} activeEvents={activeEvents} />
             {next && wait! >= 2 * DAY_MS && (
               <p className="mt-2 font-condensed text-xs font-semibold text-muted-foreground">
                 {daysSince(event.eventTimestamp, next)}

@@ -117,7 +117,11 @@ function demoFitColumns(
   return { fitScore: fit.score, fit, fitScoredAt: now };
 }
 
-function planApplication(userId: string, demo: DemoApplication, now: Date) {
+export function planApplication(
+  userId: string,
+  demo: DemoApplication,
+  now: Date,
+) {
   const {
     events: demoEvents,
     contacts: demoContacts = [],

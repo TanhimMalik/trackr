@@ -4,7 +4,7 @@ import { expect, type Page } from "@playwright/test";
 /** Opens a fresh demo workspace from the landing page. */
 export async function startDemo(page: Page) {
   await page.goto("/");
-  await page.getByRole("button", { name: "Try the live demo" }).click();
+  await page.getByRole("button", { name: "Try the live demo" }).first().click();
   await page.waitForURL("**/overview");
 }
 
