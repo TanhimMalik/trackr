@@ -4,7 +4,7 @@
 
 Callback is an automatic job application tracker. Connect your browser and inbox once, and your job search organizes itself: applications are captured when you submit them, recruiting emails are classified and matched to the right application, and statuses update with a full, explainable history. Upload a resume and each job is scored for how well it fits, with the posting's own words behind every point.
 
-**Live demo:** [trackr-coral-gamma.vercel.app/demo](https://trackr-coral-gamma.vercel.app/demo) opens a private workspace with sample data. No sign-up needed.
+**Live demo:** [trycallback.vercel.app/demo](https://trycallback.vercel.app/demo) opens a private workspace with sample data. No sign-up needed.
 
 [Architecture](docs/architecture.md) explains how it works.
 

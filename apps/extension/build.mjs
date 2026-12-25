@@ -12,7 +12,7 @@ const dev = args.has("--dev");
 const watch = args.has("--watch");
 const trackrUrl = new URL(
   process.env.TRACKR_URL ??
-    (dev ? "http://localhost:3000" : "https://trackr-coral-gamma.vercel.app"),
+    (dev ? "http://localhost:3000" : "https://trycallback.vercel.app"),
 ).origin;
 
 const outdir = "dist";
