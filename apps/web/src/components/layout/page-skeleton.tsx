@@ -14,31 +14,37 @@ export function PageSkeleton({
 }) {
   return (
     <div
-      className="flex flex-col gap-6"
+      className={cn("flex flex-col", layout === "board" ? "gap-5" : "gap-6")}
       role="status"
       aria-busy="true"
       aria-label={`Loading ${title.toLowerCase()}`}
     >
       <div className="space-y-2">
         <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-        <Skeleton className="h-4 w-64" />
+        {layout !== "board" && <Skeleton className="h-4 w-64" />}
       </div>
       {layout === "board" && (
-        <div className="flex gap-3 overflow-hidden">
-          {[0, 1, 2, 3].map((column) => (
-            <div
-              key={column}
-              className="flex h-96 w-[15.5rem] shrink-0 flex-col gap-2 rounded-xl bg-column p-2"
-            >
-              <Skeleton className="mx-1.5 my-0.5 h-4 w-24 bg-background" />
-              {[0, 1, 2].map((card) => (
-                <Skeleton
-                  key={card}
-                  className="h-24 rounded-lg bg-background"
-                />
-              ))}
-            </div>
-          ))}
+        <div className="flex flex-col gap-3">
+          {/* The view switch and filters, which wrap on small screens. */}
+          <Skeleton className="mb-2 h-8 w-64 sm:hidden" />
+          <div className="flex flex-col gap-2">
+            <Skeleton className="h-8 w-72 max-lg:w-full" />
+            <Skeleton className="h-7 w-96 max-w-full lg:hidden" />
+            <Skeleton className="h-7 w-28 lg:hidden" />
+          </div>
+          <div className="flex gap-3 overflow-hidden">
+            {[0, 1, 2, 3].map((column) => (
+              <div
+                key={column}
+                className="flex h-96 min-w-[13.5rem] flex-1 flex-col gap-2 rounded-md bg-column p-2"
+              >
+                <Skeleton className="mx-1.5 my-0.5 h-4 w-24 bg-background" />
+                {[0, 1, 2].map((card) => (
+                  <Skeleton key={card} className="h-20 bg-card" />
+                ))}
+              </div>
+            ))}
+          </div>
         </div>
       )}
       {layout !== "board" &&

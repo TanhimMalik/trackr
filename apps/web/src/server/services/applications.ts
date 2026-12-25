@@ -54,7 +54,6 @@ import { getDb } from "@/server/db/client";
 import {
   applicationEvents,
   applications,
-  interviews,
   resumeVersions,
 } from "@/server/db/schema";
 import type {
@@ -705,8 +704,6 @@ export async function countApplications(
 export type BoardApplication = Application & {
   /** The one-line summary shown on the card. */
   signal: CardSignal | null;
-  /** The next scheduled interview still to come, if any. */
-  nextInterviewAt: Date | null;
 };
 
 /**
@@ -731,7 +728,7 @@ export async function listBoardApplications(
     isNull(applicationEvents.revertedAt),
   );
 
-  const [latestSignals, origins, upcoming] = await Promise.all([
+  const [latestSignals, origins] = await Promise.all([
     db
       .selectDistinctOn([applicationEvents.applicationId], {
         applicationId: applicationEvents.applicationId,
@@ -762,28 +759,7 @@ export async function listBoardApplications(
         asc(applicationEvents.eventTimestamp),
         asc(applicationEvents.createdAt),
       ),
-    db
-      .selectDistinctOn([interviews.applicationId], {
-        applicationId: interviews.applicationId,
-        scheduledAt: interviews.scheduledAt,
-      })
-      .from(interviews)
-      .where(
-        and(
-          eq(interviews.userId, userId),
-          inArray(
-            interviews.applicationId,
-            rows.map((row) => row.id),
-          ),
-          eq(interviews.status, "SCHEDULED"),
-          gte(interviews.scheduledAt, now),
-        ),
-      )
-      .orderBy(interviews.applicationId, asc(interviews.scheduledAt)),
   ]);
-  const nextById = new Map(
-    upcoming.map((row) => [row.applicationId, row.scheduledAt]),
-  );
 
   const latestById = new Map(
     latestSignals.map((row) => [row.applicationId, row]),
@@ -794,7 +770,6 @@ export async function listBoardApplications(
     const latest = latestById.get(row.id);
     return {
       ...row,
-      nextInterviewAt: nextById.get(row.id) ?? null,
       signal: cardSignal({
         latestSignalEvent: latest
           ? {
@@ -809,7 +784,38 @@ export async function listBoardApplications(
   });
 }
 
-export type ActiveApplication = Application & { track: ApplicationTrack };
+export type TrackedApplication = Application & { track: ApplicationTrack };
+
+/** Adds each application's history as a line through time. */
+export async function withTracks(
+  userId: string,
+  rows: Application[],
+  { now = new Date() }: { now?: Date } = {},
+  db: Database = getDb(),
+): Promise<TrackedApplication[]> {
+  if (rows.length === 0) return [];
+  const events = await db
+    .select()
+    .from(applicationEvents)
+    .where(
+      and(
+        eq(applicationEvents.userId, userId),
+        inArray(
+          applicationEvents.applicationId,
+          rows.map((row) => row.id),
+        ),
+        isNull(applicationEvents.revertedAt),
+      ),
+    );
+  const eventsById = Map.groupBy(events, (event) => event.applicationId);
+  return rows.map((row) => ({
+    ...row,
+    track: applicationTrack(
+      (eventsById.get(row.id) ?? []).map(toStatusEvent),
+      now,
+    ),
+  }));
+}
 
 /**
  * Applications still in play, furthest along first, with their history as a
@@ -819,39 +825,15 @@ export async function listActiveApplications(
   userId: string,
   { limit, now = new Date() }: { limit: number; now?: Date },
   db: Database = getDb(),
-): Promise<{ applications: ActiveApplication[]; total: number }> {
+): Promise<{ applications: TrackedApplication[]; total: number }> {
   const active = await listApplications(
     userId,
     { statuses: [...ACTIVE_STATUSES], sort: "status" },
     db,
     now,
   );
-  const shown = active.slice(0, limit);
-  if (shown.length === 0) return { applications: [], total: 0 };
-
-  const events = await db
-    .select()
-    .from(applicationEvents)
-    .where(
-      and(
-        eq(applicationEvents.userId, userId),
-        inArray(
-          applicationEvents.applicationId,
-          shown.map((application) => application.id),
-        ),
-        isNull(applicationEvents.revertedAt),
-      ),
-    );
-  const eventsById = Map.groupBy(events, (event) => event.applicationId);
-
   return {
-    applications: shown.map((application) => ({
-      ...application,
-      track: applicationTrack(
-        (eventsById.get(application.id) ?? []).map(toStatusEvent),
-        now,
-      ),
-    })),
+    applications: await withTracks(userId, active.slice(0, limit), { now }, db),
     total: active.length,
   };
 }

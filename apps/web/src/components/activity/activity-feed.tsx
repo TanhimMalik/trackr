@@ -1,12 +1,11 @@
 "use client";
 
-import { APPLICATION_STATUS_LABELS } from "@trackr/domain";
-import { ArrowRight } from "lucide-react";
-import Link from "next/link";
 import {
-  chip,
-  SourceIcon,
-} from "@/components/applications/application-timeline";
+  APPLICATION_STATUS_LABELS,
+  type EventSourceType,
+} from "@trackr/domain";
+import { ArrowRight, Mail, Pencil, Puzzle, Settings2 } from "lucide-react";
+import Link from "next/link";
 import { CompanyAvatar } from "@/components/applications/company-avatar";
 import { StatusMark } from "@/components/applications/status-badge";
 import { TimelineEventAction } from "@/components/applications/timeline-event-action";
@@ -15,6 +14,23 @@ import { groupByDay } from "@/lib/activity/activity";
 import { describeEvent, eventActionFor } from "@/lib/applications/timeline";
 import { cn } from "@/lib/utils";
 import type { ActivityItem } from "@/server/services/activity";
+
+const chip =
+  "inline-flex items-center gap-1 rounded-md border bg-background px-1.5 py-0.5 text-xs text-muted-foreground";
+
+function SourceIcon({ source }: { source: EventSourceType }) {
+  const props = { className: "size-3", "aria-hidden": true };
+  switch (source) {
+    case "EMAIL":
+      return <Mail {...props} />;
+    case "BROWSER_EXTENSION":
+      return <Puzzle {...props} />;
+    case "MANUAL":
+      return <Pencil {...props} />;
+    case "SYSTEM":
+      return <Settings2 {...props} />;
+  }
+}
 
 const timeFormat = (timeZone: string | undefined) =>
   new Intl.DateTimeFormat("en-US", {

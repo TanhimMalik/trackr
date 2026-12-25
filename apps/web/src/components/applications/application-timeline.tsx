@@ -1,94 +1,102 @@
-import type { ApplicationEventType, EventSourceType } from "@trackr/domain";
 import {
-  ArrowRight,
-  Bookmark,
-  CalendarDays,
-  CircleCheck,
-  CircleX,
-  ExternalLink,
-  FileCode2,
-  Mail,
-  MessageSquare,
-  Milestone,
-  Pencil,
-  Puzzle,
-  Send,
-  Settings2,
-  Trophy,
-  Undo2,
-  Upload,
-} from "lucide-react";
-import { StatusMark } from "@/components/applications/status-badge";
-import { DateText } from "@/components/date-text";
+  ACTIVE_STATUSES,
+  APPLICATION_STATUS_LABELS,
+  INTERVIEW_TYPE_LABELS,
+  type ApplicationStatus,
+} from "@trackr/domain";
+import { DateText, DateTimeText } from "@/components/date-text";
 import {
   describeEvent,
   eventActionFor,
   type EmailPreview,
+  type TimelineEntry,
   type TimelineEvent,
 } from "@/lib/applications/timeline";
 import { gmailMessageUrl } from "@/lib/gmail";
+import { daysSince, quietFor, timeUntil } from "@/lib/overview";
 import { cn } from "@/lib/utils";
-import { APPLICATION_STATUS_LABELS } from "@trackr/domain";
+import type { Interview } from "@/server/db/types";
+import { STATUS_LINE_DOWN } from "./status-line";
 import { TimelineEventAction } from "./timeline-event-action";
 
-const iconProps = { className: "size-3.5", "aria-hidden": true };
+const DAY_MS = 24 * 60 * 60 * 1000;
 
-function EventIcon({ type }: { type: ApplicationEventType }) {
-  switch (type) {
-    case "JOB_SAVED":
-      return <Bookmark {...iconProps} />;
-    case "APPLICATION_SUBMITTED":
-      return <Upload {...iconProps} />;
-    case "APPLICATION_CONFIRMATION_RECEIVED":
-      return <CircleCheck {...iconProps} />;
-    case "ASSESSMENT_RECEIVED":
-      return <FileCode2 {...iconProps} />;
-    case "RECRUITER_CONTACT":
-      return <MessageSquare {...iconProps} />;
-    case "INTERVIEW_REQUESTED":
-    case "INTERVIEW_SCHEDULED":
-    case "INTERVIEW_RESCHEDULED":
-      return <CalendarDays {...iconProps} />;
-    case "NEXT_ROUND":
-      return <Milestone {...iconProps} />;
-    case "OFFER_RECEIVED":
-      return <Trophy {...iconProps} />;
-    case "REJECTION_RECEIVED":
-      return <CircleX {...iconProps} />;
-    case "APPLICATION_WITHDRAWN":
-      return <Undo2 {...iconProps} />;
-    case "FOLLOW_UP_SENT":
-      return <Send {...iconProps} />;
-    case "STATUS_OVERRIDDEN":
-      return <Pencil {...iconProps} />;
-  }
+type TimelineItem = TimelineEvent & { id: string; eventTimestamp: Date };
+
+const META = "font-condensed text-xs font-medium text-muted-foreground";
+
+/** One stop on the line, and the stretch of line below it. */
+function Stop({
+  mark,
+  line,
+  children,
+}: {
+  mark: React.ReactNode;
+  /** Classes for the line down to the next stop; none for the last one. */
+  line?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <li className="group/event grid grid-cols-[1.25rem_minmax(0,1fr)] gap-x-3">
+      <span aria-hidden="true" className="relative">
+        {line && (
+          <span
+            className={cn(
+              "absolute top-2.5 -bottom-2.5 left-1/2 -translate-x-1/2",
+              line,
+            )}
+          />
+        )}
+        <span className="absolute top-2.5 left-1/2 flex -translate-1/2">
+          {mark}
+        </span>
+      </span>
+      <div className={cn("min-w-0", line && "pb-4")}>{children}</div>
+    </li>
+  );
 }
 
-export function SourceIcon({ source }: { source: EventSourceType }) {
-  const props = { className: "size-3", "aria-hidden": true };
-  switch (source) {
-    case "EMAIL":
-      return <Mail {...props} />;
-    case "BROWSER_EXTENSION":
-      return <Puzzle {...props} />;
-    case "MANUAL":
-      return <Pencil {...props} />;
-    case "SYSTEM":
-      return <Settings2 {...props} />;
+function eventMark(event: TimelineEvent, { source }: TimelineEntry): string {
+  const dot = "rounded-full border-2 border-card";
+  if (event.revertedAt) return "size-[7px] rounded-full bg-border";
+  if (event.statusAfter !== event.statusBefore) {
+    if (event.statusAfter === "OFFER") {
+      return cn(dot, "size-[17px] bg-status-offer");
+    }
+    if (event.statusAfter === "REJECTED" || event.statusAfter === "WITHDRAWN") {
+      return "h-[3px] w-[15px] bg-status-neutral";
+    }
   }
+  return source.automatic
+    ? cn(dot, "size-[13px] bg-foreground")
+    : cn(
+        dot,
+        "size-[13px] bg-card shadow-[inset_0_0_0_2px_var(--status-interview)]",
+      );
 }
 
-export const chip =
-  "inline-flex items-center gap-1 rounded-md border bg-background px-1.5 py-0.5 text-xs text-muted-foreground";
+/** Where an entry came from, and what it changed, in one sentence. */
+function sourceText(
+  event: TimelineEvent,
+  { source, transition }: TimelineEntry,
+) {
+  const parts = [source.automatic ? source.label : "Added by you"];
+  if (source.confidence !== null) parts.push(`${source.confidence}% sure`);
+  if (source.aiClassified) parts.push("read by Claude");
+  // These two already name the stage in their title.
+  const obvious =
+    event.eventType === "STATUS_OVERRIDDEN" ||
+    event.eventType === "APPLICATION_SUBMITTED";
+  return (
+    parts.join(", ") +
+    (transition && !obvious
+      ? `. Moved to ${APPLICATION_STATUS_LABELS[transition.to]}`
+      : "")
+  );
+}
 
-export type TimelineItem = TimelineEvent & {
-  id: string;
-  eventTimestamp: Date;
-};
-
-/** The email an automatic entry came from: who sent it and what it said. */
+/** What an email said: who sent it, its subject and the sentence that mattered. */
 function EmailExcerpt({ email }: { email: EmailPreview }) {
-  const url = gmailMessageUrl(email.gmailMessageId);
   // The evidence can be the subject itself; then the snippet says more.
   const quote =
     email.evidence &&
@@ -96,125 +104,183 @@ function EmailExcerpt({ email }: { email: EmailPreview }) {
       ? email.evidence
       : email.snippet;
   return (
-    <div className="mt-1.5 space-y-0.5 rounded-md border bg-background px-2.5 py-2 text-xs">
-      <p className="flex items-baseline gap-2">
-        <span className="min-w-0 flex-1 truncate">
-          <span className="font-medium">
-            {email.senderName ?? email.senderEmail ?? "Email"}
-          </span>
-          {email.subject && (
-            <span className="text-muted-foreground"> · {email.subject}</span>
+    <>
+      <p className={cn(META, "truncate")}>
+        {email.senderName ?? email.senderEmail ?? "Email"}
+        {email.subject && `: ${email.subject}`}
+      </p>
+      {quote && <p className="mt-0.5 line-clamp-3">“{quote}”</p>}
+    </>
+  );
+}
+
+function Event({
+  event,
+  activeEvents,
+}: {
+  event: TimelineItem;
+  activeEvents: number;
+}) {
+  const entry = describeEvent(event);
+  const action = eventActionFor(event, activeEvents);
+  const url = event.email && gmailMessageUrl(event.email.gmailMessageId);
+
+  return (
+    <>
+      <div className="flex items-baseline justify-between gap-3">
+        <p
+          className={cn(
+            "font-semibold",
+            entry.reverted && "text-muted-foreground line-through",
           )}
-        </span>
+        >
+          {entry.title}
+          {entry.detail && (
+            <span className="font-condensed font-medium text-muted-foreground">
+              {" "}
+              {entry.detail}
+            </span>
+          )}
+        </p>
+        <DateText
+          date={event.eventTimestamp}
+          className={cn(META, "whitespace-nowrap")}
+        />
+      </div>
+      {event.email && !entry.reverted && <EmailExcerpt email={event.email} />}
+      <div className="flex min-h-6 items-center gap-x-3">
+        <p className={META}>
+          {entry.reverted ? "Undone" : sourceText(event, entry)}
+        </p>
         {url && (
           <a
             href={url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex shrink-0 items-center gap-1 link"
+            className="shrink-0 font-condensed text-xs font-medium link"
           >
             Open in Gmail
-            <ExternalLink className="size-3" aria-hidden="true" />
           </a>
         )}
-      </p>
-      {quote && <p className="line-clamp-2 text-muted-foreground">“{quote}”</p>}
-    </div>
+        {action && (
+          <div
+            className={cn(
+              "-mr-2 ml-auto",
+              // With a mouse, Undo appears on hover or focus; on touch
+              // screens it stays visible. Restore always shows.
+              action === "undo" &&
+                "pointer-fine:opacity-0 pointer-fine:group-focus-within/event:opacity-100 pointer-fine:group-hover/event:opacity-100",
+            )}
+          >
+            <TimelineEventAction
+              eventId={event.id}
+              action={action}
+              label={entry.title}
+            />
+          </div>
+        )}
+      </div>
+    </>
   );
 }
 
 /**
- * An application's history in the order it happened, built from its events.
- * Automatic entries say where they came from and how confident Callback was.
+ * An application's history as its line running down the page, thicker with
+ * each stage, to today and any interview still to come. Automatic entries say
+ * where they came from and how sure Callback was.
  */
-export function ApplicationTimeline({ events }: { events: TimelineItem[] }) {
-  if (events.length === 0) {
-    return <p className="text-muted-foreground">No activity yet.</p>;
-  }
-
+export function ApplicationTimeline({
+  events,
+  status,
+  followUpSince,
+  upcoming,
+  now,
+}: {
+  /** In the order they happened. */
+  events: TimelineItem[];
+  status: ApplicationStatus;
+  /** Quiet since then, and due a follow-up. */
+  followUpSince: Date | null;
+  /** Interviews still to come, soonest first. */
+  upcoming: (Interview & { scheduledAt: Date })[];
+  now: Date;
+}) {
   const activeEvents = events.filter((event) => !event.revertedAt).length;
+  const active = ACTIVE_STATUSES.includes(status);
+  const showsToday = active || upcoming.length > 0;
+  const lastNews = events.findLast((event) => !event.revertedAt);
+
+  /** The stage the application was at after each event; undone ones don't count. */
+  const stageAfter = (index: number) =>
+    events.slice(0, index + 1).findLast((event) => event.statusAfter)
+      ?.statusAfter;
 
   return (
-    <ol className="relative space-y-4 before:absolute before:top-3 before:bottom-3 before:left-3 before:w-px before:bg-border">
-      {events.map((event) => {
-        const entry = describeEvent(event);
-        const action = eventActionFor(event, activeEvents);
+    <ol>
+      {events.map((event, index) => {
+        const next = events[index + 1]?.eventTimestamp;
+        const stage = stageAfter(index);
+        const wait = next && next.getTime() - event.eventTimestamp.getTime();
         return (
-          <li key={event.id} className="group/event relative flex gap-3">
-            <span className="relative z-10 flex size-6 shrink-0 items-center justify-center rounded-full border bg-card text-muted-foreground">
-              <EventIcon type={event.eventType} />
-            </span>
-            <div
-              className={cn(
-                "min-w-0 flex-1 pt-0.5",
-                entry.reverted && "opacity-60",
-              )}
-            >
-              <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                <p
-                  className={cn(
-                    "font-medium",
-                    entry.reverted && "line-through",
-                  )}
-                >
-                  {entry.title}
-                </p>
-                <DateText
-                  date={event.eventTimestamp}
-                  className="text-xs text-muted-foreground tabular-nums"
-                />
-              </div>
-              {entry.detail && (
-                <p className="text-muted-foreground">{entry.detail}</p>
-              )}
-              {event.email && <EmailExcerpt email={event.email} />}
-              <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                <span className={chip}>
-                  <SourceIcon source={event.sourceType} />
-                  {entry.source.label}
-                  {entry.source.confidence !== null &&
-                    ` · ${entry.source.confidence}%`}
-                </span>
-                {entry.source.aiClassified && (
-                  <span
-                    className={chip}
-                    title="Classified by the language model"
-                  >
-                    AI
-                  </span>
-                )}
-                {entry.transition && (
-                  <span className={chip}>
-                    <StatusMark status={entry.transition.from} />
-                    {APPLICATION_STATUS_LABELS[entry.transition.from]}
-                    <ArrowRight className="size-3" aria-label="to" />
-                    <StatusMark status={entry.transition.to} />
-                    {APPLICATION_STATUS_LABELS[entry.transition.to]}
-                  </span>
-                )}
-                {entry.reverted && <span className={chip}>Undone</span>}
-                {action && (
-                  <div
-                    className={cn(
-                      "ml-auto",
-                      // With a mouse, Undo appears on hover or focus; on touch
-                      // screens it stays visible. Restore always shows.
-                      action === "undo" &&
-                        "pointer-fine:opacity-0 pointer-fine:group-focus-within/event:opacity-100 pointer-fine:group-hover/event:opacity-100",
-                    )}
-                  >
-                    <TimelineEventAction
-                      eventId={event.id}
-                      action={action}
-                      label={entry.title}
-                    />
-                  </div>
-                )}
-              </div>
-            </div>
-          </li>
+          <Stop
+            key={event.id}
+            mark={<span className={eventMark(event, describeEvent(event))} />}
+            line={
+              next || showsToday
+                ? ((stage && STATUS_LINE_DOWN[stage]) ?? "w-px bg-border")
+                : undefined
+            }
+          >
+            <Event event={event} activeEvents={activeEvents} />
+            {next && wait! >= 2 * DAY_MS && (
+              <p className="mt-2 font-condensed text-xs font-semibold text-muted-foreground">
+                {daysSince(event.eventTimestamp, next)}
+              </p>
+            )}
+          </Stop>
         );
       })}
+      {showsToday && (
+        <Stop
+          mark={<span className="h-0.5 w-5 bg-now" />}
+          line={upcoming.length > 0 ? "w-0.5 bg-now" : undefined}
+        >
+          <p>
+            <span className="font-semibold text-now">Today</span>{" "}
+            {active && upcoming.length === 0 && lastNews && (
+              <span
+                className={cn(
+                  "font-condensed font-medium",
+                  followUpSince ? "text-now" : "text-muted-foreground",
+                )}
+              >
+                {quietFor(followUpSince ?? lastNews.eventTimestamp, now)}
+              </span>
+            )}
+          </p>
+        </Stop>
+      )}
+      {upcoming.map((interview, index) => (
+        <Stop
+          key={interview.id}
+          mark={
+            <span className="size-[13px] rotate-45 border-2 border-card bg-now" />
+          }
+          line={index < upcoming.length - 1 ? "w-0.5 bg-now" : undefined}
+        >
+          <div className="flex items-baseline justify-between gap-3">
+            <p className="font-semibold text-now">
+              {INTERVIEW_TYPE_LABELS[interview.interviewType]}
+            </p>
+            <span className="font-condensed text-xs font-semibold whitespace-nowrap text-now">
+              {timeUntil(interview.scheduledAt, now)}
+            </span>
+          </div>
+          <p className="text-muted-foreground">
+            <DateTimeText date={interview.scheduledAt} withZone />
+          </p>
+        </Stop>
+      ))}
     </ol>
   );
 }

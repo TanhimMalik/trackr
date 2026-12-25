@@ -38,7 +38,7 @@ export const APPLICATION_EVENT_LABELS: Record<ApplicationEventType, string> = {
   REJECTION_RECEIVED: "Rejection received",
   APPLICATION_WITHDRAWN: "Application withdrawn",
   FOLLOW_UP_SENT: "Follow-up sent",
-  STATUS_OVERRIDDEN: "Status changed",
+  STATUS_OVERRIDDEN: "Stage changed",
 };
 
 export const EVENT_SOURCE_LABELS: Record<EventSourceType, string> = {

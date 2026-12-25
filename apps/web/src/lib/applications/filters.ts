@@ -10,7 +10,7 @@ export const SORT_OPTIONS = {
   newest: "Newest applied",
   oldest: "Oldest applied",
   company: "Company A–Z",
-  status: "Status",
+  status: "Stage",
   fit: "Best fit",
 } as const;
 export type ApplicationSort = keyof typeof SORT_OPTIONS;

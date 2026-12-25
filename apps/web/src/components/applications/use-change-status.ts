@@ -15,7 +15,7 @@ export function useChangeStatus(
   const [pending, startTransition] = useTransition();
 
   function changeStatus(next: ApplicationStatus) {
-    if (next === currentStatus) return;
+    if (pending || next === currentStatus) return;
     startTransition(async () => {
       const result = await changeApplicationStatusAction(applicationId, next);
       if (result?.ok) {
@@ -24,7 +24,7 @@ export function useChangeStatus(
           withUndo(result.eventId),
         );
       } else {
-        toast.error(result?.error ?? "Couldn't change the status.");
+        toast.error(result?.error ?? "Couldn't change the stage.");
       }
     });
   }

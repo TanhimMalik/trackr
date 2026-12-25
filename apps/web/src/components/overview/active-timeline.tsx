@@ -7,11 +7,12 @@ import {
   TrackKey,
 } from "@/components/applications/application-track";
 import { CompanyAvatar } from "@/components/applications/company-avatar";
+import { LastNews } from "@/components/applications/last-news";
+import { agendaDates } from "@/components/applications/list-items";
 import { StatusBadge } from "@/components/applications/status-badge";
-import { quietFor, timeUntil } from "@/lib/overview";
 import { cn } from "@/lib/utils";
 import type { Agenda } from "@/server/services/agenda";
-import type { ActiveApplication } from "@/server/services/applications";
+import type { TrackedApplication } from "@/server/services/applications";
 
 /** Phones put the line under the name; wider screens put it all on one row. */
 const TIMELINE_ROW =
@@ -27,7 +28,7 @@ export function ActiveTimeline({
   agenda,
   now,
 }: {
-  applications: ActiveApplication[];
+  applications: TrackedApplication[];
   total: number;
   agenda: Agenda;
   now: Date;
@@ -36,12 +37,7 @@ export function ActiveTimeline({
     now,
     applications.map(({ track }) => track),
   );
-  // Soonest first, so the first one found is the next one.
-  const nextInterview = (id: string) =>
-    agenda.interviews.find(({ applicationId }) => applicationId === id)?.at;
-  const quietSince = new Map(
-    agenda.followUps.map((due) => [due.applicationId, due.quietSince]),
-  );
+  const datesFor = agendaDates(agenda);
 
   return (
     <section aria-labelledby="in-play" className="rounded-md bg-card">
@@ -73,8 +69,7 @@ export function ActiveTimeline({
           </div>
           <ul>
             {applications.map((application) => {
-              const next = nextInterview(application.id);
-              const due = quietSince.get(application.id);
+              const dates = datesFor(application.id);
               return (
                 <li key={application.id} className="border-t">
                   <Link
@@ -99,24 +94,21 @@ export function ActiveTimeline({
                     </span>
                     <ApplicationTrack
                       track={application.track}
-                      next={next}
+                      next={dates.nextInterviewAt}
                       now={now}
                       window={window}
                       className="max-md:col-span-2 max-md:row-start-2 max-md:mt-1 max-md:h-5"
                     />
                     <StatusBadge status={application.currentStatus} />
-                    <span
-                      className={cn(
-                        "font-condensed font-medium whitespace-nowrap max-md:mt-1 max-md:pl-5.5 md:text-right",
-                        next || due
-                          ? "font-semibold text-now"
-                          : "text-muted-foreground",
-                      )}
-                    >
-                      {next
-                        ? timeUntil(next, now)
-                        : quietFor(due ?? application.lastActivityAt, now)}
-                    </span>
+                    <LastNews
+                      news={{
+                        status: application.currentStatus,
+                        lastActivityAt: application.lastActivityAt,
+                        ...dates,
+                      }}
+                      now={now}
+                      className="max-md:mt-1 max-md:pl-5.5 md:text-right"
+                    />
                   </Link>
                 </li>
               );

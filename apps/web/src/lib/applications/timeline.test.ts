@@ -78,7 +78,7 @@ describe("describeEvent", () => {
           statusAfter: "OFFER",
         }),
       ).title,
-    ).toBe("Status changed to Offer");
+    ).toBe("Stage changed to Offer");
   });
 
   it("calls out a final round", () => {

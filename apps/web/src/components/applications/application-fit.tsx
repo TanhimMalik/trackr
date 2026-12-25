@@ -1,8 +1,8 @@
 import { FIT_RATINGS } from "@trackr/domain";
 import Link from "next/link";
 import { DateText } from "@/components/date-text";
-import { cn } from "@/lib/utils";
 import type { StoredFit } from "@/server/fit/types";
+import { DetailSection } from "./detail-section";
 import { FitBadge } from "./fit-badge";
 import { ScoreFitButton } from "./score-fit-button";
 
@@ -13,37 +13,30 @@ function Criterion({
 }) {
   const filled = FIT_RATINGS.indexOf(criterion.rating) / 4;
   return (
-    <li className="space-y-1 py-2.5">
-      <div className="flex items-baseline justify-between gap-3">
-        <p className="font-medium">{criterion.label}</p>
-        <p className="text-xs text-muted-foreground tabular-nums">
-          {criterion.points} / {criterion.max}
-        </p>
-      </div>
-      <div
-        className="h-1.5 overflow-hidden rounded-full bg-muted"
-        role="img"
-        aria-label={`${criterion.points} of ${criterion.max} points`}
-      >
+    <li>
+      <div className="flex items-center gap-3">
+        <p className="flex-1 font-medium">{criterion.label}</p>
         <div
-          className="h-full rounded-full bg-primary"
-          style={{ width: `${filled * 100}%` }}
-        />
+          className="h-[5px] w-20 bg-muted"
+          role="img"
+          aria-label={`${criterion.points} of ${criterion.max} points`}
+        >
+          <div
+            className="h-full bg-status-interview"
+            style={{ width: `${filled * 100}%` }}
+          />
+        </div>
+        <p className="w-13 text-right font-condensed text-xs font-medium text-muted-foreground tabular-nums">
+          {criterion.points} of {criterion.max}
+        </p>
       </div>
       <p className="text-muted-foreground">
         {criterion.reason}
         {!criterion.stated && (
-          <span className="text-xs">
-            {" "}
-            The posting doesn&apos;t say, so this scores low.
-          </span>
+          <> The posting doesn&apos;t say, so this scores low.</>
         )}
       </p>
-      {criterion.evidence && (
-        <p className="border-l-2 pl-2 text-xs text-muted-foreground">
-          “{criterion.evidence}”
-        </p>
-      )}
+      {criterion.evidence && <p>“{criterion.evidence}”</p>}
     </li>
   );
 }
@@ -72,48 +65,35 @@ export function ApplicationFit({
   canScore: boolean;
 }) {
   return (
-    <section aria-labelledby="fit-heading" className="space-y-3">
-      <div className="flex items-center justify-between gap-3">
-        <h2 id="fit-heading" className="font-semibold">
-          Fit
-        </h2>
-        {fit && <FitBadge score={fit.score} stale={!current} />}
-      </div>
-
+    <DetailSection
+      id="fit"
+      title="Fit"
+      action={fit && <FitBadge score={fit.score} stale={!current} />}
+    >
       {fit ? (
-        <div className="rounded-xl border bg-card px-4">
-          {fit.summary && <p className="border-b py-3">{fit.summary}</p>}
-          <ul className="divide-y">
+        <>
+          {fit.summary && <p>{fit.summary}</p>}
+          <ul className="mt-1 flex flex-col gap-3">
             {fit.criteria.map((criterion) => (
               <Criterion key={criterion.key} criterion={criterion} />
             ))}
           </ul>
           {fit.gaps.length > 0 && (
-            <div className="space-y-1.5 border-t py-3">
-              <p className="text-xs font-medium">
-                Asked for, not on your resume
-              </p>
-              <ul className="flex flex-wrap gap-1.5">
-                {fit.gaps.map((gap) => (
-                  <li
-                    key={gap}
-                    className="rounded-md border bg-background px-1.5 py-0.5 text-xs"
-                  >
-                    {gap}
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <p className="mt-1">
+              <span className="font-medium">
+                Asked for, not on your resume:
+              </span>{" "}
+              {fit.gaps.join(", ")}
+            </p>
           )}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t py-3">
-            <p className="text-xs text-muted-foreground">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="font-condensed text-xs font-medium text-muted-foreground">
               {current
                 ? "Scored by Claude"
                 : "Your resume or preferences changed since this was scored"}
               {scoredAt && (
                 <>
-                  {" · "}
-                  <DateText date={scoredAt} relative />
+                  , <DateText date={scoredAt} relative />
                 </>
               )}
             </p>
@@ -121,17 +101,13 @@ export function ApplicationFit({
               <ScoreFitButton applicationId={applicationId} rescore />
             )}
           </div>
-        </div>
+        </>
       ) : (
-        <div
-          className={cn(
-            "flex flex-col gap-3 rounded-xl border border-dashed px-4 py-3 sm:flex-row sm:items-center sm:justify-between",
-          )}
-        >
-          <p className="text-muted-foreground">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="min-w-0 flex-1 text-muted-foreground">
             {!hasProfile ? (
               <>
-                <Link href="/settings" className="font-medium link">
+                <Link href="/settings" className="link">
                   Add your resume
                 </Link>{" "}
                 to see how well this job fits you.
@@ -151,18 +127,15 @@ export function ApplicationFit({
       )}
 
       {description && (
-        <details className="group rounded-xl border bg-card">
-          <summary className="cursor-pointer list-none px-4 py-3 font-medium select-none group-open:border-b [&::-webkit-details-marker]:hidden">
+        <details>
+          <summary className="w-fit cursor-pointer rounded-sm font-medium outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50">
             Job description
-            <span className="ml-1.5 text-muted-foreground group-open:hidden">
-              · show
-            </span>
           </summary>
-          <p className="max-h-96 overflow-y-auto px-4 py-3 whitespace-pre-wrap text-muted-foreground">
+          <p className="mt-2 max-h-96 overflow-y-auto break-words whitespace-pre-wrap text-muted-foreground">
             {description}
           </p>
         </details>
       )}
-    </section>
+    </DetailSection>
   );
 }

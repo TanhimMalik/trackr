@@ -8,7 +8,7 @@ import {
   type ApplicationStatus,
 } from "@trackr/domain";
 import { ArrowUpDown, ChevronDown, Search, X } from "lucide-react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -36,6 +36,7 @@ import {
 import { SELECTABLE_STATUSES } from "@/lib/applications/input";
 import { cn } from "@/lib/utils";
 import { StatusMark } from "./status-badge";
+import type { ApplicationsView } from "./view-toggle";
 
 const ANY = "any";
 
@@ -84,13 +85,17 @@ function FilterButton({
     <Button
       variant="outline"
       size="sm"
-      className={cn(active && "border-foreground bg-accent", className)}
+      className={cn(
+        "max-sm:px-2",
+        active && "border-foreground bg-accent",
+        className,
+      )}
       {...props}
     >
       {label}
-      {value && <span className="font-normal">· {value}</span>}
+      {value && <span className="font-medium">· {value}</span>}
       {count ? (
-        <span className="rounded-sm bg-primary px-1 text-[0.7rem] leading-4 font-semibold text-primary-foreground tabular-nums">
+        <span className="rounded-sm bg-primary px-1 leading-4 font-semibold text-primary-foreground tabular-nums">
           {count}
         </span>
       ) : null}
@@ -107,16 +112,17 @@ export function ApplicationsToolbar({
   filters,
   resultCount,
   totalCount,
+  view,
   children,
 }: {
   filters: ApplicationFilters;
   resultCount: number;
   totalCount: number;
+  view: ApplicationsView;
   children: React.ReactNode;
 }) {
   const router = useRouter();
   const pathname = usePathname();
-  const searchParams = useSearchParams();
   const [pending, startTransition] = useTransition();
 
   // Keep the search box in step when the URL changes (back/forward, clear).
@@ -130,8 +136,7 @@ export function ApplicationsToolbar({
   function apply(next: Partial<ApplicationFilters>) {
     const params = filtersToSearchParams({ ...filters, query, ...next });
     // Filters change, the chosen view stays.
-    const view = searchParams.get("view");
-    if (view) params.set("view", view);
+    if (view === "table") params.set("view", view);
     const search = params.toString();
     startTransition(() => {
       router.replace(search ? `${pathname}?${search}` : pathname, {
@@ -168,11 +173,11 @@ export function ApplicationsToolbar({
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <FilterButton
-                label="Status"
+                label="Stage"
                 value={statusSummary(filters.statuses)}
                 count={
                   statusSummary(filters.statuses)
@@ -364,6 +369,8 @@ export function ApplicationsToolbar({
                 variant="outline"
                 size="sm"
                 aria-label={`Sort: ${sortLabel}`}
+                // The table's own headings sort it, where they fit.
+                className={cn(view === "table" && "md:hidden")}
               >
                 <ArrowUpDown />
                 {sortLabel}

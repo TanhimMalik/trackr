@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import {
   restoreEventAction,
   undoEventAction,
+  undoEventsAction,
 } from "@/app/(app)/applications/actions";
 
 /** Undoes an event and reports the outcome in a toast. */
@@ -25,14 +26,25 @@ export async function restoreEvent(eventId: string): Promise<void> {
   else toast.error(result.error);
 }
 
+/** Undoes a change to several applications and reports the outcome in a toast. */
+async function undoEvents(eventIds: string[]): Promise<void> {
+  const result = await undoEventsAction(eventIds);
+  if (result.ok) toast.success(result.message);
+  else toast.error(result.error);
+}
+
+const undoOptions = (onClick: () => void) => ({
+  action: { label: "Undo", onClick },
+  duration: 8000,
+});
+
 /**
  * Toast options offering to undo the event a change just recorded, shown long
  * enough to reach the button.
  */
 export const withUndo = (eventId: string | undefined) =>
-  eventId
-    ? {
-        action: { label: "Undo", onClick: () => void undoEvent(eventId) },
-        duration: 8000,
-      }
-    : {};
+  eventId ? undoOptions(() => void undoEvent(eventId)) : {};
+
+/** The same for a change to several applications. */
+export const withUndoAll = (eventIds: string[]) =>
+  eventIds.length ? undoOptions(() => void undoEvents(eventIds)) : {};

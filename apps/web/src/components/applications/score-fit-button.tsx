@@ -21,7 +21,7 @@ export function ScoreFitButton({
   return (
     <Button
       size="sm"
-      variant={rescore ? "outline" : "default"}
+      variant="outline"
       disabled={scoring}
       onClick={() =>
         startScoring(async () => {

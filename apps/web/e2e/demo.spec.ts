@@ -93,7 +93,7 @@ test("the board shows every stage and opens an application", async () => {
 
   await page.getByRole("link", { name: "Stripe" }).click();
   await expect(page.getByRole("heading", { name: "Stripe" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Activity" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Timeline" })).toBeVisible();
   await expectAccessible(page);
 });
 
@@ -101,14 +101,14 @@ test("the interview filter matches the board's interview column", async () => {
   await page.goto("/applications", { waitUntil: "networkidle" });
   const column = page.getByRole("region", { name: /^Interview, / });
   const onBoard = (await column.getAttribute("aria-label"))!;
-  await page.getByRole("button", { name: /^Status/ }).click();
+  await page.getByRole("button", { name: /^Stage/ }).click();
   await page
     .getByRole("menuitemcheckbox", { name: /^Interview/ })
     .first()
     .click();
   await page.keyboard.press("Escape");
   await expect(
-    page.getByRole("button", { name: /Status · Interview/ }),
+    page.getByRole("button", { name: /Stage · Interview/ }),
   ).toBeVisible();
   await expect(page.getByRole("region", { name: onBoard })).toBeVisible();
 });
@@ -135,6 +135,83 @@ test("an application can be moved with the keyboard", async () => {
   await expect(
     page.getByRole("region", { name: /^Assessment, 1/ }),
   ).toBeVisible();
+});
+
+test("the table sorts by its headings and opens from the row", async () => {
+  await page.goto("/applications?view=table", { waitUntil: "networkidle" });
+  const rows = page.getByRole("row").filter({ has: page.getByRole("cell") });
+  await page.getByRole("link", { name: "Stage", exact: true }).click();
+  await expect(rows.first()).toContainText("Stripe");
+  await expect(
+    page.getByRole("columnheader", { name: "Stage" }),
+  ).toHaveAttribute("aria-sort", "other");
+  await page.getByRole("link", { name: "Fit", exact: true }).click();
+  await expect(rows.first()).toContainText("Supabase");
+  await expectAccessible(page);
+  await expectFitsPhone(page);
+
+  // Anywhere on the row opens it, the line included.
+  await rows.filter({ hasText: "Ramp" }).click({ position: { x: 600, y: 18 } });
+  await expect(page.getByRole("heading", { name: "Ramp" })).toBeVisible();
+});
+
+test("several applications change stage together, and Undo covers them all", async () => {
+  await page.goto("/applications?view=table&sort=company", {
+    waitUntil: "networkidle",
+  });
+  const stage = (company: string, name: string) =>
+    page.getByRole("button", { name: `${name}, change stage of ${company}` });
+  await page.getByRole("checkbox", { name: /^Select Figma/ }).click();
+  await page.getByRole("checkbox", { name: /^Select Shopify/ }).click();
+  const bar = page.getByRole("region", { name: "Selected applications" });
+  await expect(bar).toContainText("2 selected");
+  await expectAccessible(page);
+  await bar.getByRole("button", { name: "Change stage" }).click();
+  await page.getByRole("menuitem", { name: "Withdrawn" }).click();
+  await expect(
+    page.getByText("Moved 2 applications to Withdrawn."),
+  ).toBeVisible();
+  await expect(bar).toBeHidden();
+  await expect(stage("Figma", "Withdrawn")).toBeVisible();
+  await expect(stage("Shopify", "Withdrawn")).toBeVisible();
+
+  await page.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(stage("Figma", "Assessment")).toBeVisible();
+  await expect(stage("Shopify", "Applied")).toBeVisible();
+});
+
+test("adding a job needs only a company and a role; notes are edited in place", async () => {
+  await page.goto("/applications?view=table", { waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "Add application" }).click();
+  const dialog = page.getByRole("dialog", { name: "Add application" });
+  await expect(dialog.getByLabel("Salary from")).toBeHidden();
+  await dialog.getByLabel("Company", { exact: true }).fill("Juniper Robotics");
+  await dialog.getByLabel("Role").fill("Controls Engineer");
+  await expectAccessible(page);
+  await dialog.getByRole("button", { name: "Add application" }).click();
+  await expect(page.getByText("Added Juniper Robotics.")).toBeVisible();
+
+  await page.getByRole("link", { name: /^Juniper Robotics/ }).click();
+  await page.getByRole("button", { name: "Add notes" }).click();
+  await page.getByRole("textbox", { name: "Notes" }).fill("Ask about travel");
+  await page.getByRole("button", { name: "Save notes" }).click();
+  await expect(page.getByText("Notes saved.")).toBeVisible();
+  await expect(page.getByText("Ask about travel")).toBeVisible();
+
+  await page.goto("/applications?view=table&q=juniper", {
+    waitUntil: "networkidle",
+  });
+  await page.getByRole("checkbox", { name: "Select all" }).click();
+  await page
+    .getByRole("region", { name: "Selected applications" })
+    .getByRole("button", { name: "Delete" })
+    .click();
+  await page
+    .getByRole("alertdialog", { name: "Delete this application?" })
+    .getByRole("button", { name: "Delete" })
+    .click();
+  await expect(page.getByText("Deleted 1 application.")).toBeVisible();
+  await expect(page.getByText("No matching applications")).toBeVisible();
 });
 
 test("a delivered email moves its application forward", async () => {

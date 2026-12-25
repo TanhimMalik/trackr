@@ -7,14 +7,7 @@ import {
   INTERVIEW_TYPES,
   type InterviewStatus,
 } from "@trackr/domain";
-import {
-  CalendarDays,
-  Ellipsis,
-  ExternalLink,
-  Pencil,
-  Plus,
-  Trash2,
-} from "lucide-react";
+import { Ellipsis, ExternalLink, Pencil, Trash2 } from "lucide-react";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import {
@@ -48,13 +41,7 @@ import { NO_SELECTION } from "@/lib/applications/form-data";
 import { cn } from "@/lib/utils";
 import type { Contact, Interview } from "@/server/db/types";
 import { formatDuration, localZoneName } from "@/lib/format";
-
-// Static class names so Tailwind can see them.
-const STATUS_DOT: Record<InterviewStatus, string> = {
-  SCHEDULED: "bg-status-interview",
-  COMPLETED: "bg-status-offer",
-  CANCELED: "bg-status-neutral",
-};
+import { DetailSection } from "./detail-section";
 
 type ContactOption = Pick<Contact, "id" | "name">;
 
@@ -72,20 +59,22 @@ export function ApplicationInterviews({
   const contactNames = new Map(contacts.map((c) => [c.id, c.name]));
 
   return (
-    <section aria-labelledby="interviews-heading" className="space-y-3">
-      <div className="flex items-center justify-between gap-2">
-        <h2 id="interviews-heading" className="font-semibold">
-          Interviews
-        </h2>
-        <Button variant="ghost" size="sm" onClick={() => setAdding(true)}>
-          <Plus aria-hidden="true" />
+    <DetailSection
+      id="interviews"
+      title="Interviews"
+      action={
+        <Button
+          variant="ghost"
+          size="sm"
+          className="-mr-2.5"
+          onClick={() => setAdding(true)}
+        >
           Add interview
         </Button>
-      </div>
-      {interviews.length === 0 ? (
-        <p className="text-muted-foreground">No interviews yet.</p>
-      ) : (
-        <ul className="divide-y rounded-xl border bg-card">
+      }
+    >
+      {interviews.length > 0 && (
+        <ul className="flex flex-col gap-2">
           {interviews.map((interview) => (
             <InterviewRow
               key={interview.id}
@@ -106,7 +95,7 @@ export function ApplicationInterviews({
         applicationId={applicationId}
         contacts={contacts}
       />
-    </section>
+    </DetailSection>
   );
 }
 
@@ -143,36 +132,22 @@ function InterviewRow({
   }
 
   return (
-    <li className="flex items-start gap-3 px-4 py-3">
-      <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-        <CalendarDays className="size-4" aria-hidden="true" />
-      </span>
-      <div
-        className={cn(
-          "min-w-0 flex-1",
-          interview.status === "CANCELED" && "opacity-60",
-        )}
-      >
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-          <p
+    <li className="flex items-start gap-3">
+      <div className="min-w-0 flex-1">
+        <p>
+          <span
             className={cn(
               "font-medium",
-              interview.status === "CANCELED" && "line-through",
+              interview.status === "CANCELED" &&
+                "text-muted-foreground line-through",
             )}
           >
             {title}
-          </p>
-          <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
-            <span
-              aria-hidden="true"
-              className={cn(
-                "size-1.5 rounded-full",
-                STATUS_DOT[interview.status],
-              )}
-            />
+          </span>{" "}
+          <span className="font-condensed text-xs font-medium text-muted-foreground">
             {INTERVIEW_STATUS_LABELS[interview.status]}
           </span>
-        </div>
+        </p>
         <p className="text-muted-foreground">
           {interview.scheduledAt ? (
             <DateTimeText date={interview.scheduledAt} withZone />
@@ -186,7 +161,7 @@ function InterviewRow({
             href={interview.meetingUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-0.5 inline-flex items-center gap-1 text-xs link"
+            className="inline-flex items-center gap-1 link"
           >
             Join link
             <ExternalLink className="size-3" aria-hidden="true" />
@@ -198,6 +173,7 @@ function InterviewRow({
           <Button
             variant="ghost"
             size="icon-sm"
+            className="-mr-1.5"
             disabled={pending}
             aria-label={`Actions for ${title}`}
           >

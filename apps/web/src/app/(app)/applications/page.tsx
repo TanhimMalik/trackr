@@ -6,7 +6,11 @@ import { AddApplicationButton } from "@/components/applications/application-dial
 import { ApplicationsBoard } from "@/components/applications/applications-board";
 import { ApplicationsTable } from "@/components/applications/applications-table";
 import { ApplicationsToolbar } from "@/components/applications/applications-toolbar";
-import { toBoardItem } from "@/components/applications/board-items";
+import {
+  agendaDates,
+  toBoardItem,
+  toTableItem,
+} from "@/components/applications/list-items";
 import {
   ViewToggle,
   type ApplicationsView,
@@ -16,11 +20,14 @@ import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { parseApplicationFilters } from "@/lib/applications/filters";
 import { requireUser } from "@/server/auth/session";
+import { getAgenda } from "@/server/services/agenda";
 import {
   countApplications,
   listApplications,
   listBoardApplications,
+  withTracks,
   type BoardApplication,
+  type TrackedApplication,
 } from "@/server/services/applications";
 
 export const metadata: Metadata = { title: "Applications" };
@@ -35,20 +42,23 @@ export default async function ApplicationsPage({
   const view: ApplicationsView = params.view === "table" ? "table" : "board";
   const filters = parseApplicationFilters(params);
 
-  const [totalCount, applications] = await Promise.all([
+  const now = new Date();
+
+  const [totalCount, agenda, list] = await Promise.all([
     countApplications(user.id),
+    getAgenda(user.id, { now }),
     view === "board"
       ? listBoardApplications(user.id, filters)
-      : listApplications(user.id, filters),
+      : listApplications(user.id, filters).then((applications) =>
+          withTracks(user.id, applications, { now }),
+        ),
   ]);
+  const datesFor = agendaDates(agenda);
 
   if (totalCount === 0) {
     return (
-      <div className="flex flex-col gap-6">
-        <PageHeader
-          title="Applications"
-          description="Every job you've saved or applied to."
-        />
+      <div className="flex flex-col gap-5">
+        <PageHeader title="Applications" />
         <EmptyState
           icon={FileText}
           title="No applications yet"
@@ -79,10 +89,9 @@ export default async function ApplicationsPage({
   );
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <PageHeader
         title="Applications"
-        description="Every job you've saved or applied to."
         actions={
           <>
             <ViewToggle view={view} />
@@ -92,18 +101,28 @@ export default async function ApplicationsPage({
       />
       <ApplicationsToolbar
         filters={filters}
-        resultCount={applications.length}
+        resultCount={list.length}
         totalCount={totalCount}
+        view={view}
       >
-        {applications.length === 0 ? (
+        {list.length === 0 ? (
           noMatches
         ) : view === "board" ? (
           <ApplicationsBoard
-            items={(applications as BoardApplication[]).map(toBoardItem)}
+            items={(list as BoardApplication[]).map((application) =>
+              toBoardItem(application, datesFor),
+            )}
             columnIds={ALL_COLUMNS}
+            now={now}
           />
         ) : (
-          <ApplicationsTable applications={applications} />
+          <ApplicationsTable
+            items={(list as TrackedApplication[]).map((application) =>
+              toTableItem(application, datesFor),
+            )}
+            filters={filters}
+            now={now}
+          />
         )}
       </ApplicationsToolbar>
     </div>

@@ -64,7 +64,7 @@ function title(event: TimelineEvent): string {
     const target = applicationStatusSchema.safeParse(event.metadata.toStatus);
     const status = target.success ? target.data : event.statusAfter;
     return status
-      ? `Status changed to ${APPLICATION_STATUS_LABELS[status]}`
+      ? `Stage changed to ${APPLICATION_STATUS_LABELS[status]}`
       : APPLICATION_EVENT_LABELS.STATUS_OVERRIDDEN;
   }
   if (

@@ -39,6 +39,7 @@ const {
   undoEventAction,
   undoEventsAction,
   updateApplicationAction,
+  updateNotesAction,
 } = await import("@/app/(app)/applications/actions");
 const {
   changeApplicationStatus,
@@ -174,6 +175,32 @@ describe("updateApplicationAction", () => {
     expect(result).toEqual({
       ok: false,
       error: "This application no longer exists.",
+    });
+  });
+});
+
+describe("updateNotesAction", () => {
+  it("saves the notes and nothing else", async () => {
+    await createApplicationAction(null, form(validForm));
+    const [created] = await listApplications(context.userId, {}, testDb.db);
+
+    expect(
+      await updateNotesAction(created!.id, " Ask about the team "),
+    ).toEqual({ ok: true, message: "Notes saved." });
+    const { application } = await getApplication(
+      context.userId,
+      created!.id,
+      testDb.db,
+    );
+    expect(application).toEqual({
+      ...created,
+      notes: "Ask about the team",
+      updatedAt: expect.any(Date),
+    });
+
+    context.userId = await createTestUser(testDb.db);
+    expect(await updateNotesAction(created!.id, "hijacked")).toMatchObject({
+      ok: false,
     });
   });
 });

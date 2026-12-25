@@ -3,7 +3,7 @@
 import { useTransition } from "react";
 import { toast } from "sonner";
 import { logActivityAction } from "@/app/(app)/applications/detail-actions";
-import { withUndo } from "@/components/applications/undo-event";
+import { withUndo } from "./undo-event";
 import { Button } from "@/components/ui/button";
 
 /** Records that a follow-up was sent just now. It doesn't send one. */

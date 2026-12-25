@@ -25,6 +25,20 @@ import {
 } from "@/lib/applications/form-data";
 import { SELECTABLE_STATUSES } from "@/lib/applications/input";
 
+/** Kept behind "More details" when adding; most jobs only need the rest. */
+const DETAIL_FIELDS = [
+  "companyWebsite",
+  "location",
+  "employmentType",
+  "salaryMin",
+  "salaryMax",
+  "salaryCurrency",
+  "source",
+  "sourcePlatform",
+  "jobDescription",
+  "notes",
+];
+
 const CURRENCIES = ["USD", "CAD", "EUR", "GBP", "AUD", "INR"];
 
 /** The editable fields of an existing application, used to prefill the edit form. */
@@ -74,6 +88,9 @@ export function ApplicationForm({
   }, null);
   const [, startTransition] = useTransition();
   const [status, setStatus] = useState("APPLIED");
+  // Alone on its row when adding.
+  const alone = mode === "create" ? "sm:col-span-2" : undefined;
+  const [showDetails, setShowDetails] = useState(false);
   const errors = state && !state.ok ? (state.fieldErrors ?? {}) : {};
   const today = localDateInputValue(new Date());
 
@@ -93,6 +110,130 @@ export function ApplicationForm({
   const currencyOptions = [
     ...new Set([...CURRENCIES, defaults?.salaryCurrency ?? "USD"]),
   ].map((code) => ({ value: code, label: code }));
+
+  const details = (
+    <>
+      <FormField
+        label="Company website"
+        error={errors.companyWebsite}
+        hint="Used for the company logo, e.g. stripe.com"
+        className={alone}
+      >
+        {(control) => (
+          <Input
+            {...control}
+            name="companyWebsite"
+            placeholder="stripe.com"
+            defaultValue={defaults?.companyDomain ?? ""}
+          />
+        )}
+      </FormField>
+
+      <FormField label="Location" error={errors.location}>
+        {(control) => (
+          <Input
+            {...control}
+            name="location"
+            placeholder="Remote, New York…"
+            defaultValue={defaults?.location ?? ""}
+          />
+        )}
+      </FormField>
+      <SelectField
+        label="Employment type"
+        name="employmentType"
+        defaultValue={defaults?.employmentType ?? NO_SELECTION}
+        error={errors.employmentType}
+        options={[
+          { value: NO_SELECTION, label: "Not specified" },
+          ...optionsFrom(EMPLOYMENT_TYPES, EMPLOYMENT_TYPE_LABELS),
+        ]}
+      />
+
+      <div className="grid grid-cols-[1fr_1fr_6rem] gap-3 sm:col-span-2">
+        <FormField label="Salary from" error={errors.salaryMin}>
+          {(control) => (
+            <Input
+              {...control}
+              name="salaryMin"
+              inputMode="numeric"
+              placeholder="120k"
+              defaultValue={defaults?.salaryMin ?? ""}
+            />
+          )}
+        </FormField>
+        <FormField label="Salary to" error={errors.salaryMax}>
+          {(control) => (
+            <Input
+              {...control}
+              name="salaryMax"
+              inputMode="numeric"
+              placeholder="150k"
+              defaultValue={defaults?.salaryMax ?? ""}
+            />
+          )}
+        </FormField>
+        <SelectField
+          label="Currency"
+          name="salaryCurrency"
+          defaultValue={defaults?.salaryCurrency ?? "USD"}
+          error={errors.salaryCurrency}
+          options={currencyOptions}
+        />
+      </div>
+
+      <SelectField
+        label="Found through"
+        name="source"
+        defaultValue={defaults?.source ?? NO_SELECTION}
+        error={errors.source}
+        options={[
+          { value: NO_SELECTION, label: "Not specified" },
+          ...optionsFrom(APPLICATION_SOURCES, APPLICATION_SOURCE_LABELS),
+        ]}
+      />
+      <SelectField
+        label="Application site"
+        name="sourcePlatform"
+        defaultValue={defaults?.sourcePlatform ?? NO_SELECTION}
+        error={errors.sourcePlatform}
+        options={[
+          { value: NO_SELECTION, label: "Detect from job link" },
+          ...optionsFrom(SOURCE_PLATFORMS, SOURCE_PLATFORM_LABELS),
+        ]}
+      />
+
+      {(mode === "create" || defaults?.jobDescription !== undefined) && (
+        <FormField
+          label="Job description"
+          hint="Paste the posting to see how well it fits your resume."
+          error={errors.jobDescription}
+          className="sm:col-span-2"
+        >
+          {(control) => (
+            <Textarea
+              {...control}
+              name="jobDescription"
+              rows={4}
+              maxLength={50_000}
+              defaultValue={defaults?.jobDescription ?? ""}
+            />
+          )}
+        </FormField>
+      )}
+
+      <FormField label="Notes" error={errors.notes} className="sm:col-span-2">
+        {(control) => (
+          <Textarea
+            {...control}
+            name="notes"
+            rows={3}
+            defaultValue={defaults?.notes ?? ""}
+          />
+        )}
+      </FormField>
+    </>
+  );
 
   return (
     <form onSubmit={handleSubmit} noValidate className="flex min-h-0 flex-col">
@@ -126,7 +267,7 @@ export function ApplicationForm({
         {mode === "create" && (
           <>
             <SelectField
-              label="Status"
+              label="Stage"
               name="status"
               defaultValue={status}
               onValueChange={setStatus}
@@ -152,7 +293,7 @@ export function ApplicationForm({
           </>
         )}
 
-        <FormField label="Job link" error={errors.jobUrl}>
+        <FormField label="Job link" error={errors.jobUrl} className={alone}>
           {(control) => (
             <Input
               {...control}
@@ -163,124 +304,20 @@ export function ApplicationForm({
             />
           )}
         </FormField>
-        <FormField
-          label="Company website"
-          error={errors.companyWebsite}
-          hint="Used for the company logo, e.g. stripe.com"
-        >
-          {(control) => (
-            <Input
-              {...control}
-              name="companyWebsite"
-              placeholder="stripe.com"
-              defaultValue={defaults?.companyDomain ?? ""}
-            />
-          )}
-        </FormField>
-
-        <FormField label="Location" error={errors.location}>
-          {(control) => (
-            <Input
-              {...control}
-              name="location"
-              placeholder="Remote, New York…"
-              defaultValue={defaults?.location ?? ""}
-            />
-          )}
-        </FormField>
-        <SelectField
-          label="Employment type"
-          name="employmentType"
-          defaultValue={defaults?.employmentType ?? NO_SELECTION}
-          error={errors.employmentType}
-          options={[
-            { value: NO_SELECTION, label: "Not specified" },
-            ...optionsFrom(EMPLOYMENT_TYPES, EMPLOYMENT_TYPE_LABELS),
-          ]}
-        />
-
-        <div className="grid grid-cols-[1fr_1fr_6rem] gap-3 sm:col-span-2">
-          <FormField label="Salary from" error={errors.salaryMin}>
-            {(control) => (
-              <Input
-                {...control}
-                name="salaryMin"
-                inputMode="numeric"
-                placeholder="120k"
-                defaultValue={defaults?.salaryMin ?? ""}
-              />
-            )}
-          </FormField>
-          <FormField label="Salary to" error={errors.salaryMax}>
-            {(control) => (
-              <Input
-                {...control}
-                name="salaryMax"
-                inputMode="numeric"
-                placeholder="150k"
-                defaultValue={defaults?.salaryMax ?? ""}
-              />
-            )}
-          </FormField>
-          <SelectField
-            label="Currency"
-            name="salaryCurrency"
-            defaultValue={defaults?.salaryCurrency ?? "USD"}
-            error={errors.salaryCurrency}
-            options={currencyOptions}
-          />
-        </div>
-
-        <SelectField
-          label="Found through"
-          name="source"
-          defaultValue={defaults?.source ?? NO_SELECTION}
-          error={errors.source}
-          options={[
-            { value: NO_SELECTION, label: "Not specified" },
-            ...optionsFrom(APPLICATION_SOURCES, APPLICATION_SOURCE_LABELS),
-          ]}
-        />
-        <SelectField
-          label="Applied through"
-          name="sourcePlatform"
-          defaultValue={defaults?.sourcePlatform ?? NO_SELECTION}
-          error={errors.sourcePlatform}
-          options={[
-            { value: NO_SELECTION, label: "Detect from job link" },
-            ...optionsFrom(SOURCE_PLATFORMS, SOURCE_PLATFORM_LABELS),
-          ]}
-        />
-
-        {(mode === "create" || defaults?.jobDescription !== undefined) && (
-          <FormField
-            label="Job description"
-            hint="Paste the posting to see how well it fits your resume."
-            error={errors.jobDescription}
+        {mode === "edit" ? (
+          details
+        ) : (
+          <details
+            open={showDetails || DETAIL_FIELDS.some((name) => errors[name])}
+            onToggle={(event) => setShowDetails(event.currentTarget.open)}
             className="sm:col-span-2"
           >
-            {(control) => (
-              <Textarea
-                {...control}
-                name="jobDescription"
-                rows={4}
-                maxLength={50_000}
-                defaultValue={defaults?.jobDescription ?? ""}
-              />
-            )}
-          </FormField>
+            <summary className="w-fit cursor-pointer rounded-sm font-medium outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50">
+              More details
+            </summary>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">{details}</div>
+          </details>
         )}
-
-        <FormField label="Notes" error={errors.notes} className="sm:col-span-2">
-          {(control) => (
-            <Textarea
-              {...control}
-              name="notes"
-              rows={3}
-              defaultValue={defaults?.notes ?? ""}
-            />
-          )}
-        </FormField>
       </div>
 
       <div className="flex justify-end gap-2 border-t px-5 py-3">

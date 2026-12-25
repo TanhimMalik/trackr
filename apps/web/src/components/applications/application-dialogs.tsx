@@ -53,7 +53,7 @@ export function AddApplicationDialog({
         <DialogHeader className="border-b px-5 py-4">
           <DialogTitle>Add application</DialogTitle>
           <DialogDescription>
-            Track a job you applied to or want to apply to.
+            The company and role are enough. The rest can wait.
           </DialogDescription>
         </DialogHeader>
         <ApplicationForm

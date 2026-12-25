@@ -4,7 +4,7 @@ import { ApplicationDetailSkeleton } from "@/components/applications/application
 export default function ApplicationDrawerLoading() {
   return (
     <ApplicationDrawer>
-      <div className="pt-6">
+      <div className="pt-4 sm:pt-5">
         <ApplicationDetailSkeleton />
       </div>
     </ApplicationDrawer>

@@ -4,7 +4,7 @@ import { ApplicationNotFound } from "@/components/applications/application-not-f
 export default function ApplicationDrawerNotFound() {
   return (
     <ApplicationDrawer>
-      <div className="pt-6">
+      <div className="pt-4 sm:pt-5">
         <ApplicationNotFound />
       </div>
     </ApplicationDrawer>

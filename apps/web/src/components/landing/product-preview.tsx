@@ -16,7 +16,8 @@ type PreviewCard = {
   companyDomain: string;
   jobTitle: string;
   status: ApplicationStatus;
-  appliedDaysAgo: number;
+  quietDays: number;
+  interviewInDays?: number;
   signal: CardSignalInput;
 };
 
@@ -44,7 +45,7 @@ const COLUMNS: {
         companyDomain: "discord.com",
         jobTitle: "Software Engineer, Infrastructure",
         status: "APPLIED",
-        appliedDaysAgo: 2,
+        quietDays: 2,
         signal: {
           latestSignalEvent: null,
           originEvent: extension,
@@ -56,7 +57,7 @@ const COLUMNS: {
         companyDomain: "shopify.com",
         jobTitle: "Developer",
         status: "APPLIED",
-        appliedDaysAgo: 6,
+        quietDays: 6,
         signal: {
           latestSignalEvent: null,
           originEvent: { sourceType: "EMAIL" },
@@ -74,7 +75,7 @@ const COLUMNS: {
         companyDomain: "figma.com",
         jobTitle: "Frontend Engineer",
         status: "ASSESSMENT",
-        appliedDaysAgo: 21,
+        quietDays: 15,
         signal: event("ASSESSMENT_RECEIVED"),
       },
       {
@@ -82,7 +83,7 @@ const COLUMNS: {
         companyDomain: "datadoghq.com",
         jobTitle: "Software Engineer",
         status: "ASSESSMENT",
-        appliedDaysAgo: 24,
+        quietDays: 19,
         signal: event("ASSESSMENT_RECEIVED"),
       },
     ],
@@ -96,7 +97,8 @@ const COLUMNS: {
         companyDomain: "ramp.com",
         jobTitle: "Software Engineer, Backend",
         status: "INTERVIEW",
-        appliedDaysAgo: 27,
+        quietDays: 11,
+        interviewInDays: 2,
         signal: event("INTERVIEW_SCHEDULED"),
       },
       {
@@ -104,7 +106,8 @@ const COLUMNS: {
         companyDomain: "duolingo.com",
         jobTitle: "Software Engineer",
         status: "FINAL_ROUND",
-        appliedDaysAgo: 31,
+        quietDays: 12,
+        interviewInDays: 4,
         signal: event("NEXT_ROUND", { isFinalRound: true }),
       },
     ],
@@ -118,7 +121,7 @@ const COLUMNS: {
         companyDomain: "stripe.com",
         jobTitle: "Software Engineer, New Grad",
         status: "OFFER",
-        appliedDaysAgo: 46,
+        quietDays: 6,
         signal: event("OFFER_RECEIVED"),
       },
     ],
@@ -181,6 +184,7 @@ export function ProductPreview({ now }: { now: Date }) {
               {column.cards.map((card) => (
                 <ApplicationCard
                   key={card.companyName}
+                  now={now}
                   showStatus={card.status !== column.status}
                   item={{
                     id: card.companyName,
@@ -188,12 +192,14 @@ export function ProductPreview({ now }: { now: Date }) {
                     companyDomain: card.companyDomain,
                     jobTitle: card.jobTitle,
                     status: card.status,
-                    appliedAt: new Date(
-                      now.getTime() - card.appliedDaysAgo * DAY_MS,
+                    lastActivityAt: new Date(
+                      now.getTime() - card.quietDays * DAY_MS,
                     ),
-                    createdAt: new Date(
-                      now.getTime() - card.appliedDaysAgo * DAY_MS,
-                    ),
+                    nextInterviewAt: card.interviewInDays
+                      ? new Date(now.getTime() + card.interviewInDays * DAY_MS)
+                      : null,
+                    followUpSince: null,
+                    fitScore: null,
                     signal: cardSignal(card.signal),
                   }}
                 />

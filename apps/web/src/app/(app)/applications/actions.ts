@@ -162,6 +162,21 @@ export async function changeApplicationStatusAction(
   }
 }
 
+/** Saves the notes on their own, without the rest of the edit form. */
+export async function updateNotesAction(
+  applicationId: string,
+  notes: string,
+): Promise<ApplicationFormState> {
+  const user = await requireUser();
+  try {
+    await updateApplication(user.id, applicationId, { notes });
+    revalidateApplications();
+    return { ok: true, message: "Notes saved." };
+  } catch (error) {
+    return failure(error, "This application no longer exists.");
+  }
+}
+
 // Keeps one request's work bounded.
 const MAX_SELECTED = 500;
 const selectionSchema = z.array(z.string()).min(1).max(MAX_SELECTED);

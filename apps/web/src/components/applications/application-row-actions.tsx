@@ -1,10 +1,6 @@
 "use client";
 
-import {
-  PLACEHOLDER_JOB_TITLE,
-  APPLICATION_STATUS_LABELS,
-  type ApplicationStatus,
-} from "@trackr/domain";
+import { PLACEHOLDER_JOB_TITLE, type ApplicationStatus } from "@trackr/domain";
 import { ArrowRightLeft, Ellipsis, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -12,22 +8,18 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { SELECTABLE_STATUSES } from "@/lib/applications/input";
-import { cn } from "@/lib/utils";
 import {
   DeleteApplicationDialog,
   EditApplicationDialog,
 } from "./application-dialogs";
 import type { ApplicationFormDefaults } from "./application-form";
-import { StatusMark } from "./status-badge";
+import { StageOptions } from "./stage-menu";
 import { useChangeStatus } from "./use-change-status";
 
 export function ApplicationRowActions({
@@ -57,7 +49,7 @@ export function ApplicationRowActions({
             variant="ghost"
             size="icon-sm"
             aria-label={`Actions for ${label}`}
-            className={cn(className)}
+            className={className}
           >
             <Ellipsis />
           </Button>
@@ -70,22 +62,10 @@ export function ApplicationRowActions({
           <DropdownMenuSub>
             <DropdownMenuSubTrigger>
               <ArrowRightLeft />
-              Change status
+              Change stage
             </DropdownMenuSubTrigger>
             <DropdownMenuSubContent className="w-44">
-              <DropdownMenuRadioGroup
-                value={status}
-                onValueChange={(value) =>
-                  changeStatus(value as ApplicationStatus)
-                }
-              >
-                {SELECTABLE_STATUSES.map((option) => (
-                  <DropdownMenuRadioItem key={option} value={option}>
-                    <StatusMark status={option} />
-                    {APPLICATION_STATUS_LABELS[option]}
-                  </DropdownMenuRadioItem>
-                ))}
-              </DropdownMenuRadioGroup>
+              <StageOptions status={status} onSelect={changeStatus} />
             </DropdownMenuSubContent>
           </DropdownMenuSub>
           <DropdownMenuSeparator />

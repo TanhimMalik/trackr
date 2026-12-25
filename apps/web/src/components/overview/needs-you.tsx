@@ -6,7 +6,7 @@ import { DateText, DateTimeText } from "@/components/date-text";
 import { Button } from "@/components/ui/button";
 import { daysSince, quietFor, timeUntil } from "@/lib/overview";
 import type { Agenda } from "@/server/services/agenda";
-import { LogFollowUpButton } from "./log-follow-up-button";
+import { LogFollowUpButton } from "@/components/applications/log-follow-up-button";
 import { SectionCard } from "./section-card";
 
 const MAX_FOLLOW_UPS = 3;

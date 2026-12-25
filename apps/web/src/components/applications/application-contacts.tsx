@@ -1,7 +1,7 @@
 "use client";
 
 import { CONTACT_TYPE_LABELS, CONTACT_TYPES } from "@trackr/domain";
-import { Ellipsis, Pencil, Plus, Trash2 } from "lucide-react";
+import { Ellipsis, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import {
@@ -14,7 +14,6 @@ import { DialogForm, FormDialog } from "@/components/forms/form-dialog";
 import { FormField } from "@/components/forms/form-field";
 import { optionsFrom, SelectField } from "@/components/forms/select-field";
 import { useFormAction } from "@/components/forms/use-form-action";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -23,8 +22,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
-import { initials } from "@/lib/format";
 import type { Contact } from "@/server/db/types";
+import { DetailSection } from "./detail-section";
 
 /** The people involved in an application: recruiters, interviewers and so on. */
 export function ApplicationContacts({
@@ -37,20 +36,22 @@ export function ApplicationContacts({
   const [adding, setAdding] = useState(false);
 
   return (
-    <section aria-labelledby="contacts-heading" className="space-y-3">
-      <div className="flex items-center justify-between gap-2">
-        <h2 id="contacts-heading" className="font-semibold">
-          Contacts
-        </h2>
-        <Button variant="ghost" size="sm" onClick={() => setAdding(true)}>
-          <Plus aria-hidden="true" />
+    <DetailSection
+      id="contacts"
+      title="Contacts"
+      action={
+        <Button
+          variant="ghost"
+          size="sm"
+          className="-mr-2.5"
+          onClick={() => setAdding(true)}
+        >
           Add contact
         </Button>
-      </div>
-      {contacts.length === 0 ? (
-        <p className="text-muted-foreground">No contacts yet.</p>
-      ) : (
-        <ul className="divide-y rounded-xl border bg-card">
+      }
+    >
+      {contacts.length > 0 && (
+        <ul className="flex flex-col gap-2">
           {contacts.map((contact) => (
             <ContactRow key={contact.id} contact={contact} />
           ))}
@@ -61,7 +62,7 @@ export function ApplicationContacts({
         onOpenChange={setAdding}
         applicationId={applicationId}
       />
-    </section>
+    </DetailSection>
   );
 }
 
@@ -77,15 +78,10 @@ function ContactRow({ contact }: { contact: Contact }) {
     .join(" · ");
 
   return (
-    <li className="flex items-center gap-3 px-4 py-3">
-      <Avatar size="sm">
-        <AvatarFallback className="text-xs font-medium">
-          {initials(contact.name)}
-        </AvatarFallback>
-      </Avatar>
+    <li className="flex items-start gap-3">
       <div className="min-w-0 flex-1">
-        <p className="truncate font-medium">{contact.name}</p>
-        <p className="truncate text-muted-foreground">
+        <p className="font-medium break-words">{contact.name}</p>
+        <p className="break-words text-muted-foreground">
           {details}
           {contact.email && (
             <>
@@ -102,6 +98,7 @@ function ContactRow({ contact }: { contact: Contact }) {
           <Button
             variant="ghost"
             size="icon-sm"
+            className="-mr-1.5"
             aria-label={`Actions for ${contact.name}`}
           >
             <Ellipsis />

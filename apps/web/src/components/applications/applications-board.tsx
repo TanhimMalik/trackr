@@ -93,10 +93,12 @@ const columnCoordinates: KeyboardCoordinateGetter = (
 function DraggableCard({
   item,
   column,
+  now,
   hidden,
 }: {
   item: BoardItem;
   column: BoardColumn;
+  now: Date;
   hidden: boolean;
 }) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef } =
@@ -113,7 +115,7 @@ function DraggableCard({
       ref={setNodeRef}
       {...pointerListeners}
       className={cn(
-        "relative cursor-grab rounded-lg select-none active:cursor-grabbing",
+        "relative cursor-grab rounded-md select-none active:cursor-grabbing",
         hidden && "opacity-40",
       )}
     >
@@ -123,7 +125,7 @@ function DraggableCard({
         {...attributes}
         onKeyDown={onKeyDown as React.KeyboardEventHandler | undefined}
         aria-label={`Move ${item.companyName}, ${item.jobTitle}, ${APPLICATION_STATUS_LABELS[item.status]}`}
-        className="absolute right-2 bottom-2 z-10 flex size-7 items-center justify-center rounded-md text-muted-foreground opacity-0 outline-none hover:bg-accent focus-visible:opacity-100 focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="absolute right-1.5 bottom-1.5 z-10 flex size-7 items-center justify-center rounded-md bg-card text-muted-foreground opacity-0 outline-none focus-visible:opacity-100 focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         <GripVertical className="size-4" aria-hidden="true" />
       </button>
@@ -131,13 +133,14 @@ function DraggableCard({
         item={item}
         href={`/applications/${item.id}`}
         showStatus={item.status !== column.dropStatus}
-        className="hover:border-foreground/20"
+        now={now}
+        className="hover:ring-1 hover:ring-foreground/20"
         actions={
           <ApplicationRowActions
             applicationId={item.id}
             status={item.status}
             defaults={item.defaults}
-            className="lg:opacity-0 lg:group-focus-within/card:opacity-100 lg:group-hover/card:opacity-100"
+            className="pointer-fine:bg-card pointer-fine:opacity-0 pointer-fine:group-focus-within/card:opacity-100 pointer-fine:group-hover/card:opacity-100"
           />
         }
       />
@@ -148,10 +151,12 @@ function DraggableCard({
 function Column({
   column,
   items,
+  now,
   activeId,
 }: {
   column: BoardColumn;
   items: BoardItem[];
+  now: Date;
   activeId: string | null;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: column.id });
@@ -167,14 +172,14 @@ function Column({
         aria-label={label}
         title={`${column.label}: no applications`}
         className={cn(
-          "flex w-11 shrink-0 snap-start flex-col items-center gap-2 self-stretch rounded-xl bg-column py-3 transition-colors motion-reduce:transition-none",
+          "flex w-11 shrink-0 snap-start flex-col items-center gap-2 self-stretch rounded-md bg-column py-3 transition-colors motion-reduce:transition-none",
           activeId && "ring-1 ring-border",
           isOver && "bg-primary/10 ring-2 ring-primary/40",
         )}
       >
         <StatusMark status={column.dropStatus} />
         <span className="text-xs text-muted-foreground tabular-nums">0</span>
-        <h2 className="font-medium text-muted-foreground [writing-mode:vertical-rl]">
+        <h2 className="font-condensed font-semibold text-muted-foreground [writing-mode:vertical-rl]">
           {column.label}
         </h2>
       </section>
@@ -188,23 +193,24 @@ function Column({
       className={cn(
         // Full stages share the width and scroll on their own, so a long
         // column never pushes the others out of reach.
-        "flex min-w-[17rem] flex-1 basis-0 snap-start flex-col gap-2 self-stretch rounded-xl bg-column p-2 transition-shadow md:min-w-[15.5rem]",
+        "flex min-w-[17rem] flex-1 basis-0 snap-start flex-col gap-2 self-stretch rounded-md bg-column p-2 transition-shadow md:min-w-[13.5rem]",
         isOver && "ring-2 ring-primary/40",
       )}
     >
       <header className="flex items-center gap-2 px-1.5 pt-0.5">
         <StatusMark status={column.dropStatus} />
-        <h2 className="font-medium">{column.label}</h2>
-        <span className="rounded-md bg-background px-1.5 text-xs leading-5 text-muted-foreground tabular-nums">
+        <h2 className="font-condensed font-semibold">{column.label}</h2>
+        <span className="font-condensed font-medium text-muted-foreground tabular-nums">
           {items.length}
         </span>
       </header>
-      <div className="-mx-1 flex min-h-0 scrollbar-quiet flex-col gap-2 overflow-y-auto px-1 pb-0.5">
+      <div className="-mx-1 flex min-h-0 scrollbar-quiet flex-col gap-1.5 overflow-y-auto px-1 py-0.5">
         {items.map((item) => (
           <DraggableCard
             key={item.id}
             item={item}
             column={column}
+            now={now}
             hidden={item.id === activeId}
           />
         ))}
@@ -215,7 +221,6 @@ function Column({
 
 // Below this, the board grows with its content and the page scrolls instead.
 const MIN_BOARD_HEIGHT = 384;
-const BOTTOM_GAP = 16;
 
 /**
  * The height that takes the board to the bottom of the window, wherever it
@@ -229,9 +234,9 @@ function useHeightToViewportBottom() {
     if (!element) return;
     const measure = () => {
       const top = element.getBoundingClientRect().top + window.scrollY;
-      setHeight(
-        Math.max(MIN_BOARD_HEIGHT, window.innerHeight - top - BOTTOM_GAP),
-      );
+      const main = element.closest("main");
+      const below = main ? parseFloat(getComputedStyle(main).paddingBottom) : 0;
+      setHeight(Math.max(MIN_BOARD_HEIGHT, window.innerHeight - top - below));
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -252,8 +257,10 @@ function useHeightToViewportBottom() {
 export function ApplicationsBoard({
   items,
   columnIds,
+  now,
 }: {
   items: BoardItem[];
+  now: Date;
   columnIds: readonly BoardColumnId[];
 }) {
   const [optimisticItems, moveItem] = useOptimistic(
@@ -353,6 +360,7 @@ export function ApplicationsBoard({
           <Column
             key={column.id}
             column={column}
+            now={now}
             activeId={activeId}
             items={optimisticItems.filter(
               (item) => boardColumnForStatus(item.status) === column.id,
@@ -365,7 +373,8 @@ export function ApplicationsBoard({
           <ApplicationCard
             item={activeItem}
             showStatus={false}
-            className="w-[16rem] cursor-grabbing shadow-lg ring-1 ring-primary/30"
+            now={now}
+            className="w-[16rem] cursor-grabbing shadow-lg ring-1 ring-foreground/20"
           />
         ) : null}
       </DragOverlay>

@@ -1,16 +1,20 @@
 import {
   APPLICATION_SOURCE_LABELS,
   EMPLOYMENT_TYPE_LABELS,
+  INTERVIEW_TYPE_LABELS,
   SOURCE_PLATFORM_LABELS,
 } from "@trackr/domain";
-import { GitMerge } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { DateText } from "@/components/date-text";
+import { DateText, DateTimeText } from "@/components/date-text";
+import { LogFollowUpButton } from "./log-follow-up-button";
+import { Button } from "@/components/ui/button";
 import { formatSalary } from "@/lib/format";
+import { daysSince, quietFor, timeUntil } from "@/lib/overview";
 import { cn } from "@/lib/utils";
 import { requireUser } from "@/server/auth/session";
 import { fitLlmConfig } from "@/server/env";
+import { getAgenda } from "@/server/services/agenda";
 import { getApplication } from "@/server/services/applications";
 import { NotFoundError } from "@/server/services/errors";
 import { fitIsCurrent, getResumeProfile } from "@/server/services/fit";
@@ -19,10 +23,11 @@ import { ApplicationContacts } from "./application-contacts";
 import { ApplicationDetailActions } from "./application-detail-actions";
 import { ApplicationFit } from "./application-fit";
 import { ApplicationInterviews } from "./application-interviews";
+import { ApplicationNotes } from "./application-notes";
 import { ApplicationTimeline } from "./application-timeline";
 import { CompanyAvatar } from "./company-avatar";
+import { DetailNotice, DetailSection } from "./detail-section";
 import { formDefaultsFor } from "./form-defaults";
-import { StatusBadge } from "./status-badge";
 
 function Fact({
   label,
@@ -31,15 +36,14 @@ function Fact({
   label: string;
   children: React.ReactNode;
 }) {
+  if (!children) return null;
   return (
-    <div className="grid grid-cols-[7.5rem_1fr] gap-3 py-2 sm:grid-cols-[8.5rem_1fr]">
+    <>
       <dt className="text-muted-foreground">{label}</dt>
-      <dd className="min-w-0">{children ?? <Missing />}</dd>
-    </div>
+      <dd className="min-w-0">{children}</dd>
+    </>
   );
 }
-
-const Missing = () => <span className="text-muted-foreground">—</span>;
 
 function ExternalLink({ href, children }: { href: string; children: string }) {
   return (
@@ -64,8 +68,8 @@ function displayUrl(url: string): string {
 }
 
 /**
- * Everything about one application: header and actions, facts, notes and the
- * timeline. Shared by the drawer and the full page.
+ * Everything about one application: who it is and what to do next, its
+ * timeline, then the rest. Shared by the drawer and the full page.
  */
 export async function ApplicationDetail({
   applicationId,
@@ -75,13 +79,15 @@ export async function ApplicationDetail({
   variant: "drawer" | "page";
 }) {
   const user = await requireUser();
-  const [detail, reviews, resume] = await Promise.all([
+  const now = new Date();
+  const [detail, reviews, resume, agenda] = await Promise.all([
     getApplication(user.id, applicationId).catch((error: unknown) => {
       if (error instanceof NotFoundError) notFound();
       throw error;
     }),
     openReviewItemsFor(user.id, applicationId),
     getResumeProfile(user.id),
+    getAgenda(user.id, { now }),
   ]);
   const { application, events, contacts, interviews } = detail;
   const salary = formatSalary(
@@ -89,21 +95,56 @@ export async function ApplicationDetail({
     application.salaryMax,
     application.salaryCurrency,
   );
+  const employmentType =
+    application.employmentType &&
+    EMPLOYMENT_TYPE_LABELS[application.employmentType];
+  const summary = [application.location, salary, employmentType].filter(
+    Boolean,
+  );
+  const upcoming = interviews.flatMap((interview) =>
+    interview.status === "SCHEDULED" &&
+    interview.scheduledAt &&
+    interview.scheduledAt >= now
+      ? [{ ...interview, scheduledAt: interview.scheduledAt }]
+      : [],
+  );
+  const followUp = agenda.followUps.find(
+    (due) => due.applicationId === application.id,
+  );
+  // Before applying, the question is whether to; after, what has happened.
+  const saved = application.currentStatus === "SAVED";
+  const page = variant === "page";
 
   // In the drawer, the page behind already has the h1.
-  const Title = variant === "page" ? "h1" : "h2";
+  const Title = page ? "h1" : "h2";
+
+  const fit = (
+    <ApplicationFit
+      applicationId={application.id}
+      fit={application.fit}
+      scoredAt={application.fitScoredAt}
+      current={fitIsCurrent(
+        application.fit,
+        application.fitScoredAt,
+        resume?.updatedAt ?? null,
+      )}
+      description={application.jobDescription}
+      hasProfile={resume !== null}
+      canScore={!user.isDemo && fitLlmConfig() !== null}
+    />
+  );
 
   return (
-    <article className="flex flex-col gap-6">
+    <article className="flex flex-col">
       {/* Laid out as the article's own children, so the title row can stay
           stuck for the whole scroll, not just while the header is in view. */}
       <header className="contents">
         <div
           className={cn(
-            "-mb-2 flex items-start gap-3",
+            "flex items-start gap-3 pb-3",
             // In the drawer, who this is stays in view while scrolling.
-            variant === "drawer" &&
-              "sticky top-0 z-10 -mx-6 border-b bg-background px-6 pt-6 pr-14 pb-3",
+            !page &&
+              "sticky top-0 z-20 -mx-4 bg-card px-4 pt-4 pr-14 sm:-mx-6 sm:px-6 sm:pt-5 sm:pr-14",
           )}
         >
           <CompanyAvatar
@@ -112,20 +153,17 @@ export async function ApplicationDetail({
             className="size-11"
           />
           <div className="min-w-0 flex-1">
-            <Title className="truncate text-lg leading-6 font-semibold tracking-tight">
+            <Title className="text-xl font-semibold tracking-tight break-words">
               {application.companyName}
             </Title>
-            <p className="truncate text-muted-foreground">
+            <p className="font-condensed font-medium break-words text-muted-foreground">
               {application.jobTitle}
             </p>
           </div>
-          {variant === "drawer" && (
-            <StatusBadge
-              status={application.currentStatus}
-              className="mt-1 shrink-0"
-            />
-          )}
         </div>
+        {summary.length > 0 && (
+          <p className="pb-3 text-muted-foreground">{summary.join(" · ")}</p>
+        )}
         <ApplicationDetailActions
           applicationId={application.id}
           status={application.currentStatus}
@@ -134,100 +172,135 @@ export async function ApplicationDetail({
         />
       </header>
 
+      {upcoming[0] && (
+        <DetailNotice
+          action={
+            upcoming[0].meetingUrl && (
+              <Button asChild variant="outline" size="sm">
+                <a
+                  href={upcoming[0].meetingUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Join link
+                </a>
+              </Button>
+            )
+          }
+        >
+          <span className="font-semibold">
+            {INTERVIEW_TYPE_LABELS[upcoming[0].interviewType]}{" "}
+            <span className="text-now">
+              {timeUntil(upcoming[0].scheduledAt, now)}
+            </span>
+          </span>{" "}
+          <span className="text-muted-foreground">
+            <DateTimeText date={upcoming[0].scheduledAt} withZone />
+          </span>
+        </DetailNotice>
+      )}
+      {followUp && (
+        <DetailNotice
+          action={
+            <LogFollowUpButton
+              applicationId={application.id}
+              companyName={application.companyName}
+            />
+          }
+        >
+          <span className="font-semibold text-now">
+            {followUp.kind === "AFTER_INTERVIEW"
+              ? `${daysSince(followUp.quietSince, now)} since your interview`
+              : quietFor(followUp.quietSince, now)}
+          </span>{" "}
+          <span className="text-muted-foreground">Time to follow up</span>
+        </DetailNotice>
+      )}
       {reviews.some((review) => review.kind === "POSSIBLE_DUPLICATE") && (
-        <div className="flex items-center gap-3 rounded-xl border border-now/40 bg-now/10 px-4 py-3">
-          <GitMerge className="size-4 shrink-0 text-now" aria-hidden="true" />
-          <p className="min-w-0 flex-1">
-            This may be a duplicate of another {application.companyName}{" "}
-            application.
-          </p>
-          <Link href="/review" className="shrink-0 font-medium link">
-            Review
-          </Link>
-        </div>
+        <DetailNotice
+          action={
+            <Button asChild variant="outline" size="sm">
+              <Link href="/review">Review</Link>
+            </Button>
+          }
+        >
+          This may be a duplicate of another {application.companyName}{" "}
+          application.
+        </DetailNotice>
       )}
 
-      <section aria-labelledby="details-heading">
-        <h2 id="details-heading" className="sr-only">
-          Details
-        </h2>
-        <dl className="divide-y rounded-xl border bg-card px-4">
-          <Fact label="Applied">
-            {application.appliedAt && <DateText date={application.appliedAt} />}
-          </Fact>
-          <Fact label="Last activity">
-            <DateText date={application.lastActivityAt} relative />
-          </Fact>
-          <Fact label="Found through">
-            {application.source &&
-              APPLICATION_SOURCE_LABELS[application.source]}
-          </Fact>
-          <Fact label="Applied through">
-            {SOURCE_PLATFORM_LABELS[application.sourcePlatform]}
-          </Fact>
-          <Fact label="Location">{application.location}</Fact>
-          <Fact label="Employment type">
-            {application.employmentType &&
-              EMPLOYMENT_TYPE_LABELS[application.employmentType]}
-          </Fact>
-          <Fact label="Salary">{salary}</Fact>
-          <Fact label="Job posting">
-            {application.jobUrl && (
-              <ExternalLink href={application.jobUrl}>
-                {displayUrl(application.jobUrl)}
-              </ExternalLink>
-            )}
-          </Fact>
-          <Fact label="Company website">
-            {application.companyDomain && (
-              <ExternalLink href={`https://${application.companyDomain}`}>
-                {application.companyDomain}
-              </ExternalLink>
-            )}
-          </Fact>
-          <Fact label="Resume">{detail.resume?.name}</Fact>
-        </dl>
-      </section>
-
-      <ApplicationFit
-        applicationId={application.id}
-        fit={application.fit}
-        scoredAt={application.fitScoredAt}
-        current={fitIsCurrent(
-          application.fit,
-          application.fitScoredAt,
-          resume?.updatedAt ?? null,
+      <div
+        className={cn(
+          "border-t",
+          page && "lg:grid lg:grid-cols-[minmax(0,1fr)_24rem]",
         )}
-        description={application.jobDescription}
-        hasProfile={resume !== null}
-        canScore={!user.isDemo && fitLlmConfig() !== null}
-      />
+      >
+        <div className={cn("*:first:border-t-0", page && "lg:pr-6")}>
+          {saved && fit}
+          <DetailSection id="timeline" title="Timeline">
+            <ApplicationTimeline
+              events={events}
+              status={application.currentStatus}
+              followUpSince={followUp?.quietSince ?? null}
+              upcoming={upcoming}
+              now={now}
+            />
+          </DetailSection>
+        </div>
 
-      <ApplicationInterviews
-        applicationId={application.id}
-        interviews={interviews}
-        contacts={contacts.map(({ id, name }) => ({ id, name }))}
-      />
-
-      <ApplicationContacts applicationId={application.id} contacts={contacts} />
-
-      {application.notes && (
-        <section aria-labelledby="notes-heading" className="space-y-2">
-          <h2 id="notes-heading" className="font-semibold">
-            Notes
-          </h2>
-          <p className="whitespace-pre-wrap text-muted-foreground">
-            {application.notes}
-          </p>
-        </section>
-      )}
-
-      <section aria-labelledby="activity-heading" className="space-y-3">
-        <h2 id="activity-heading" className="font-semibold">
-          Activity
-        </h2>
-        <ApplicationTimeline events={events} />
-      </section>
+        <div
+          className={cn(page && "lg:border-l lg:pl-6 lg:*:first:border-t-0")}
+        >
+          <ApplicationNotes
+            applicationId={application.id}
+            notes={application.notes}
+          />
+          <ApplicationInterviews
+            applicationId={application.id}
+            interviews={interviews}
+            contacts={contacts.map(({ id, name }) => ({ id, name }))}
+          />
+          <ApplicationContacts
+            applicationId={application.id}
+            contacts={contacts}
+          />
+          {!saved && fit}
+          <DetailSection id="details" title="Details">
+            <dl className="grid grid-cols-[8.5rem_minmax(0,1fr)] gap-x-3 gap-y-1.5">
+              <Fact label="Applied">
+                {application.appliedAt && (
+                  <DateText date={application.appliedAt} />
+                )}
+              </Fact>
+              <Fact label="Found through">
+                {application.source &&
+                  APPLICATION_SOURCE_LABELS[application.source]}
+              </Fact>
+              <Fact label="Application site">
+                {SOURCE_PLATFORM_LABELS[application.sourcePlatform]}
+              </Fact>
+              <Fact label="Location">{application.location}</Fact>
+              <Fact label="Employment type">{employmentType}</Fact>
+              <Fact label="Salary">{salary}</Fact>
+              <Fact label="Job posting">
+                {application.jobUrl && (
+                  <ExternalLink href={application.jobUrl}>
+                    {displayUrl(application.jobUrl)}
+                  </ExternalLink>
+                )}
+              </Fact>
+              <Fact label="Company website">
+                {application.companyDomain && (
+                  <ExternalLink href={`https://${application.companyDomain}`}>
+                    {application.companyDomain}
+                  </ExternalLink>
+                )}
+              </Fact>
+              <Fact label="Resume">{detail.resume?.name}</Fact>
+            </dl>
+          </DetailSection>
+        </div>
+      </div>
     </article>
   );
 }
