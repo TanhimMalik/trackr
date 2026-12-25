@@ -59,8 +59,8 @@ describe("groupByDay", () => {
     expect(groups.map((g) => [g.label, g.items.length])).toEqual([
       ["Today", 2],
       ["Yesterday", 1],
-      ["Friday, October 2", 1],
-      ["Tuesday, December 30, 2025", 1],
+      ["Fri, Oct 2", 1],
+      ["Tue, Dec 30, 2025", 1],
     ]);
   });
 

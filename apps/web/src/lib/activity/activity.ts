@@ -5,8 +5,8 @@ export type ActivitySource = (typeof ACTIVITY_SOURCES)[number];
 
 export const ACTIVITY_SOURCE_LABELS: Record<ActivitySource, string> = {
   all: "All",
-  automatic: "Automatic",
-  manual: "Manual",
+  automatic: "By Callback",
+  manual: "By you",
 };
 
 /** Where to continue an activity list: the last event shown. */
@@ -93,8 +93,8 @@ function dayKey(date: Date, timeZone?: string): string {
 
 /**
  * Splits items, already newest first, into runs that share a calendar day,
- * labelled "Today", "Yesterday", "Monday, October 5" or, in another year,
- * "Monday, October 6, 2025".
+ * labelled "Today", "Yesterday", "Mon, Oct 5" or, in another year,
+ * "Mon, Oct 6, 2025".
  */
 export function groupByDay<T>(
   items: T[],
@@ -123,8 +123,8 @@ export function groupByDay<T>(
         : key === yesterday
           ? "Yesterday"
           : new Intl.DateTimeFormat("en-US", {
-              weekday: "long",
-              month: "long",
+              weekday: "short",
+              month: "short",
               day: "numeric",
               ...(key.startsWith(currentYear) ? {} : { year: "numeric" }),
               timeZone,

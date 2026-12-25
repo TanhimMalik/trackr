@@ -273,6 +273,42 @@ test("saved jobs show how well they fit the sample resume", async () => {
   await expectAccessible(page);
 });
 
+test("activity reads as a log, filtered by who recorded it", async () => {
+  await page.goto("/activity", { waitUntil: "networkidle" });
+  const rows = page.getByRole("main").getByRole("listitem");
+  await expect(rows.first()).toBeVisible();
+  await expectAccessible(page);
+  await expectFitsPhone(page);
+
+  await page.getByRole("radio", { name: "By you" }).click();
+  await page.waitForURL("**/activity?source=manual");
+  await expect(rows.filter({ hasText: "Recorded by Callback" })).toHaveCount(0);
+  await expect(rows.first()).toContainText("Added by you");
+});
+
+test("a possible duplicate is settled from Review", async () => {
+  await page.goto("/integrations", { waitUntil: "networkidle" });
+  await page
+    .getByRole("listitem")
+    .filter({ hasText: "Apply on Greenhouse to a similar role" })
+    .getByRole("button", { name: "Simulate" })
+    .click();
+  await page.getByRole("button", { name: "Review", exact: true }).click();
+  await page.waitForURL("**/review");
+  const duplicate = page
+    .getByRole("article")
+    .filter({ hasText: "Is this the same application?" });
+  await expectAccessible(page);
+  await expectFitsPhone(page);
+  await duplicate.getByRole("button", { name: "Keep both" }).click();
+  await expect(page.getByText("Kept both applications.")).toBeVisible();
+  await expect(duplicate).toBeHidden();
+  // The keyboard carries on at the question that's left.
+  await expect(
+    page.getByRole("heading", { name: "Track this job?" }),
+  ).toBeFocused();
+});
+
 test("settings save and are accessible", async () => {
   await page.goto("/settings");
   await expect(page.getByText("Junior full-stack engineer")).toBeVisible();

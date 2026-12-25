@@ -26,11 +26,8 @@ export default async function ActivityPage({
   if (params.tab === "review") redirect("/review");
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader
-        title="Activity"
-        description="Everything that happened across your applications, newest first."
-      />
+    <div className="flex flex-col gap-5">
+      <PageHeader title="Activity" />
       <AllActivity userId={user.id} filters={parseActivityFilters(params)} />
     </div>
   );
@@ -64,7 +61,9 @@ async function AllActivity({
             description={
               before
                 ? "There's no older activity."
-                : `No ${source} activity yet.`
+                : source === "automatic"
+                  ? "Callback hasn't recorded anything yet."
+                  : "You haven't recorded anything yourself yet."
             }
             action={
               <Button variant="outline" asChild>
@@ -78,7 +77,7 @@ async function AllActivity({
           <EmptyState
             icon={History}
             title="No activity yet"
-            description="Applications you add, and updates Callback detects from the browser extension and Gmail, will show up here."
+            description="What you add, and what Callback records from Gmail and the browser extension, shows up here."
           />
         )
       ) : (

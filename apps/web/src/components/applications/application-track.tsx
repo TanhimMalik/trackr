@@ -158,9 +158,21 @@ export function TrackAxis({
   );
 }
 
+/** Filled: Callback recorded it. Hollow: you did. */
+export function EventDot({ automatic }: { automatic: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "inline-block shrink-0",
+        MARK[automatic ? "automatic" : "manual"],
+      )}
+    />
+  );
+}
+
 /** What the marks mean. Shown once on a page that draws tracks. */
 export function TrackKey({ className }: { className?: string }) {
-  const mark = "inline-block shrink-0";
   return (
     <ul
       className={cn(
@@ -169,17 +181,17 @@ export function TrackKey({ className }: { className?: string }) {
       )}
     >
       <li>
-        <span aria-hidden="true" className={cn(mark, MARK.automatic)} />
+        <EventDot automatic />
         Recorded by Callback
       </li>
       <li>
-        <span aria-hidden="true" className={cn(mark, MARK.manual)} />
+        <EventDot automatic={false} />
         Added by you
       </li>
       <li>
         <span
           aria-hidden="true"
-          className={cn(mark, "size-[7px] rotate-45 bg-now")}
+          className="inline-block size-[7px] shrink-0 rotate-45 bg-now"
         />
         Interview coming up
       </li>

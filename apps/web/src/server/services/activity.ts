@@ -15,6 +15,8 @@ export type ActivityItem = ApplicationEvent & {
     /** How many of its events still count; the last one can't be undone. */
     activeEvents: number;
   };
+  /** What was kept of the email behind it, if there was one. */
+  email: EmailPreview | null;
 };
 
 /** How many events the Activity page shows at a time. */
@@ -90,9 +92,13 @@ export async function listActivity(
     // One extra row says whether there is more.
     .limit(limit + 1);
 
-  const items = rows
-    .slice(0, limit)
-    .map(({ event, application }) => ({ ...event, application }));
+  const items = await withEmailPreviews(
+    userId,
+    rows
+      .slice(0, limit)
+      .map(({ event, application }) => ({ ...event, application })),
+    db,
+  );
   const last = items.at(-1);
   return {
     items,
@@ -116,11 +122,11 @@ export async function listRecentAutomation(
   userId: string,
   limit: number,
   db: Database = getDb(),
-): Promise<(ActivityItem & { email: EmailPreview | null })[]> {
+): Promise<ActivityItem[]> {
   const { items } = await listActivity(
     userId,
     { source: "automatic", includeReverted: false, limit },
     db,
   );
-  return withEmailPreviews(userId, items, db);
+  return items;
 }

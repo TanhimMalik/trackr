@@ -1,8 +1,8 @@
 import { CircleCheck } from "lucide-react";
 import type { Metadata } from "next";
-import { ReviewQueue } from "@/components/activity/review-queue";
 import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/layout/page-header";
+import { ReviewQueue } from "@/components/review/review-queue";
 import { requireUser } from "@/server/auth/session";
 import { listOpenReviewItems } from "@/server/services/review";
 
@@ -13,10 +13,13 @@ export default async function ReviewPage() {
   const items = await listOpenReviewItems(user.id);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       <PageHeader
         title="Review"
-        description="Callback wasn't sure about these. Nothing changes until you decide."
+        description={
+          items.length > 0 &&
+          "Callback wasn't sure about these. Nothing changes until you decide."
+        }
       />
       {items.length === 0 ? (
         <EmptyState
