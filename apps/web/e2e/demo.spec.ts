@@ -330,6 +330,27 @@ test("settings are accessible, and email rules save beside Gmail", async () => {
   ).toBeDisabled();
 });
 
+test("the demo button in a leftover tab opens the running demo", async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({ baseURL });
+  const leftover = await context.newPage();
+  await leftover.goto("/");
+  const { cookies } = await page.context().storageState();
+  await context.addCookies(cookies);
+  await leftover
+    .getByRole("button", { name: "Try the live demo" })
+    .first()
+    .click();
+  await leftover.waitForURL("**/overview");
+  // The same session, so no second demo was started.
+  const session = (all: typeof cookies) =>
+    all.filter(({ name }) => name.startsWith("sb-")).map((c) => c.value);
+  expect(session(await context.cookies())).toEqual(session(cookies));
+  await context.close();
+});
+
 test("a button pressed after signing out elsewhere leads to sign-in", async ({
   browser,
   baseURL,

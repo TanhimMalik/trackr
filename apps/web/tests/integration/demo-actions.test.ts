@@ -19,6 +19,7 @@ const context = vi.hoisted(() => ({
   signOut: vi.fn(async () => ({ error: null })),
   afterCallbacks: [] as (() => unknown)[],
   current: { id: "", isDemo: true },
+  signedIn: false,
 }));
 
 vi.mock("@/server/db/client", () => ({ getDb: () => context.db }));
@@ -46,6 +47,7 @@ vi.mock("@/server/auth/supabase", () => ({
 }));
 vi.mock("@/server/auth/session", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/server/auth/session")>()),
+  getCurrentUser: async () => (context.signedIn ? context.current : null),
   requireUser: async () => ({
     id: context.current.id,
     email: null,
@@ -83,6 +85,7 @@ afterAll(async () => {
 beforeEach(() => {
   context.anonymousId = crypto.randomUUID();
   context.signInError = null;
+  context.signedIn = false;
   context.signOut.mockClear();
   context.afterCallbacks = [];
 });
@@ -98,6 +101,12 @@ describe("startDemo", () => {
     // Expired demos are cleared after the response.
     expect(context.afterCallbacks).toHaveLength(1);
     await context.afterCallbacks[0]!();
+  });
+
+  it("opens the app instead when already signed in from another tab", async () => {
+    context.signedIn = true;
+    await expect(startDemo()).rejects.toThrow("redirect:/overview");
+    expect(await userExists(context.anonymousId)).toBe(false);
   });
 
   it("explains when demos can't be started", async () => {

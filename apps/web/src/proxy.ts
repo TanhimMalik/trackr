@@ -19,12 +19,13 @@ export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const access = routeAccess(pathname);
 
-  // A button pressed after signing out in another tab. The page can't follow a
-  // redirect from here, so the action checks the user and redirects instead.
-  const isServerAction =
-    request.method === "POST" && request.headers.has("next-action");
+  // A button pressed after signing in or out in another tab. The page can't
+  // follow a redirect from here, so the action checks the user instead.
+  if (request.method === "POST" && request.headers.has("next-action")) {
+    return response;
+  }
 
-  if (!isAuthenticated && access === "protected" && !isServerAction) {
+  if (!isAuthenticated && access === "protected") {
     const url = new URL(SIGN_IN_PATH, request.url);
     url.searchParams.set("next", `${pathname}${search}`);
     return redirectWithSession(url, response);

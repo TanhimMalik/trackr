@@ -11,7 +11,11 @@ import {
   seedDemoWorkspace,
 } from "@/server/services/demo-workspace";
 import { upsertUser } from "@/server/services/users";
-import { requireUser, sessionUserFromAuthUser } from "./session";
+import {
+  getCurrentUser,
+  requireUser,
+  sessionUserFromAuthUser,
+} from "./session";
 import { createSupabaseServerClient, endSupabaseSession } from "./supabase";
 
 export type StartDemoState = { error: string } | null;
@@ -33,6 +37,9 @@ function startErrorMessage(code: string | undefined): string {
  * sample workspace. No email, password or sign-up involved.
  */
 export async function startDemo(): Promise<StartDemoState> {
+  // Signed in from another tab: a new demo would replace that session.
+  if (await getCurrentUser()) redirect(DEFAULT_AUTHENTICATED_PATH);
+
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.auth.signInAnonymously();
   if (error || !data.user) {
