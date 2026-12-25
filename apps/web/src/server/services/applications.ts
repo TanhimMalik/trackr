@@ -28,6 +28,7 @@ import {
   ilike,
   inArray,
   isNull,
+  ne,
   not,
   or,
   sql,
@@ -69,9 +70,11 @@ import { NotFoundError } from "./errors";
 import { assertId } from "./ids";
 import { listInterviews } from "./interviews";
 import {
+  eventValues,
   insertEvent,
   processApplicationEvent,
   recomputeApplicationState,
+  recomputeApplicationStates,
   toStatusEvent,
   validateEventInput,
   type ApplicationEventInput,
@@ -334,6 +337,65 @@ export async function changeApplicationStatus(
   );
 }
 
+/**
+ * Moves several applications in one transaction. Ones that are gone or
+ * already there are skipped. Returns the events recorded, for undoing.
+ */
+export async function changeApplicationStatuses(
+  userId: string,
+  applicationIds: readonly string[],
+  toStatus: ApplicationStatus,
+  db: Database = getDb(),
+): Promise<string[]> {
+  applicationIds.forEach(assertApplicationId);
+  const status = selectableStatusSchema.parse(toStatus);
+
+  return db.transaction(async (tx) => {
+    const moving = await tx
+      .select({ id: applications.id })
+      .from(applications)
+      .where(
+        and(
+          eq(applications.userId, userId),
+          inArray(applications.id, [...applicationIds]),
+          ne(applications.currentStatus, status),
+        ),
+      )
+      // A fixed order, so two overlapping batches can't lock each other out.
+      .orderBy(applications.id)
+      .for("update");
+    if (moving.length === 0) return [];
+
+    // A manual status change creates no interview or notification, so the
+    // event and the state it leads to are all there is to store.
+    const occurredAt = new Date();
+    const recorded = await tx
+      .insert(applicationEvents)
+      .values(
+        moving.map(({ id }) =>
+          eventValues(
+            validateEventInput({
+              userId,
+              applicationId: id,
+              type: "STATUS_OVERRIDDEN",
+              occurredAt,
+              sourceType: "MANUAL",
+              metadata: { toStatus: status },
+              dedupeKey: manualDedupeKey(),
+            }),
+          ),
+        ),
+      )
+      .returning({ id: applicationEvents.id });
+    await recomputeApplicationStates(
+      tx,
+      userId,
+      moving.map(({ id }) => id),
+    );
+    return recorded.map(({ id }) => id);
+  });
+}
+
 /** Deletes an application and, through cascades, its history. */
 export async function deleteApplication(
   userId: string,
@@ -346,6 +408,25 @@ export async function deleteApplication(
     .where(ownedApplication(userId, applicationId))
     .returning({ id: applications.id });
   if (deleted.length === 0) throw new NotFoundError("Application");
+}
+
+/** Deletes several applications with their history. Returns how many. */
+export async function deleteApplications(
+  userId: string,
+  applicationIds: readonly string[],
+  db: Database = getDb(),
+): Promise<number> {
+  applicationIds.forEach(assertApplicationId);
+  const deleted = await db
+    .delete(applications)
+    .where(
+      and(
+        eq(applications.userId, userId),
+        inArray(applications.id, [...applicationIds]),
+      ),
+    )
+    .returning({ id: applications.id });
+  return deleted.length;
 }
 
 /** Deletes every application the user has, with their history. Returns how many. */

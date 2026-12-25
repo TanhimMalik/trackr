@@ -6,7 +6,7 @@ import {
 } from "@trackr/domain";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
-import { ZodError } from "zod";
+import { z, ZodError } from "zod";
 import { applicationFormValues } from "@/lib/applications/form-data";
 import {
   createApplicationSchema,
@@ -16,9 +16,11 @@ import { firstErrorPerField } from "@/lib/forms";
 import { requireUser } from "@/server/auth/session";
 import {
   changeApplicationStatus,
+  changeApplicationStatuses,
   countApplications,
   createApplication,
   deleteApplication,
+  deleteApplications,
   listApplicationSummaries,
   updateApplication,
   type ApplicationSummary,
@@ -29,6 +31,7 @@ import { scoreApplicationQuietly } from "@/server/services/fit";
 import {
   restoreEvent,
   revertEvent,
+  revertStatusChanges,
   type EventChange,
 } from "@/server/services/events";
 
@@ -156,6 +159,92 @@ export async function changeApplicationStatusAction(
     };
   } catch (error) {
     return failure(error, "This application no longer exists.");
+  }
+}
+
+// Keeps one request's work bounded.
+const MAX_SELECTED = 500;
+const selectionSchema = z.array(z.string()).min(1).max(MAX_SELECTED);
+const TOO_MANY = `Select up to ${MAX_SELECTED} applications at a time.`;
+
+const applicationCount = (count: number) =>
+  `${count} ${count === 1 ? "application" : "applications"}`;
+
+export type BulkChangeState =
+  | {
+      ok: true;
+      message: string;
+      /** The events recorded, so the whole change can be undone. */
+      eventIds: string[];
+    }
+  | { ok: false; error: string };
+
+/** Moves every selected application to a stage. */
+export async function changeStatusesAction(
+  applicationIds: string[],
+  status: ApplicationStatus,
+): Promise<BulkChangeState> {
+  const user = await requireUser();
+  const selection = selectionSchema.safeParse(applicationIds);
+  if (!selection.success) return { ok: false, error: TOO_MANY };
+  try {
+    const eventIds = await changeApplicationStatuses(
+      user.id,
+      selection.data,
+      status,
+    );
+    revalidateApplications();
+    const stage = APPLICATION_STATUS_LABELS[status];
+    return {
+      ok: true,
+      message: eventIds.length
+        ? `Moved ${applicationCount(eventIds.length)} to ${stage}.`
+        : `Already in ${stage}.`,
+      eventIds,
+    };
+  } catch (error) {
+    console.error("bulk_status_change_failed", {
+      error: error instanceof Error ? error.name : "unknown",
+    });
+    return { ok: false, error: "Nothing was moved. Try again." };
+  }
+}
+
+/** Undoes a stage change made to several applications at once. */
+export async function undoEventsAction(
+  eventIds: string[],
+): Promise<EventChangeState> {
+  const user = await requireUser();
+  const selection = selectionSchema.safeParse(eventIds);
+  if (!selection.success) return { ok: false, error: TOO_MANY };
+  try {
+    const undone = await revertStatusChanges(user.id, selection.data);
+    revalidateApplications();
+    return {
+      ok: true,
+      message: `Undone for ${applicationCount(undone)}.`,
+    };
+  } catch (error) {
+    console.error("bulk_undo_failed", {
+      error: error instanceof Error ? error.name : "unknown",
+    });
+    return { ok: false, error: "Nothing was undone. Try again." };
+  }
+}
+
+/** Deletes every selected application with its history. */
+export async function deleteApplicationsAction(
+  applicationIds: string[],
+): Promise<ApplicationFormState> {
+  const user = await requireUser();
+  const selection = selectionSchema.safeParse(applicationIds);
+  if (!selection.success) return { ok: false, error: TOO_MANY };
+  try {
+    const deleted = await deleteApplications(user.id, selection.data);
+    revalidateApplications();
+    return { ok: true, message: `Deleted ${applicationCount(deleted)}.` };
+  } catch (error) {
+    return failure(error, "These applications were already deleted.");
   }
 }
 

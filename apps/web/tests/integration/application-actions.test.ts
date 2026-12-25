@@ -30,11 +30,14 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
 const {
   changeApplicationStatusAction,
+  changeStatusesAction,
   createApplicationAction,
   deleteApplicationAction,
+  deleteApplicationsAction,
   listApplicationSummariesAction,
   restoreEventAction,
   undoEventAction,
+  undoEventsAction,
   updateApplicationAction,
 } = await import("@/app/(app)/applications/actions");
 const {
@@ -172,6 +175,151 @@ describe("updateApplicationAction", () => {
       ok: false,
       error: "This application no longer exists.",
     });
+  });
+});
+
+describe("actions on several applications", () => {
+  const add = (companyName: string, status?: "INTERVIEW") =>
+    createApplication(
+      context.userId,
+      { companyName, jobTitle: "Engineer", status },
+      testDb.db,
+    );
+  const stages = async () =>
+    Object.fromEntries(
+      (await listApplications(context.userId, {}, testDb.db)).map(
+        ({ companyName, currentStatus }) => [companyName, currentStatus],
+      ),
+    );
+
+  it("moves them all, and undoes the whole change at once", async () => {
+    const ramp = await add("Ramp");
+    const figma = await add("Figma", "INTERVIEW");
+    const plaid = await add("Plaid");
+
+    const moved = await changeStatusesAction(
+      [ramp.id, figma.id, plaid.id],
+      "INTERVIEW",
+    );
+    // Figma was already there, so there is nothing to undo for it.
+    expect(moved).toEqual({
+      ok: true,
+      message: "Moved 2 applications to Interview.",
+      eventIds: [expect.any(String), expect.any(String)],
+    });
+    expect(await stages()).toEqual({
+      Ramp: "INTERVIEW",
+      Figma: "INTERVIEW",
+      Plaid: "INTERVIEW",
+    });
+
+    expect(await undoEventsAction(moved.ok ? moved.eventIds : [])).toEqual({
+      ok: true,
+      message: "Undone for 2 applications.",
+    });
+    expect(await stages()).toEqual({
+      Ramp: "APPLIED",
+      Figma: "INTERVIEW",
+      Plaid: "APPLIED",
+    });
+  });
+
+  it("keeps the history of each one right", async () => {
+    const ramp = await add("Ramp", "INTERVIEW");
+    const plaid = await add("Plaid");
+    const history = async (id: string) =>
+      (await getApplication(context.userId, id, testDb.db)).events.map(
+        ({ statusBefore, statusAfter }) => [statusBefore, statusAfter],
+      );
+    const before = {
+      ramp: await getApplication(context.userId, ramp.id, testDb.db),
+      plaid: await getApplication(context.userId, plaid.id, testDb.db),
+    };
+
+    const moved = await changeStatusesAction([ramp.id, plaid.id], "REJECTED");
+    expect((await history(ramp.id)).at(-1)).toEqual(["INTERVIEW", "REJECTED"]);
+    expect((await history(plaid.id)).at(-1)).toEqual(["APPLIED", "REJECTED"]);
+
+    await undoEventsAction(moved.ok ? moved.eventIds : []);
+    expect((await history(ramp.id)).at(-1)).toEqual([null, null]);
+    for (const [id, was] of [
+      [ramp.id, before.ramp],
+      [plaid.id, before.plaid],
+    ] as const) {
+      const { application } = await getApplication(
+        context.userId,
+        id,
+        testDb.db,
+      );
+      expect(application).toMatchObject({
+        currentStatus: was.application.currentStatus,
+        appliedAt: was.application.appliedAt,
+        lastActivityAt: was.application.lastActivityAt,
+      });
+    }
+  });
+
+  it("never undoes the only event an application has", async () => {
+    const saved = await createApplication(
+      context.userId,
+      { companyName: "Ramp", jobTitle: "Engineer", status: "SAVED" },
+      testDb.db,
+    );
+    const { events } = await getApplication(
+      context.userId,
+      saved.id,
+      testDb.db,
+    );
+    expect(events).toHaveLength(1);
+    expect(await undoEventsAction([events[0]!.id])).toEqual({
+      ok: true,
+      message: "Undone for 0 applications.",
+    });
+    expect(await stages()).toEqual({ Ramp: "SAVED" });
+  });
+
+  it("deletes only the ones selected", async () => {
+    const ramp = await add("Ramp");
+    const figma = await add("Figma");
+    await add("Plaid");
+
+    expect(await deleteApplicationsAction([ramp.id, figma.id])).toEqual({
+      ok: true,
+      message: "Deleted 2 applications.",
+    });
+    expect(await stages()).toEqual({ Plaid: "APPLIED" });
+  });
+
+  it("leaves another user's applications alone", async () => {
+    const owner = context.userId;
+    const ramp = await add("Ramp");
+    const change = await changeApplicationStatus(
+      owner,
+      ramp.id,
+      "OFFER",
+      testDb.db,
+    );
+
+    context.userId = await createTestUser(testDb.db);
+    expect(await changeStatusesAction([ramp.id], "REJECTED")).toMatchObject({
+      eventIds: [],
+    });
+    await undoEventsAction([change!.event.id]);
+    await deleteApplicationsAction([ramp.id]);
+
+    context.userId = owner;
+    expect(await stages()).toEqual({ Ramp: "OFFER" });
+  });
+
+  it("limits how many can be changed at once", async () => {
+    const ids = Array.from({ length: 501 }, () => crypto.randomUUID());
+    const refused = {
+      ok: false,
+      error: "Select up to 500 applications at a time.",
+    };
+    expect(await changeStatusesAction(ids, "REJECTED")).toEqual(refused);
+    expect(await undoEventsAction(ids)).toEqual(refused);
+    expect(await deleteApplicationsAction(ids)).toEqual(refused);
   });
 });
 

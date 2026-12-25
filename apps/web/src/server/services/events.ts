@@ -9,7 +9,7 @@ import {
   type ApplicationStatus,
   type StatusEvent,
 } from "@trackr/domain";
-import { and, asc, count, eq, isNull, ne } from "drizzle-orm";
+import { and, asc, count, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/server/db/client";
 import { applicationEvents, applications } from "@/server/db/schema";
@@ -109,6 +109,20 @@ type ValidatedEvent = z.output<typeof eventInputSchema> & {
   metadata: Record<string, unknown>;
 };
 
+/** A validated event as its table stores it. */
+export const eventValues = (event: ValidatedEvent) => ({
+  applicationId: event.applicationId,
+  userId: event.userId,
+  eventType: event.type,
+  eventTimestamp: event.occurredAt,
+  sourceType: event.sourceType,
+  sourceReference: event.sourceReference ?? null,
+  classificationMethod: event.classificationMethod ?? null,
+  confidence: event.confidence ?? null,
+  metadata: event.metadata,
+  dedupeKey: event.dedupeKey,
+});
+
 /**
  * Inserts an event unless one with the same dedupe key exists for the user.
  * Must run inside a transaction that also recomputes the application's state.
@@ -119,18 +133,7 @@ export async function insertEvent(
 ): Promise<{ row: ApplicationEvent; deduplicated: boolean }> {
   const [inserted] = await tx
     .insert(applicationEvents)
-    .values({
-      applicationId: event.applicationId,
-      userId: event.userId,
-      eventType: event.type,
-      eventTimestamp: event.occurredAt,
-      sourceType: event.sourceType,
-      sourceReference: event.sourceReference ?? null,
-      classificationMethod: event.classificationMethod ?? null,
-      confidence: event.confidence ?? null,
-      metadata: event.metadata,
-      dedupeKey: event.dedupeKey,
-    })
+    .values(eventValues(event))
     .onConflictDoNothing({
       target: [applicationEvents.userId, applicationEvents.dedupeKey],
     })
@@ -187,45 +190,90 @@ export async function recomputeApplicationState(
   userId: string,
   applicationId: string,
 ): Promise<ApplicationStatus> {
+  const [state] = await recomputeApplicationStates(tx, userId, [applicationId]);
+  return state!.status;
+}
+
+/** The same for several applications, in as many queries as for one. */
+export async function recomputeApplicationStates(
+  tx: Database,
+  userId: string,
+  applicationIds: readonly string[],
+): Promise<{ id: string; status: ApplicationStatus }[]> {
   const rows = await tx
     .select()
     .from(applicationEvents)
     .where(
       and(
-        eq(applicationEvents.applicationId, applicationId),
+        inArray(applicationEvents.applicationId, [...applicationIds]),
         eq(applicationEvents.userId, userId),
       ),
     )
     .orderBy(asc(applicationEvents.eventTimestamp));
+  const rowsByApplication = Map.groupBy(rows, (row) => row.applicationId);
 
-  const state = deriveApplicationState(rows.map(toStatusEvent));
-
+  const states = applicationIds.map((id) => ({
+    id,
+    ...deriveApplicationState(
+      (rowsByApplication.get(id) ?? []).map(toStatusEvent),
+    ),
+  }));
+  const derivedStates = JSON.stringify(
+    states.map(({ id, status, appliedAt, lastActivityAt }) => ({
+      id,
+      status,
+      applied_at: appliedAt,
+      last_activity_at: lastActivityAt,
+    })),
+  );
   await tx
     .update(applications)
     .set({
-      currentStatus: state.status,
-      appliedAt: state.appliedAt,
-      ...(state.lastActivityAt ? { lastActivityAt: state.lastActivityAt } : {}),
+      currentStatus: sql`derived.status`,
+      appliedAt: sql`derived.applied_at`,
+      lastActivityAt: sql`coalesce(derived.last_activity_at, ${applications.lastActivityAt})`,
     })
+    .from(
+      sql`jsonb_to_recordset(${derivedStates}::jsonb) as derived(id uuid, status application_status, applied_at timestamptz, last_activity_at timestamptz)`,
+    )
     .where(
-      and(eq(applications.id, applicationId), eq(applications.userId, userId)),
+      and(
+        eq(applications.id, sql`derived.id`),
+        eq(applications.userId, userId),
+      ),
     );
 
   // Store each event's before/after status; reverted events have none.
-  const transitions = new Map(state.transitions.map((t) => [t.eventId, t]));
-  for (const row of rows) {
-    const transition = transitions.get(row.id);
-    const before = transition?.before ?? null;
-    const after = transition?.after ?? null;
-    if (row.statusBefore !== before || row.statusAfter !== after) {
-      await tx
-        .update(applicationEvents)
-        .set({ statusBefore: before, statusAfter: after })
-        .where(eq(applicationEvents.id, row.id));
-    }
+  const transitions = new Map(
+    states.flatMap((state) => state.transitions).map((t) => [t.eventId, t]),
+  );
+  const changed = rows
+    .map((row) => ({
+      row,
+      before: transitions.get(row.id)?.before ?? null,
+      after: transitions.get(row.id)?.after ?? null,
+    }))
+    .filter(
+      ({ row, before, after }) =>
+        row.statusBefore !== before || row.statusAfter !== after,
+    );
+  if (changed.length > 0) {
+    const derivedTransitions = JSON.stringify(
+      changed.map(({ row, before, after }) => ({ id: row.id, before, after })),
+    );
+    await tx
+      .update(applicationEvents)
+      .set({
+        statusBefore: sql`derived.before`,
+        statusAfter: sql`derived.after`,
+      })
+      .from(
+        sql`jsonb_to_recordset(${derivedTransitions}::jsonb) as derived(id uuid, before application_status, after application_status)`,
+      )
+      .where(eq(applicationEvents.id, sql`derived.id`));
   }
 
-  return state.status;
+  return states.map(({ id, status }) => ({ id, status }));
 }
 
 export type EventChange = {
@@ -337,6 +385,81 @@ export function revertEvent(
   db: Database = getDb(),
 ): Promise<EventChange> {
   return setEventReverted(userId, eventId, true, db);
+}
+
+/**
+ * Undoes status changes the user made to several applications at once. One
+ * that is all its application has left is skipped. Returns how many were undone.
+ */
+export async function revertStatusChanges(
+  userId: string,
+  eventIds: readonly string[],
+  db: Database = getDb(),
+): Promise<number> {
+  eventIds.forEach((id) => assertId(id, "Event"));
+
+  return db.transaction(async (tx) => {
+    const locked = await tx
+      .select({ id: applications.id })
+      .from(applications)
+      .where(
+        and(
+          eq(applications.userId, userId),
+          inArray(
+            applications.id,
+            tx
+              .select({ id: applicationEvents.applicationId })
+              .from(applicationEvents)
+              .where(inArray(applicationEvents.id, [...eventIds])),
+          ),
+        ),
+      )
+      // A fixed order, so two overlapping batches can't lock each other out.
+      .orderBy(applications.id)
+      .for("update");
+    if (locked.length === 0) return 0;
+
+    const active = await tx
+      .select({
+        id: applicationEvents.id,
+        applicationId: applicationEvents.applicationId,
+        type: applicationEvents.eventType,
+      })
+      .from(applicationEvents)
+      .where(
+        and(
+          inArray(
+            applicationEvents.applicationId,
+            locked.map(({ id }) => id),
+          ),
+          isNull(applicationEvents.revertedAt),
+        ),
+      );
+    const selected = new Set(eventIds);
+    const keepsAnEvent = new Set(
+      active.filter(({ id }) => !selected.has(id)).map((e) => e.applicationId),
+    );
+    const undone = active.filter(
+      ({ id, applicationId, type }) =>
+        selected.has(id) &&
+        type === "STATUS_OVERRIDDEN" &&
+        keepsAnEvent.has(applicationId),
+    );
+    if (undone.length === 0) return 0;
+
+    await tx
+      .update(applicationEvents)
+      .set({ revertedAt: new Date() })
+      .where(
+        inArray(
+          applicationEvents.id,
+          undone.map(({ id }) => id),
+        ),
+      );
+    const changed = [...new Set(undone.map((e) => e.applicationId))];
+    await recomputeApplicationStates(tx, userId, changed);
+    return changed.length;
+  });
 }
 
 /** Brings back an event that was undone. */
