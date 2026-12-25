@@ -1,7 +1,7 @@
 "use client";
 
 import type { IntegrationStatus } from "@trackr/domain";
-import { Mail, RefreshCw, TriangleAlert, Unplug } from "lucide-react";
+import { RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -15,8 +15,10 @@ import { DateText } from "@/components/date-text";
 import { ConfirmDeleteDialog } from "@/components/forms/confirm-delete-dialog";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
+import { GMAIL_CONNECT_HREF } from "@/lib/integrations";
+import { cn } from "@/lib/utils";
 
-export type GmailCardState =
+export type GmailConnectionState =
   | { kind: "unavailable" }
   | { kind: "demo" }
   | {
@@ -26,6 +28,8 @@ export type GmailCardState =
       connectedAt: Date | null;
       lastSyncedAt: Date | null;
       lastErrorCode: string | null;
+      /** The daily check has been missed. */
+      late: boolean;
       /** Emails the model couldn't read, waiting to be asked again. */
       modelRetries: number;
     };
@@ -61,8 +65,6 @@ const RESULT_MESSAGES: Record<
   },
 };
 
-const CONNECT_HREF = "/api/integrations/gmail/connect";
-
 // About 10,000 emails per click; past that, the next click carries on.
 const MAX_BATCHES = 400;
 
@@ -82,11 +84,11 @@ function summarize(checked: number, outcomes: Record<string, number>) {
     : `Checked ${emails}. Nothing needed updating.`;
 }
 
-export function GmailCard({
+export function GmailConnection({
   state,
   result,
 }: {
-  state: GmailCardState;
+  state: GmailConnectionState;
   result: string | null;
 }) {
   const router = useRouter();
@@ -155,83 +157,63 @@ export function GmailCard({
     }
   }
 
-  return (
-    <section
-      aria-labelledby="gmail-heading"
-      className="rounded-xl border bg-card"
-    >
-      <div className="flex items-start gap-3 border-b p-4">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent text-foreground">
-          <Mail className="size-4" aria-hidden="true" />
-        </span>
-        <div className="min-w-0 flex-1 space-y-0.5">
-          <h2 id="gmail-heading" className="font-semibold">
-            Gmail
-          </h2>
-          <p className="text-muted-foreground">
-            Reads confirmations, interview invites and rejections to update
-            applications for you. Access is read-only. For job email, Callback
-            keeps the sender, subject, Gmail&apos;s short preview and what it
-            found; it never stores the full message, and keeps nothing but an id
-            for other email.
-          </p>
-        </div>
-      </div>
+  const connected =
+    state.kind === "account" &&
+    (state.status === "CONNECTED" || state.status === "ERROR");
 
+  return (
+    <>
       {message && (
-        <Notice tone={message.tone} className="rounded-none border-b px-4">
+        <Notice tone={message.tone} className="mb-4">
           {message.text}
         </Notice>
       )}
 
-      <div className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
         <GmailStatus state={state} />
-        {state.kind === "account" &&
-          (state.status === "CONNECTED" || state.status === "ERROR" ? (
-            <div className="flex flex-wrap gap-2">
-              <Button size="sm" onClick={sync} disabled={syncing}>
-                <RefreshCw
-                  className={syncing ? "animate-spin" : undefined}
-                  aria-hidden="true"
-                />
-                {syncing
-                  ? progress > 0
-                    ? `Checked ${progress}…`
-                    : "Checking…"
-                  : state.status === "ERROR"
-                    ? "Try again"
-                    : "Sync now"}
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setRechecking(true)}
-                disabled={syncing}
-              >
-                Re-check past emails
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setConfirming(true)}
-                disabled={syncing}
-              >
-                <Unplug aria-hidden="true" />
-                Disconnect
-              </Button>
-            </div>
-          ) : (
-            <Button size="sm" asChild>
-              {/* A full navigation: the route redirects to Google. */}
-              <a href={CONNECT_HREF}>
-                {state.status === "NEEDS_REAUTH"
-                  ? "Reconnect Gmail"
-                  : "Connect Gmail"}
-              </a>
+        {connected && (
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={sync} disabled={syncing}>
+              <RefreshCw
+                className={syncing ? "animate-spin" : undefined}
+                aria-hidden="true"
+              />
+              {syncing
+                ? progress > 0
+                  ? `Checked ${progress}…`
+                  : "Checking…"
+                : state.status === "ERROR"
+                  ? "Try again"
+                  : "Sync now"}
             </Button>
-          ))}
+            <Button
+              variant="outline"
+              onClick={() => setRechecking(true)}
+              disabled={syncing}
+            >
+              Re-check past emails
+            </Button>
+            <Button
+              variant="ghost"
+              onClick={() => setConfirming(true)}
+              disabled={syncing}
+            >
+              Disconnect
+            </Button>
+          </div>
+        )}
+        {state.kind === "account" && !connected && (
+          <Button asChild>
+            {/* A full navigation: the route redirects to Google. */}
+            <a href={GMAIL_CONNECT_HREF}>
+              {state.status === "NEEDS_REAUTH"
+                ? "Reconnect Gmail"
+                : "Connect Gmail"}
+            </a>
+          </Button>
+        )}
         {state.kind === "demo" && (
-          <Button variant="outline" size="sm" asChild>
+          <Button variant="outline" asChild>
             <Link href="/signup">Create an account</Link>
           </Button>
         )}
@@ -260,86 +242,85 @@ export function GmailCard({
           return result;
         }}
       />
-    </section>
+    </>
   );
 }
 
-function GmailStatus({ state }: { state: GmailCardState }) {
+/** Whether Gmail is connected, when it was last read, and what's wrong if anything is. */
+function GmailStatus({ state }: { state: GmailConnectionState }) {
   if (state.kind === "unavailable") {
-    return (
-      <p className="text-muted-foreground">
-        Gmail isn&apos;t available on this site yet.
-      </p>
-    );
+    return <p>Gmail isn&apos;t available on this site yet.</p>;
   }
   if (state.kind === "demo") {
     return (
-      <p className="text-muted-foreground">
-        Connecting Gmail needs an account. The sample inbox above shows what it
-        does.
+      <p className="flex-1 basis-60">
+        Connecting your own Gmail needs an account.
       </p>
     );
   }
-  if (state.status === "CONNECTED") {
-    return (
-      <div className="min-w-0">
-        <p className="truncate font-medium">
-          Connected{state.email ? ` as ${state.email}` : ""}
-        </p>
-        <p className="text-xs text-muted-foreground">
-          {state.lastSyncedAt ? (
-            <>
-              Last checked <DateText date={state.lastSyncedAt} relative />
-            </>
-          ) : state.connectedAt ? (
-            <>
-              Connected <DateText date={state.connectedAt} />
-            </>
-          ) : null}
-        </p>
-        {state.lastErrorCode === "gmail_unavailable" && (
-          <p className="flex items-start gap-1.5 text-xs text-now">
-            <TriangleAlert
-              className="mt-0.5 size-3.5 shrink-0"
-              aria-hidden="true"
-            />
-            The last sync couldn&apos;t finish because Gmail didn&apos;t
-            respond. Sync now tries again.
-          </p>
+  const { status, email, connectedAt, lastSyncedAt, lastErrorCode } = state;
+  if (status === null || status === "DISCONNECTED") {
+    return <p>Not connected.</p>;
+  }
+
+  const title =
+    status === "NEEDS_REAUTH"
+      ? "Google ended Callback's access"
+      : status === "ERROR"
+        ? "The last check failed"
+        : `Connected${email ? ` as ${email}` : ""}`;
+  const problems = [
+    status === "NEEDS_REAUTH" &&
+      "Reconnect to keep your applications up to date.",
+    status === "ERROR" &&
+      (lastErrorCode === "gmail_api_disabled"
+        ? "The Gmail API isn't enabled for this app's Google Cloud project. Enable it, then try again."
+        : "Trying again picks up where it stopped."),
+    status === "CONNECTED" &&
+      (lastErrorCode === "gmail_unavailable"
+        ? "The last check couldn't finish because Gmail didn't respond. Sync now tries again."
+        : state.late &&
+          "The daily check hasn't run lately. Sync now catches up."),
+    state.modelRetries > 0 &&
+      `Claude couldn't read ${state.modelRetries} email${state.modelRetries === 1 ? "" : "s"}. The rules handled ${state.modelRetries === 1 ? "it" : "them"} for now, and the next check asks again.`,
+  ].filter((problem) => problem !== false);
+  const failing = status !== "CONNECTED";
+
+  return (
+    <div className="min-w-0 flex-1 basis-60 space-y-0.5">
+      <p
+        className={cn(
+          "font-medium [overflow-wrap:anywhere]",
+          failing && "font-semibold text-now",
         )}
-        {state.modelRetries > 0 && (
-          <p className="flex items-start gap-1.5 text-xs text-now">
-            <TriangleAlert
-              className="mt-0.5 size-3.5 shrink-0"
-              aria-hidden="true"
-            />
-            Claude couldn&apos;t read {state.modelRetries} email
-            {state.modelRetries === 1 ? "" : "s"}. The rules handled{" "}
-            {state.modelRetries === 1 ? "it" : "them"} for now, and the next
-            sync asks again.
-          </p>
+      >
+        {title}
+      </p>
+      <p
+        className={
+          state.late && !failing
+            ? "font-semibold text-now"
+            : "text-muted-foreground"
+        }
+      >
+        {lastSyncedAt ? (
+          <>
+            {failing ? "Nothing read since " : "Last checked "}
+            <DateText date={lastSyncedAt} relative={!failing} />
+          </>
+        ) : (
+          connectedAt && (
+            <>
+              Connected <DateText date={connectedAt} />, not checked yet
+            </>
+          )
         )}
-      </div>
-    );
-  }
-  if (state.status === "ERROR") {
-    return (
-      <p className="flex items-start gap-2 text-now">
-        <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-        {state.lastErrorCode === "gmail_api_disabled"
-          ? "The Gmail API isn't enabled for this app's Google Cloud project. Enable it, then try again."
-          : "The last sync failed. Try again."}
       </p>
-    );
-  }
-  if (state.status === "NEEDS_REAUTH") {
-    return (
-      <p className="flex items-start gap-2 text-now">
-        <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-        Google ended Callback&apos;s access. Reconnect to keep applications up
-        to date.
-      </p>
-    );
-  }
-  return <p className="text-muted-foreground">Not connected.</p>;
+      {problems.map((problem) => (
+        <p key={problem} className="max-w-prose">
+          {problem}
+        </p>
+      ))}
+    </div>
+  );
 }

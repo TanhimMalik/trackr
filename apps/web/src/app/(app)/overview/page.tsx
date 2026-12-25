@@ -5,10 +5,12 @@ import { EmptyState } from "@/components/empty-state";
 import { PageHeader } from "@/components/layout/page-header";
 import { ActiveTimeline } from "@/components/overview/active-timeline";
 import { Figures } from "@/components/overview/figures";
+import { FirstSteps } from "@/components/overview/first-steps";
 import { NeedsYou, type GmailProblem } from "@/components/overview/needs-you";
 import { RecentChanges } from "@/components/overview/recent-changes";
 import { gmailState } from "@/lib/gmail-state";
 import { requireUser } from "@/server/auth/session";
+import { fitLlmConfig, googleOAuthConfig } from "@/server/env";
 import { listRecentAutomation } from "@/server/services/activity";
 import { getAgenda } from "@/server/services/agenda";
 import { getFunnels } from "@/server/services/analytics";
@@ -16,6 +18,8 @@ import {
   countApplications,
   listActiveApplications,
 } from "@/server/services/applications";
+import { listConnectedBrowsers } from "@/server/services/extension-auth";
+import { getResumeProfile } from "@/server/services/fit";
 import {
   getGmailConnection,
   type GmailConnection,
@@ -37,6 +41,26 @@ function gmailProblem(
     : null;
 }
 
+async function NewAccount({
+  userId,
+  gmail,
+}: {
+  userId: string;
+  gmail: GmailConnection | null;
+}) {
+  const [browsers, resume] = await Promise.all([
+    listConnectedBrowsers(userId),
+    getResumeProfile(userId),
+  ]);
+  return (
+    <FirstSteps
+      gmail={googleOAuthConfig() && gmail?.status === "CONNECTED"}
+      extension={browsers.length > 0}
+      resume={fitLlmConfig() && resume !== null}
+    />
+  );
+}
+
 export default async function OverviewPage() {
   const user = await requireUser();
   const now = new Date();
@@ -53,12 +77,16 @@ export default async function OverviewPage() {
     return (
       <div className="flex flex-col gap-5">
         <PageHeader title="Overview" />
-        <EmptyState
-          icon={BriefcaseBusiness}
-          title="No applications yet"
-          description="Add an application to get started. Once Gmail and the browser extension are connected, Callback will add and update them for you."
-          action={<AddApplicationButton />}
-        />
+        {user.isDemo ? (
+          <EmptyState
+            icon={BriefcaseBusiness}
+            title="No applications left"
+            description="Reset data brings the samples back, or add one of your own."
+            action={<AddApplicationButton />}
+          />
+        ) : (
+          <NewAccount userId={user.id} gmail={gmail} />
+        )}
       </div>
     );
   }

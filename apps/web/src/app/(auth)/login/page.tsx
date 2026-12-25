@@ -9,12 +9,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
 
   return (
     <div className="space-y-5">
-      <div className="space-y-1">
-        <h1 className="text-lg font-semibold tracking-tight">Sign in</h1>
-        <p className="text-muted-foreground">
-          Welcome back to your job search.
-        </p>
-      </div>
+      <h1 className="text-xl font-semibold tracking-tight">Sign in</h1>
       {error === "confirmation" && (
         <Notice>
           That confirmation link is invalid or has expired. Sign in, or create

@@ -11,11 +11,11 @@ export default async function SignUpPage({
   return (
     <div className="space-y-5">
       <div className="space-y-1">
-        <h1 className="text-lg font-semibold tracking-tight">
+        <h1 className="text-xl font-semibold tracking-tight">
           Create your account
         </h1>
         <p className="text-muted-foreground">
-          Track every application without maintaining a spreadsheet.
+          Every application you send, kept up to date from your inbox.
         </p>
       </div>
       <AuthForm

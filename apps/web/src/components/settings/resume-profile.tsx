@@ -10,9 +10,8 @@ import {
   type ResumeProfile as Profile,
   type WorkMode,
 } from "@trackr/domain";
-import { FileText, Trash2, Upload } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useId, useRef, useState, useTransition } from "react";
+import { Fragment, useId, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 import {
   deleteResumeProfileAction,
@@ -20,6 +19,7 @@ import {
 } from "@/app/(app)/settings/actions";
 import { DateText } from "@/components/date-text";
 import { ConfirmDeleteDialog } from "@/components/forms/confirm-delete-dialog";
+import { SubSection } from "@/components/layout/page-section";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -92,30 +92,13 @@ function UploadButton({
         }}
       />
       <Button
-        size="sm"
         variant={variant}
         disabled={reading}
         onClick={() => input.current?.click()}
       >
-        <Upload aria-hidden="true" />
         {reading ? "Reading…" : label}
       </Button>
     </>
-  );
-}
-
-function Chips({ items }: { items: string[] }) {
-  return (
-    <ul className="flex flex-wrap gap-1.5">
-      {items.map((item) => (
-        <li
-          key={item}
-          className="rounded-md border bg-background px-1.5 py-0.5 text-xs"
-        >
-          {item}
-        </li>
-      ))}
-    </ul>
   );
 }
 
@@ -190,7 +173,7 @@ function Preferences({
         />
       </div>
       <div className="sm:col-span-3">
-        <Button type="submit" size="sm" disabled={disabled || saving}>
+        <Button type="submit" variant="outline" disabled={disabled || saving}>
           {saving ? "Saving…" : "Save preferences"}
         </Button>
       </div>
@@ -215,8 +198,8 @@ export function ResumeProfileSettings({
 
   if (!record) {
     return (
-      <div className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-muted-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <p className="min-w-0 flex-1 basis-60">
           {available
             ? "Upload your resume as a PDF. Claude reads it once; Callback keeps the summary, not the file."
             : "Fit scoring isn't set up on this site."}
@@ -234,81 +217,69 @@ export function ResumeProfileSettings({
       .map((skill) => skill.name),
   })).filter((group) => group.names.length > 0);
 
+  const fact = "font-condensed font-medium text-muted-foreground";
+
   return (
-    <div className="divide-y">
-      <div className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-start sm:justify-between">
-        <div className="flex min-w-0 gap-3">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent text-foreground">
-            <FileText className="size-4" aria-hidden="true" />
-          </span>
-          <div className="min-w-0 space-y-0.5">
-            <p className="font-medium">{profile.headline}</p>
-            <p className="text-muted-foreground">
-              {SENIORITY_LABELS[profile.seniority]}
-              {profile.yearsExperience !== null &&
-                ` · ${profile.yearsExperience} year${profile.yearsExperience === 1 ? "" : "s"} full-time`}
-              {profile.education && ` · ${profile.education}`}
-            </p>
-            <p className="text-xs text-muted-foreground">
-              {isDemo ? (
-                "A sample resume for this demo."
-              ) : (
-                <>
-                  Read from {record.sourceFilename ?? "your resume"}{" "}
-                  <DateText date={record.updatedAt} relative />
-                </>
-              )}
-            </p>
-          </div>
+    <>
+      <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
+        <div className="min-w-0 flex-1 basis-60 space-y-0.5">
+          <p className="font-medium">{profile.headline}</p>
+          <p className="text-muted-foreground">
+            {SENIORITY_LABELS[profile.seniority]}
+            {profile.yearsExperience !== null &&
+              `, ${profile.yearsExperience} year${profile.yearsExperience === 1 ? "" : "s"} full-time`}
+            {profile.education && `, ${profile.education}`}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {isDemo ? (
+              "A sample resume for this demo."
+            ) : (
+              <>
+                Read from {record.sourceFilename ?? "your resume"}{" "}
+                <DateText date={record.updatedAt} relative />
+              </>
+            )}
+          </p>
         </div>
         {!isDemo && (
           <div className="flex shrink-0 gap-2">
             {available && <UploadButton label="Replace" variant="outline" />}
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => setConfirming(true)}
-            >
-              <Trash2 aria-hidden="true" />
+            <Button variant="ghost" onClick={() => setConfirming(true)}>
               Delete
             </Button>
           </div>
         )}
       </div>
 
-      <div className="space-y-3 px-4 py-3">
+      <dl className="mt-4 grid gap-x-6 gap-y-1 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-y-2">
         {bySource.map(({ evidence, names }) => (
-          <div key={evidence} className="space-y-1.5">
-            <p className="text-xs font-medium">
-              {SKILL_EVIDENCE_LABELS[evidence]}
+          <Fragment key={evidence}>
+            <dt className={fact}>{SKILL_EVIDENCE_LABELS[evidence]}</dt>
+            <dd className="max-sm:mb-2">
+              {names.join(", ")}
               {evidence === "COURSE" && (
-                <span className="font-normal text-muted-foreground">
+                <span className="text-muted-foreground">
                   {" "}
-                  · doesn&apos;t count toward fit
+                  (doesn&apos;t count toward fit)
                 </span>
               )}
-            </p>
-            <Chips items={names} />
-          </div>
+            </dd>
+          </Fragment>
         ))}
         {profile.domains.length > 0 && (
-          <div className="space-y-1.5">
-            <p className="text-xs font-medium">Industries</p>
-            <Chips items={profile.domains} />
-          </div>
+          <>
+            <dt className={fact}>Industries</dt>
+            <dd>{profile.domains.join(", ")}</dd>
+          </>
         )}
-      </div>
+      </dl>
 
-      <div className="space-y-3 px-4 py-3">
-        <div className="space-y-0.5">
-          <p className="font-medium">Your preferences</p>
-          <p className="text-muted-foreground">
-            Used for the location and pay part of each score. Anything left
-            blank doesn&apos;t count against a job.
-          </p>
-        </div>
+      <SubSection
+        title="Your preferences"
+        description="Used for the location and pay part of each score. Anything left blank doesn't count against a job."
+      >
         <Preferences initial={preferences} disabled={isDemo} />
-      </div>
+      </SubSection>
 
       <ConfirmDeleteDialog
         open={confirming}
@@ -317,6 +288,6 @@ export function ResumeProfileSettings({
         description="Callback forgets what it read from your resume and every fit score made from it. Applications stay as they are."
         onConfirm={deleteResumeProfileAction}
       />
-    </div>
+    </>
   );
 }

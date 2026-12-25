@@ -127,7 +127,7 @@ function NotificationList({
       <div className="space-y-3 p-4" role="status" aria-busy="true">
         {[0, 1, 2].map((row) => (
           <div key={row} className="flex items-center gap-3">
-            <Skeleton className="size-8 rounded-lg" />
+            <Skeleton className="size-8" />
             <div className="flex-1 space-y-1.5">
               <Skeleton className="h-3.5 w-3/4" />
               <Skeleton className="h-3 w-1/2" />

@@ -63,12 +63,11 @@ export function ConnectExtension({
 
   if (state === "connected") {
     return (
-      <div className="space-y-2 text-center">
-        <CircleCheck
-          className="mx-auto size-8 text-success"
-          aria-hidden="true"
-        />
-        <h1 className="text-lg font-semibold">Extension connected</h1>
+      <div role="status" className="space-y-1">
+        <h1 className="flex items-center gap-2 text-xl font-semibold tracking-tight">
+          <CircleCheck className="size-5 text-success" aria-hidden="true" />
+          Extension connected
+        </h1>
         <p className="text-muted-foreground">
           Applications you submit on supported job sites will now appear in
           Callback. You can close this tab.
@@ -79,8 +78,8 @@ export function ConnectExtension({
 
   return (
     <div className="space-y-5">
-      <div className="space-y-1.5 text-center">
-        <h1 className="text-lg font-semibold">
+      <div className="space-y-1">
+        <h1 className="text-xl font-semibold tracking-tight">
           Connect the Callback extension
         </h1>
         <p className="text-muted-foreground">
@@ -96,7 +95,7 @@ export function ConnectExtension({
           this browser, then open Connect account from its popup again.
         </Notice>
       )}
-      <div className="flex flex-col gap-2">
+      <div className="flex gap-2">
         <Button onClick={authorize} disabled={pending}>
           {pending ? "Connecting…" : "Authorize"}
         </Button>

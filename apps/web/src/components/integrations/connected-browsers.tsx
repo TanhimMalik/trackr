@@ -1,11 +1,11 @@
 "use client";
 
-import { Monitor, Unplug } from "lucide-react";
 import { useState } from "react";
 import { disconnectBrowserAction } from "@/app/(app)/integrations/actions";
 import { DateText } from "@/components/date-text";
 import { ConfirmDeleteDialog } from "@/components/forms/confirm-delete-dialog";
 import { Button } from "@/components/ui/button";
+import { EXTENSION_INSTALL_URL } from "@/lib/integrations";
 import type { ConnectedBrowser } from "@/server/services/extension-auth";
 
 /** Browsers connected through the extension, each of which can be cut off. */
@@ -16,15 +16,28 @@ export function ConnectedBrowsers({
 }) {
   if (browsers.length === 0) {
     return (
-      <p className="px-4 py-6 text-center text-muted-foreground">
-        No browsers connected. Install the Callback extension and choose Connect
-        account in its popup.
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+        <div className="min-w-0 flex-1 basis-60 space-y-0.5">
+          <p className="font-medium">No browser connected</p>
+          <p className="text-muted-foreground">
+            Install the extension, then choose Connect account in its popup.
+          </p>
+        </div>
+        <Button variant="outline" asChild>
+          <a
+            href={EXTENSION_INSTALL_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            How to install it
+          </a>
+        </Button>
+      </div>
     );
   }
 
   return (
-    <ul className="divide-y">
+    <ul>
       {browsers.map((browser) => (
         <BrowserRow key={browser.id} browser={browser} />
       ))}
@@ -36,24 +49,23 @@ function BrowserRow({ browser }: { browser: ConnectedBrowser }) {
   const [confirming, setConfirming] = useState(false);
 
   return (
-    <li className="flex items-center gap-3 px-4 py-3">
-      <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-        <Monitor className="size-4" aria-hidden="true" />
-      </span>
+    <li className="flex items-center gap-3 border-t py-2.5 first:border-t-0 first:pt-0 last:pb-0">
       <div className="min-w-0 flex-1">
         <p className="truncate font-medium">{browser.label}</p>
-        <p className="truncate text-xs text-muted-foreground">
+        <p className="text-muted-foreground">
           Connected <DateText date={browser.createdAt} />
           {browser.lastUsedAt && (
             <>
-              {" · Last used "}
-              <DateText date={browser.lastUsedAt} relative />
+              , last used <DateText date={browser.lastUsedAt} relative />
             </>
           )}
         </p>
       </div>
-      <Button variant="ghost" size="sm" onClick={() => setConfirming(true)}>
-        <Unplug aria-hidden="true" />
+      <Button
+        variant="ghost"
+        onClick={() => setConfirming(true)}
+        aria-label={`Disconnect ${browser.label}`}
+      >
         Disconnect
       </Button>
       <ConfirmDeleteDialog

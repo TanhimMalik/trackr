@@ -8,7 +8,6 @@ import {
   toSave,
   type ChoosableItem,
 } from "@trackr/domain";
-import { Globe, ListFilter, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
@@ -104,43 +103,31 @@ export function SimulateTriage({
   }
 
   return (
-    <div className="grid grid-cols-1 gap-4 p-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-      <div className="space-y-2">
-        <p className="text-xs font-medium text-muted-foreground">
-          Tabs open in this window
-        </p>
-        <ul className="divide-y rounded-lg border bg-background">
+    <div className="grid grid-cols-1 gap-x-10 gap-y-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <div className="space-y-3">
+        <ul aria-label="Tabs open in this window" className="divide-y border-y">
           {openTabs.map((tab) => (
-            <li key={tab.id} className="flex items-center gap-2.5 px-3 py-2">
-              <Globe
-                className="size-3.5 shrink-0 text-muted-foreground"
-                aria-hidden="true"
-              />
-              <div className="min-w-0">
-                <p className="truncate text-xs">{tab.title}</p>
-                <p className="truncate text-xs text-muted-foreground">
-                  {tab.site}
-                </p>
-              </div>
+            <li key={tab.id} className="py-1.5">
+              <p className="truncate">{tab.title}</p>
+              <p className="truncate font-condensed text-xs font-medium text-muted-foreground">
+                {tab.site}
+              </p>
             </li>
           ))}
         </ul>
-        <div className="flex gap-2">
-          {!triaged ? (
-            // Keyed apart, so the swap isn't animated as one button changing.
-            <Button key="triage" size="sm" onClick={() => setTriaged(true)}>
-              <ListFilter aria-hidden="true" />
-              Triage these {openTabs.length} tabs
-            </Button>
-          ) : (
-            <Button key="reset" size="sm" variant="ghost" onClick={reset}>
-              Start over
-            </Button>
-          )}
-        </div>
+        {!triaged ? (
+          // Keyed apart, so the swap isn't animated as one button changing.
+          <Button key="triage" onClick={() => setTriaged(true)}>
+            Triage these {openTabs.length} tabs
+          </Button>
+        ) : (
+          <Button key="reset" variant="ghost" onClick={reset}>
+            Start over
+          </Button>
+        )}
       </div>
 
-      {triaged ? (
+      {triaged && (
         <div className="space-y-3">
           <p>
             {plural(scored.length, "job post")},{" "}
@@ -149,13 +136,13 @@ export function SimulateTriage({
             {unreadable > 0 &&
               ` ${plural(unreadable, "tab")} ${unreadable === 1 ? "wasn't a job post" : "weren't job posts"} Callback can read.`}
           </p>
-          <ul className="divide-y rounded-lg border">
+          <ul className="divide-y border-y">
             {orderedByFit(items).map((item) => (
               <li
                 key={item.key}
                 className={cn(
-                  "flex items-start gap-3 px-3 py-2.5",
-                  item.closed && "opacity-55",
+                  "flex items-start gap-3 py-2.5",
+                  item.closed && "text-muted-foreground",
                 )}
               >
                 {isChoosable(item) ? (
@@ -171,29 +158,23 @@ export function SimulateTriage({
                   <span className="w-4 shrink-0" />
                 )}
                 <div className="min-w-0 flex-1">
-                  <p className="truncate">
-                    <span className="font-medium">{item.companyName}</span>
-                    <span className="text-muted-foreground">
-                      {" "}
-                      · {item.jobTitle}
+                  <p>
+                    <span className="font-semibold">{item.companyName}</span>{" "}
+                    <span className="font-condensed font-medium text-muted-foreground">
+                      {item.jobTitle}
                     </span>
                   </p>
-                  <p className="text-xs text-muted-foreground">
-                    {item.fit.summary}
-                  </p>
+                  <p className="text-muted-foreground">{item.fit.summary}</p>
                 </div>
                 {item.applicationId ? (
                   <Link
                     href={`/applications/${item.applicationId}`}
-                    className="shrink-0 rounded-md border px-1.5 py-0.5 text-xs font-medium text-foreground"
+                    className="shrink-0 link"
                   >
-                    In Callback
+                    Saved
                   </Link>
                 ) : item.closed ? (
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs text-muted-foreground">
-                    <X className="size-3" aria-hidden="true" />
-                    Closed
-                  </span>
+                  <span className="shrink-0">Closed</span>
                 ) : (
                   <FitBadge score={item.fit.score} />
                 )}
@@ -201,11 +182,7 @@ export function SimulateTriage({
             ))}
           </ul>
           <div className="flex flex-wrap gap-2">
-            <Button
-              size="sm"
-              disabled={saveList.length === 0 || saving}
-              onClick={save}
-            >
+            <Button disabled={saveList.length === 0 || saving} onClick={save}>
               {saving
                 ? "Saving…"
                 : saveList.length > 0
@@ -213,7 +190,6 @@ export function SimulateTriage({
                   : "Save"}
             </Button>
             <Button
-              size="sm"
               variant="outline"
               disabled={closeList.length === 0 || saving}
               onClick={close}
@@ -230,11 +206,6 @@ export function SimulateTriage({
             sample resume. In the extension, Claude scores each posting as you
             triage.
           </p>
-        </div>
-      ) : (
-        <div className="flex items-center justify-center rounded-lg border border-dashed p-6 text-center text-muted-foreground">
-          Triage reads each tab, scores the job posts against your resume, and
-          offers to save the best and close the rest.
         </div>
       )}
     </div>

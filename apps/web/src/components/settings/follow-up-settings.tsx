@@ -7,7 +7,7 @@ import {
 import { useId, useState, useTransition } from "react";
 import { toast } from "sonner";
 import { updateFollowUpSettingsAction } from "@/app/(app)/settings/actions";
-import { Label } from "@/components/ui/label";
+import { SettingRow } from "@/components/forms/setting-row";
 import {
   Select,
   SelectContent,
@@ -40,32 +40,20 @@ export function FollowUpSettings({ initial }: { initial: Settings }) {
   }
 
   return (
-    <div className="divide-y">
-      <div className="flex items-center justify-between gap-4 px-4 py-3">
-        <div className="space-y-0.5">
-          <Label htmlFor={switchId} className="font-medium">
-            Remind me to follow up
-          </Label>
-          <p className="text-muted-foreground">
-            Applications with no reply, and interviews with no news{" "}
-            {INTERVIEW_FOLLOW_UP_AFTER_DAYS} days later. Callback never emails
-            anyone for you.
-          </p>
-        </div>
+    <>
+      <SettingRow
+        label="Remind me to follow up"
+        htmlFor={switchId}
+        description={`Applications with no reply, and interviews with no news ${INTERVIEW_FOLLOW_UP_AFTER_DAYS} days later. Callback never emails anyone for you.`}
+      >
         <Switch
           id={switchId}
           checked={settings.enabled}
           disabled={pending}
           onCheckedChange={(enabled) => save({ ...settings, enabled })}
         />
-      </div>
-      <div className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-        <Label
-          htmlFor={daysId}
-          className={settings.enabled ? undefined : "text-muted-foreground"}
-        >
-          Wait after applying
-        </Label>
+      </SettingRow>
+      <SettingRow label="Wait after applying" htmlFor={daysId}>
         <Select
           value={String(settings.afterDays)}
           disabled={pending || !settings.enabled}
@@ -73,7 +61,7 @@ export function FollowUpSettings({ initial }: { initial: Settings }) {
             save({ ...settings, afterDays: Number(value) })
           }
         >
-          <SelectTrigger id={daysId} className="w-full sm:w-40">
+          <SelectTrigger id={daysId} className="w-28">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -84,7 +72,7 @@ export function FollowUpSettings({ initial }: { initial: Settings }) {
             ))}
           </SelectContent>
         </Select>
-      </div>
-    </div>
+      </SettingRow>
+    </>
   );
 }

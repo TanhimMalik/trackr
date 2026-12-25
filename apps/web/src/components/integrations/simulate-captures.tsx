@@ -1,6 +1,5 @@
 "use client";
 
-import { Play } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { toast } from "sonner";
@@ -18,7 +17,7 @@ export function SimulateCaptures({
   captures: readonly Pick<DemoCapture, "id" | "title" | "description">[];
 }) {
   return (
-    <ul className="divide-y">
+    <ul className="divide-y border-t">
       {captures.map((capture) => (
         <CaptureRow key={capture.id} capture={capture} />
       ))}
@@ -52,15 +51,12 @@ function CaptureRow({
   }
 
   return (
-    <li className="flex items-center gap-3 px-4 py-3">
+    <li className="flex items-center gap-3 py-2.5">
       <div className="min-w-0 flex-1">
         <p className="font-medium">{capture.title}</p>
-        <p className="truncate text-xs text-muted-foreground">
-          {capture.description}
-        </p>
+        <p className="text-muted-foreground">{capture.description}</p>
       </div>
       <Button variant="outline" size="sm" disabled={pending} onClick={simulate}>
-        <Play aria-hidden="true" />
         {pending ? "Sending…" : "Simulate"}
       </Button>
     </li>

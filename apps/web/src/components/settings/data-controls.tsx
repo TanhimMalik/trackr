@@ -1,12 +1,12 @@
 "use client";
 
-import { Download, Trash2 } from "lucide-react";
 import { useId, useState, useTransition } from "react";
 import {
   deleteAccountAction,
   deleteEmailDataAction,
 } from "@/app/(app)/settings/actions";
 import { ConfirmDeleteDialog } from "@/components/forms/confirm-delete-dialog";
+import { SettingRow } from "@/components/forms/setting-row";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -20,28 +20,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-function Row({
-  title,
-  description,
-  children,
-}: {
-  title: string;
-  description: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
-      <div className="space-y-0.5">
-        <p className="font-medium">{title}</p>
-        <p className="text-muted-foreground">{description}</p>
-      </div>
-      <div className="shrink-0">{children}</div>
-    </div>
-  );
-}
-
-/** Export everything, delete what came from Gmail, or delete the account. */
-export function DataControls({
+/** Deletes what came from Gmail, or the whole account. */
+export function DeleteControls({
   canDeleteAccount,
 }: {
   canDeleteAccount: boolean;
@@ -50,45 +30,27 @@ export function DataControls({
   const [deletingAccount, setDeletingAccount] = useState(false);
 
   return (
-    <div className="divide-y">
-      <Row
-        title="Export your data"
-        description="Everything Callback keeps about you, as a JSON file. Access tokens and other secrets are left out."
+    <>
+      <SettingRow
+        label="Email data"
+        description="The senders, subjects and short previews Callback kept from Gmail, and the emails waiting for review. Applications and their history stay."
       >
-        <Button variant="outline" size="sm" asChild>
-          {/* A plain download: the route sends the file. */}
-          <a href="/api/account/export" download>
-            <Download aria-hidden="true" />
-            Export
-          </a>
-        </Button>
-      </Row>
-      <Row
-        title="Delete email data"
-        description="Removes the senders, subjects and short previews Callback kept from Gmail, and the emails waiting for review. Applications and their history stay."
-      >
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => setDeletingEmail(true)}
-        >
+        <Button variant="destructive" onClick={() => setDeletingEmail(true)}>
           Delete email data
         </Button>
-      </Row>
+      </SettingRow>
       {canDeleteAccount && (
-        <Row
-          title="Delete account"
-          description="Deletes your account and everything in it, and revokes Callback's access to Gmail. This can't be undone."
+        <SettingRow
+          label="Your account"
+          description="Your account and everything in it. Callback's access to Gmail is revoked."
         >
           <Button
             variant="destructive"
-            size="sm"
             onClick={() => setDeletingAccount(true)}
           >
-            <Trash2 aria-hidden="true" />
             Delete account
           </Button>
-        </Row>
+        </SettingRow>
       )}
 
       <ConfirmDeleteDialog
@@ -103,7 +65,7 @@ export function DataControls({
         open={deletingAccount}
         onOpenChange={setDeletingAccount}
       />
-    </div>
+    </>
   );
 }
 

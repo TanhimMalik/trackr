@@ -1,5 +1,4 @@
 import { Skeleton } from "@/components/ui/skeleton";
-import { cn } from "@/lib/utils";
 
 /**
  * Shown while a page loads after a navigation: its real title right away,
@@ -14,14 +13,14 @@ export function PageSkeleton({
 }) {
   return (
     <div
-      className={cn("flex flex-col", layout === "board" ? "gap-5" : "gap-6")}
+      className="flex flex-col gap-5"
       role="status"
       aria-busy="true"
       aria-label={`Loading ${title.toLowerCase()}`}
     >
       <div className="space-y-2">
         <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-        {layout !== "board" && <Skeleton className="h-4 w-64" />}
+        {layout === "sections" && <Skeleton className="h-4 w-64" />}
       </div>
       {layout === "board" && (
         <div className="flex flex-col gap-3">
@@ -47,16 +46,29 @@ export function PageSkeleton({
           </div>
         </div>
       )}
-      {layout !== "board" &&
-        [0, 1, 2].map((block) => (
-          <Skeleton
-            key={block}
-            className={cn(
-              "w-full rounded-xl",
-              layout === "list" ? "h-16" : "h-36",
-            )}
-          />
-        ))}
+      {layout === "list" && (
+        <>
+          <Skeleton className="h-7 w-56" />
+          <div className="flex flex-col gap-4 rounded-md bg-card p-4">
+            {Array.from({ length: 12 }, (_, row) => (
+              <Skeleton key={row} className="h-5" />
+            ))}
+          </div>
+        </>
+      )}
+      {layout === "sections" && (
+        <div className="divide-y rounded-md bg-card px-4 sm:px-6">
+          {[0, 1, 2].map((section) => (
+            <div
+              key={section}
+              className="grid gap-x-12 gap-y-4 py-6 lg:grid-cols-[18rem_minmax(0,52rem)]"
+            >
+              <Skeleton className="h-5 w-28" />
+              <Skeleton className="h-28" />
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

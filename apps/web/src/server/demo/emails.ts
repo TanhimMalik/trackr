@@ -45,7 +45,7 @@ export const DEMO_EMAILS: readonly DemoEmail[] = [
       "Plaid Recruiting",
     ].join("\n\n"),
     links: ["https://jobs.lever.co/plaid/schedule"],
-    expect: "Moves Plaid to Interviewing",
+    expect: "Moves Plaid to Interview",
   },
   {
     id: "assessment",

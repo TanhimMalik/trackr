@@ -309,10 +309,13 @@ test("a possible duplicate is settled from Review", async () => {
   ).toBeFocused();
 });
 
-test("settings save and are accessible", async () => {
+test("settings are accessible, and email rules save beside Gmail", async () => {
   await page.goto("/settings");
   await expect(page.getByText("Junior full-stack engineer")).toBeVisible();
   await expectAccessible(page);
+  await expectFitsPhone(page);
+
+  await page.goto("/integrations");
   const auto = page.getByRole("switch", {
     name: "Update applications automatically",
   });

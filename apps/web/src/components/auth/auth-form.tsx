@@ -1,6 +1,5 @@
 "use client";
 
-import { CircleCheck } from "lucide-react";
 import Link from "next/link";
 import { useActionState, useId } from "react";
 import { Button } from "@/components/ui/button";
@@ -76,12 +75,8 @@ export function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
 
   if (state?.notice) {
     return (
-      <div
-        role="status"
-        className="flex flex-col items-center gap-3 text-center"
-      >
-        <CircleCheck className="size-8 text-success" aria-hidden="true" />
-        <p>{state.notice}</p>
+      <div className="flex flex-col items-start gap-4">
+        <Notice tone="success">{state.notice}</Notice>
         <Button variant="outline" asChild>
           <Link href="/login">Back to sign in</Link>
         </Button>
@@ -128,9 +123,9 @@ export function AuthForm({ mode, next }: { mode: Mode; next?: string }) {
         {pending ? copy.pending : copy.submit}
       </Button>
 
-      <p className="text-center text-muted-foreground">
+      <p className="text-muted-foreground">
         {copy.switchPrompt}{" "}
-        <Link href={switchHref} className="font-medium link">
+        <Link href={switchHref} className="link">
           {copy.switchLabel}
         </Link>
       </p>

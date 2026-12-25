@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LogoMark } from "@/components/layout/logo";
+import { FocusedPage } from "@/components/layout/focused-page";
 import { DEMO_PATH } from "@/lib/auth/routes";
 
 export default function AuthLayout({
@@ -8,22 +8,19 @@ export default function AuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center px-4 py-12">
-      <div className="w-full max-w-sm space-y-6">
-        <Link href="/" className="flex items-center justify-center gap-2">
-          <LogoMark />
-          <span className="text-base font-semibold tracking-tight">
-            Callback
-          </span>
-        </Link>
-        <main className="rounded-xl border bg-card p-6">{children}</main>
-        <p className="text-center text-xs text-muted-foreground">
+    <FocusedPage
+      home="/"
+      footer={
+        <p className="text-muted-foreground">
           Just looking around?{" "}
-          <Link href={DEMO_PATH} prefetch={false} className="font-medium link">
+          <Link href={DEMO_PATH} prefetch={false} className="link">
             Try the demo
           </Link>
+          , no account needed.
         </p>
-      </div>
-    </div>
+      }
+    >
+      {children}
+    </FocusedPage>
   );
 }

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { StartDemoButton } from "@/components/landing/start-demo-button";
-import { LogoMark } from "@/components/layout/logo";
+import { FocusedPage } from "@/components/layout/focused-page";
 
 export const metadata: Metadata = { title: "Demo" };
 
@@ -12,24 +12,30 @@ export const metadata: Metadata = { title: "Demo" };
  */
 export default function DemoPage() {
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center gap-6 px-4 text-center">
-      <div className="flex items-center gap-2">
-        <LogoMark />
-        <span className="text-base font-semibold tracking-tight">Callback</span>
+    <FocusedPage
+      home="/"
+      footer={
+        <Link href="/" className="w-fit link">
+          Learn about Callback first
+        </Link>
+      }
+    >
+      <div className="space-y-5">
+        <div className="space-y-1">
+          <h1 className="text-xl font-semibold tracking-tight">
+            Opening the demo
+          </h1>
+          <p className="text-muted-foreground">
+            A private workspace with sample data, just for you. No sign-up
+            needed.
+          </p>
+        </div>
+        <StartDemoButton
+          autoStart
+          label="Open the demo"
+          className="items-start"
+        />
       </div>
-      <div className="space-y-1">
-        <h1 className="text-lg font-semibold">Opening the demo</h1>
-        <p className="max-w-sm text-muted-foreground">
-          A private workspace with sample data, just for you. No sign-up needed.
-        </p>
-      </div>
-      <StartDemoButton autoStart label="Open the demo" />
-      <Link
-        href="/"
-        className="text-xs text-muted-foreground underline-offset-4 hover:underline"
-      >
-        Learn about Callback first
-      </Link>
-    </div>
+    </FocusedPage>
   );
 }
