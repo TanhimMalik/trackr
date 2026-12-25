@@ -61,6 +61,17 @@ describe("proxy", () => {
     );
   });
 
+  it("leaves signed-out button presses to the action, which redirects itself", async () => {
+    const headers = { "next-action": "abc" };
+    const url = new URL("/overview", "http://localhost:3000");
+    const pressed = new NextRequest(url, { method: "POST", headers });
+    expect(isPassThrough(await proxy(pressed))).toBe(true);
+
+    // Only for actions: opening a page still goes to sign-in.
+    const opened = new NextRequest(url, { headers });
+    expect((await proxy(opened)).status).toBe(307);
+  });
+
   it("lets signed-out visitors reach entry pages, callbacks and API routes", async () => {
     for (const path of [
       "/",

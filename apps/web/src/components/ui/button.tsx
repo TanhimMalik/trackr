@@ -13,7 +13,7 @@ const buttonVariants = cva(
         secondary: "bg-muted hover:bg-accent aria-expanded:bg-accent",
         ghost: "hover:bg-muted aria-expanded:bg-muted",
         destructive:
-          "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20",
+          "bg-destructive/10 text-destructive hover:border-destructive/40",
         link: "link",
       },
       size: {

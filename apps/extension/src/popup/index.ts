@@ -251,7 +251,7 @@ function renderConnected(
         button.disabled = false;
         button.textContent = labels[index]!;
       });
-      message.className = result.queued ? "notice warning" : "error";
+      message.className = result.queued ? "notice" : "error";
       message.textContent = result.error;
     }
   };

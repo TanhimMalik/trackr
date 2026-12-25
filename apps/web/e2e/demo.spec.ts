@@ -329,3 +329,22 @@ test("settings are accessible, and email rules save beside Gmail", async () => {
     page.getByRole("switch", { name: "Ask before less certain updates" }),
   ).toBeDisabled();
 });
+
+test("a button pressed after signing out elsewhere leads to sign-in", async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({
+    baseURL,
+    storageState: await page.context().storageState(),
+  });
+  const stale = await context.newPage();
+  await stale.goto("/overview");
+  await context.clearCookies();
+  await stale
+    .getByRole("button", { name: "Log follow-up with Notion" })
+    .click();
+  await stale.waitForURL("**/login");
+  await expect(stale.getByRole("button", { name: "Sign in" })).toBeVisible();
+  await context.close();
+});

@@ -55,6 +55,7 @@ body {
   border-bottom: 1px solid var(--border);
 }
 .brand {
+  margin: 0;
   font-weight: 600;
   font-size: 14px;
 }
@@ -63,8 +64,10 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
   color: var(--muted);
+}
+.status[hidden] {
+  display: none;
 }
 .status::before {
   content: "";
@@ -84,6 +87,9 @@ main {
 }
 p {
   margin: 0;
+}
+p:empty {
+  display: none;
 }
 .muted {
   color: var(--muted);
@@ -143,6 +149,7 @@ button:disabled {
   cursor: default;
 }
 .link {
+  align-self: flex-start;
   padding: 0;
   height: auto;
   background: none;
@@ -176,9 +183,8 @@ button:disabled {
 .footer {
   display: flex;
   justify-content: space-between;
-  padding-top: 4px;
-  border-top: 1px solid var(--border);
   padding-top: 12px;
+  border-top: 1px solid var(--border);
 }
 body.wide {
   width: 400px;
@@ -215,7 +221,7 @@ body.wide {
   border-top: 1px solid var(--border);
 }
 .triage-row.closed {
-  opacity: 0.55;
+  color: var(--muted);
 }
 .triage-row input[type="checkbox"] {
   width: 16px;
@@ -239,7 +245,6 @@ body.wide {
 .triage-detail {
   display: -webkit-box;
   overflow: hidden;
-  font-size: 12px;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
@@ -251,7 +256,6 @@ body.wide {
   border-radius: 3px;
   background: var(--bg);
   color: var(--muted);
-  font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
 }
