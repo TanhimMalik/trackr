@@ -24,6 +24,15 @@ const nextConfig: NextConfig = {
   agentRules: false,
   poweredByHeader: false,
   headers: async () => [{ source: "/:path*", headers: securityHeaders }],
+  // The site's first address. Extensions built for it still call its API.
+  redirects: async () => [
+    {
+      source: "/:path((?!api/).*)",
+      has: [{ type: "host", value: "trackr-coral-gamma.vercel.app" }],
+      destination: "https://trycallback.vercel.app/:path",
+      permanent: true,
+    },
+  ],
 };
 
 export default nextConfig;
