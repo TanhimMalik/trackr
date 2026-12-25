@@ -7,6 +7,7 @@ import { StartDemoButton } from "@/components/landing/start-demo-button";
 import { LogoMark } from "@/components/layout/logo";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
+import { PRIVACY_PATH } from "@/lib/auth/routes";
 
 export const metadata: Metadata = {
   title: { absolute: "Callback · Job application tracker" },
@@ -79,7 +80,10 @@ export default async function LandingPage({ searchParams }: PageProps<"/">) {
       <footer className="flex flex-col gap-2 border-t py-6 text-xs text-muted-foreground sm:flex-row sm:justify-between">
         <p>
           Gmail access is read-only, and whole emails are never stored. You can
-          export or delete your data at any time.
+          export or delete your data at any time.{" "}
+          <Link href={PRIVACY_PATH} className="link">
+            Privacy
+          </Link>
         </p>
         <p>
           Next.js, TypeScript, Postgres and Supabase.{" "}

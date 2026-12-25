@@ -10,7 +10,8 @@ describe("routeAccess", () => {
     expect(routeAccess("/forgot-password")).toBe("entry");
   });
 
-  it("leaves auth callbacks, API routes and metadata files public", () => {
+  it("leaves the privacy policy, auth callbacks, API routes and metadata files public", () => {
+    expect(routeAccess("/privacy")).toBe("public");
     expect(routeAccess("/auth/callback")).toBe("public");
     expect(routeAccess("/api/extension/applications")).toBe("public");
     expect(routeAccess("/robots.txt")).toBe("public");

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { expectAccessible, expectFitsPhone } from "./helpers";
 
-for (const path of ["/", "/login", "/signup", "/forgot-password"]) {
+for (const path of ["/", "/login", "/signup", "/forgot-password", "/privacy"]) {
   test(`${path} is accessible and fits a phone`, async ({ page }) => {
     await page.goto(path);
     await expect(page.getByRole("main")).toBeVisible();

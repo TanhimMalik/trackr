@@ -6,6 +6,8 @@ export const FORGOT_PASSWORD_PATH = "/forgot-password";
 export const NEW_PASSWORD_PATH = "/new-password";
 
 export const DEMO_PATH = "/demo";
+/** The privacy policy, open to everyone. */
+export const PRIVACY_PATH = "/privacy";
 
 // The landing page, the demo starter, sign-in, sign-up and password reset.
 const ENTRY_PAGES = new Set([
@@ -19,7 +21,7 @@ const ENTRY_PAGES = new Set([
 export type RouteAccess =
   /** Ways in for signed-out visitors: signed-in users are sent to the app. */
   | "entry"
-  /** Reachable without a session (auth callbacks; API routes authenticate themselves). */
+  /** Reachable with or without a session (the privacy policy, auth callbacks; API routes authenticate themselves). */
   | "public"
   /** Requires a signed-in user. */
   | "protected";
@@ -34,7 +36,7 @@ const PUBLIC_FILES = new Set([
 
 export function routeAccess(pathname: string): RouteAccess {
   if (ENTRY_PAGES.has(pathname)) return "entry";
-  if (PUBLIC_FILES.has(pathname)) return "public";
+  if (pathname === PRIVACY_PATH || PUBLIC_FILES.has(pathname)) return "public";
   if (pathname.startsWith("/auth/") || pathname.startsWith("/api/")) {
     return "public";
   }
