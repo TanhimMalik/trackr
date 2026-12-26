@@ -80,7 +80,7 @@ Then open `chrome://extensions`, turn on Developer mode, choose **Load unpacked*
 Gmail is optional: without credentials, Integrations shows it as not set up. To enable it:
 
 1. In [Google Cloud Console](https://console.cloud.google.com/), create a project, then enable the **Gmail API** (APIs & Services → Library). Without it, connecting succeeds but every Gmail request fails with `accessNotConfigured`.
-2. Configure the **OAuth consent screen** (Google Auth Platform): External, app name and support email. Under **Audience → Test users**, add every Google account that will connect, including your own; others are blocked with `403 access_denied`. Leave the app in testing.
+2. Configure the **OAuth consent screen** (Google Auth Platform): External, app name and support email. While the app is in testing, only accounts added under **Audience → Test users** can connect (others get `403 access_denied`), and access ends every 7 days. To lift both, add your deployment's home page and privacy policy (`/privacy`) under **Branding**, then choose **Audience → Publish app**.
 3. Under **Data access**, add the scopes `openid`, `email` and `https://www.googleapis.com/auth/gmail.readonly`.
 4. Create an **OAuth client ID** (Credentials → Create credentials) of type **Web application**, with these authorized redirect URIs:
    - `http://localhost:3000/api/integrations/gmail/callback`
@@ -91,7 +91,7 @@ To sync every day without pressing **Sync now**, set `CRON_SECRET` (`openssl ran
 
 Optionally, set `ANTHROPIC_API_KEY` too (Anthropic Console → API Keys, scoped to a workspace, with a monthly spend limit). Emails the rules can't settle then go to Claude Haiku 5.5, and job fit scoring turns on; without it, sync runs on rules alone and fit scoring is off.
 
-While the app is in testing, Google lets only the listed test users connect and ends access every 7 days; Callback then asks to reconnect. `gmail.readonly` is a restricted scope, so opening Gmail to everyone requires Google's verification and a security assessment.
+`gmail.readonly` is a restricted scope. Until Google verifies the app, which includes a security assessment, a published app shows people an "unverified app" warning and at most 100 can ever connect.
 
 ## Deploying to Vercel
 
@@ -126,7 +126,7 @@ Share `https://<deployment>/demo` to open a demo workspace in one click.
 
 **Known limits.**
 
-- Gmail access runs in Google's testing mode: listed test users only, and access ends every 7 days. Opening it up needs Google's verification and a security assessment.
+- Google hasn't verified the app for Gmail: connecting shows a warning, and at most 100 people can ever connect.
 - Sync runs on a button and a daily schedule; there are no push notifications from Gmail.
 - The extension installs from the repository rather than the Chrome Web Store.
 

@@ -120,7 +120,7 @@ async function markNeedsReauth(tx: Database, userId: string, now: Date) {
       userId,
       type: "INTEGRATION_ERROR",
       title: "Reconnect Gmail to keep your applications up to date",
-      body: "Google ended Callback's access, which happens every 7 days while the app is in testing.",
+      body: "Google ended Callback's access. New email isn't read until you reconnect.",
       dedupeKey: `gmail-reauth:${now.toISOString().slice(0, 10)}`,
     })
     .onConflictDoNothing({
