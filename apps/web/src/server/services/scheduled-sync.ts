@@ -7,6 +7,10 @@ import type { EmailLlm } from "@/server/integrations/anthropic";
 import type { Fetch } from "@/server/integrations/google-oauth";
 import { GmailSyncBusyError, syncGmail } from "./gmail-sync";
 
+// The model gets three tries at an email. A day apart, they outlast an outage
+// that hourly ones would not.
+const LLM_RETRY_WAIT_MS = 24 * 60 * 60 * 1000;
+
 export type ScheduledSyncResult = {
   accounts: number;
   synced: number;
@@ -19,7 +23,7 @@ export type ScheduledSyncResult = {
 };
 
 /**
- * The daily job: reads new mail for every connected Gmail account, the least
+ * The hourly job: reads new mail for every connected Gmail account, the least
  * recently synced first, until the time runs out. Each account is synced
  * the same way as Sync now, so it's bounded, locked and resumable; one
  * account failing never stops the others.
@@ -66,6 +70,7 @@ export async function syncAllGmail(
           userId,
           {
             timeBudgetMs: Math.min(20_000, left - 3_000),
+            llmRetryWaitMs: LLM_RETRY_WAIT_MS,
             ...(fetchImpl ? { fetchImpl } : {}),
             ...(llm !== undefined ? { llm } : {}),
           },

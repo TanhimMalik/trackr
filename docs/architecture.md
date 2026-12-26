@@ -5,8 +5,8 @@ Callback is one Next.js application holding the UI, the API and the business log
 This document covers how the parts fit and the rules that aren't obvious from the code.
 
 ```
- Chrome extension      Vercel Cron        Gmail API          Claude API
-        │ bearer token      │ daily           ▲ read-only        ▲ unclear email,
+ Chrome extension      Vercel Schedules   Gmail API          Claude API
+        │ bearer token      │ hourly          ▲ read-only        ▲ unclear email,
         │                   │                 │                  │ job fit
         ▼                   ▼                 │                  │
  ┌───────────────────────── apps/web (Next.js) ──────────────────────────┐

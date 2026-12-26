@@ -3,8 +3,8 @@ import type { IntegrationStatus } from "@trackr/domain";
 /** What the header says about Gmail: how fresh it is, or what to do. */
 export type GmailState = "connect" | "reconnect" | "not-syncing" | "ok";
 
-// Gmail is read once a day, so two days means a run was missed.
-const LATE_MS = 2 * 24 * 60 * 60 * 1000;
+// Gmail is read every hour. One missed run is nothing; six in a row is a problem.
+const LATE_MS = 6 * 60 * 60 * 1000;
 
 export function gmailState(
   connection: {

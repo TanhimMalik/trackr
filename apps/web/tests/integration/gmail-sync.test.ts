@@ -1039,6 +1039,29 @@ describe("the model fallback", () => {
     expect(llm).not.toHaveBeenCalled();
   });
 
+  it("asks again at most once a day when nobody pressed Sync now", async () => {
+    const scheduled = () =>
+      syncAllGmail(
+        {
+          fetchImpl: fakeGmail({ mailbox: [UNCLEAR, MAILBOX[0]!] }).fetchImpl,
+          llm: unavailable(),
+        },
+        testDb.db,
+      );
+    const model = async () => (await stored("m-unclear")).extractedJson!.llm;
+    await sync(unavailable());
+
+    await scheduled();
+    expect(await model()).toMatchObject({ attempts: 1 });
+
+    await testDb.db
+      .update(emails)
+      .set({ createdAt: new Date(Date.now() - 25 * 60 * 60 * 1000) })
+      .where(eq(emails.id, (await stored("m-unclear")).id));
+    await scheduled();
+    expect(await model()).toMatchObject({ attempts: 2 });
+  });
+
   it("stops calling the model at the daily limit", async () => {
     await testDb.db.insert(emails).values(
       Array.from({ length: LLM_DAILY_LIMIT }, (_, i) => ({

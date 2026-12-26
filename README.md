@@ -14,7 +14,7 @@ Callback is an automatic job application tracker. Connect your browser and inbox
 - **Data:** PostgreSQL (Supabase) with Drizzle ORM
 - **Auth:** Supabase Auth
 - **Integrations:** Chrome extension (Manifest V3, esbuild), Gmail API, Claude API (Haiku 5.5)
-- **Hosting:** Vercel (with Vercel Cron), Supabase
+- **Hosting:** Vercel (with Vercel Schedules), Supabase
 - **Tooling:** pnpm workspaces, ESLint, Prettier, Vitest with PGlite, Playwright with axe
 
 ## Repository layout
@@ -87,7 +87,7 @@ Gmail is optional: without credentials, Integrations shows it as not set up. To 
    - `https://<your-deployment>/api/integrations/gmail/callback`
 5. Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `TOKEN_ENCRYPTION_KEY` (`openssl rand -base64 32`) in `apps/web/.env.local` and in the deployment's environment variables.
 
-To sync every day without pressing **Sync now**, set `CRON_SECRET` (`openssl rand -hex 32`) in the deployment's environment variables. `apps/web/vercel.json` schedules `/api/cron/gmail-sync` daily at 12:00 UTC (the free plan allows one run a day); it reads new mail for every connected account, least recently synced first, within the function's time limit.
+To sync every hour without pressing **Sync now**, set `CRON_SECRET` (`openssl rand -hex 32`) in the deployment's environment variables. `apps/web/vercel.json` calls `/api/cron/gmail-sync` hourly through Vercel Schedules, which is in beta and included in the free plan. Each run reads new mail for every connected account, least recently synced first, within the function's time limit.
 
 Optionally, set `ANTHROPIC_API_KEY` too (Anthropic Console → API Keys, scoped to a workspace, with a monthly spend limit). Emails the rules can't settle then go to Claude Haiku 5.5, and job fit scoring turns on; without it, sync runs on rules alone and fit scoring is off.
 
@@ -127,7 +127,7 @@ Share `https://<deployment>/demo` to open a demo workspace in one click.
 **Known limits.**
 
 - Google hasn't verified the app for Gmail: connecting shows a warning, and at most 100 people can ever connect.
-- Sync runs on a button and a daily schedule; there are no push notifications from Gmail.
+- Sync runs on a button and an hourly schedule; there are no push notifications from Gmail.
 - The extension installs from the repository rather than the Chrome Web Store.
 
 ## Email classification accuracy

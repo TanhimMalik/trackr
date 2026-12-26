@@ -14,7 +14,7 @@ function authorized(request: NextRequest): boolean {
 }
 
 /**
- * The daily Gmail sync, called by Vercel Cron with `CRON_SECRET` as a
+ * The hourly Gmail sync, called by Vercel Schedules with `CRON_SECRET` as a
  * bearer token. Without the secret configured, it refuses every request.
  */
 export async function GET(request: NextRequest) {

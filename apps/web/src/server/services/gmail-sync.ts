@@ -172,13 +172,20 @@ async function retryModel(
   {
     now,
     deadline,
+    waitMs,
     outcomes,
-  }: { now: Date; deadline: number; outcomes: SyncResult["outcomes"] },
+  }: {
+    now: Date;
+    deadline: number;
+    waitMs: number;
+    outcomes: SyncResult["outcomes"];
+  },
 ) {
   try {
     const retries = await retryLlmFailures(db, client, context, {
       now,
       deadline,
+      waitMs,
     });
     for (const { before, outcome } of retries) {
       if (outcome === "applied" || outcome === "created") outcomes[outcome]++;
@@ -205,12 +212,15 @@ export async function syncGmail(
     now = new Date(),
     timeBudgetMs = TIME_BUDGET_MS,
     llm = defaultEmailLlm(),
+    llmRetryWaitMs = 0,
   }: {
     fetchImpl?: Fetch;
     now?: Date;
     timeBudgetMs?: number;
     /** Reads what the rules can't settle; null for rules alone. */
     llm?: EmailLlm | null;
+    /** How long to leave an email the model couldn't read before asking again. */
+    llmRetryWaitMs?: number;
   } = {},
   db: Database = getDb(),
 ): Promise<SyncResult> {
@@ -357,7 +367,12 @@ export async function syncGmail(
       if (policy) {
         await retryModel(
           { db, client, userId, integrationId: claimed.id, llm: policy },
-          { now, deadline: started + timeBudgetMs, outcomes },
+          {
+            now,
+            deadline: started + timeBudgetMs,
+            waitMs: llmRetryWaitMs,
+            outcomes,
+          },
         );
       }
     }

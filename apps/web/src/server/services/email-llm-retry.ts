@@ -66,7 +66,8 @@ export type LlmRetry = {
 /**
  * Asks the model again about emails it couldn't read before (an outage, a
  * bad key), oldest first, within its daily budget. Each email is fetched
- * from Gmail again, since only its id and headers were kept.
+ * from Gmail again, since only its id and headers were kept. `waitMs` leaves
+ * alone the ones asked about more recently than that.
  */
 export async function retryLlmFailures(
   db: Database,
@@ -80,7 +81,8 @@ export async function retryLlmFailures(
     now = new Date(),
     limit = 10,
     deadline = Infinity,
-  }: { now?: Date; limit?: number; deadline?: number } = {},
+    waitMs = 0,
+  }: { now?: Date; limit?: number; deadline?: number; waitMs?: number } = {},
 ): Promise<LlmRetry[]> {
   const rows = await db
     .select({
@@ -91,8 +93,14 @@ export async function retryLlmFailures(
       attempts: llmAttempts,
     })
     .from(emails)
-    // Not ones that failed during this sync: the model just said no.
-    .where(and(waitingForModel(userId, now), lt(emails.createdAt, now)))
+    // Asking again saves the email anew, so this is when it was last asked.
+    // Never ones that failed during this sync: the model just said no.
+    .where(
+      and(
+        waitingForModel(userId, now),
+        lt(emails.createdAt, new Date(now.getTime() - waitMs)),
+      ),
+    )
     .orderBy(asc(emails.receivedAt))
     .limit(limit);
 

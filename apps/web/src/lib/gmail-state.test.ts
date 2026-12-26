@@ -25,9 +25,9 @@ describe("gmailState", () => {
     );
   });
 
-  it("is fine while the daily check keeps running", () => {
+  it("is fine while the hourly check keeps running", () => {
     expect(gmailState(connected, now)).toBe("ok");
-    expect(gmailState({ ...connected, lastSyncedAt: hoursAgo(47) }, now)).toBe(
+    expect(gmailState({ ...connected, lastSyncedAt: hoursAgo(5) }, now)).toBe(
       "ok",
     );
   });
@@ -36,7 +36,7 @@ describe("gmailState", () => {
     expect(gmailState({ ...connected, status: "ERROR" }, now)).toBe(
       "not-syncing",
     );
-    expect(gmailState({ ...connected, lastSyncedAt: hoursAgo(49) }, now)).toBe(
+    expect(gmailState({ ...connected, lastSyncedAt: hoursAgo(7) }, now)).toBe(
       "not-syncing",
     );
   });

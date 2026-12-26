@@ -28,7 +28,7 @@ export type GmailConnectionState =
       connectedAt: Date | null;
       lastSyncedAt: Date | null;
       lastErrorCode: string | null;
-      /** The daily check has been missed. */
+      /** The hourly check has been missed. */
       late: boolean;
       /** Emails the model couldn't read, waiting to be asked again. */
       modelRetries: number;
@@ -280,9 +280,9 @@ function GmailStatus({ state }: { state: GmailConnectionState }) {
       (lastErrorCode === "gmail_unavailable"
         ? "The last check couldn't finish because Gmail didn't respond. Sync now tries again."
         : state.late &&
-          "The daily check hasn't run lately. Sync now catches up."),
+          "The hourly check hasn't run lately. Sync now catches up."),
     state.modelRetries > 0 &&
-      `Claude couldn't read ${state.modelRetries} email${state.modelRetries === 1 ? "" : "s"}. The rules handled ${state.modelRetries === 1 ? "it" : "them"} for now, and the next check asks again.`,
+      `Claude couldn't read ${state.modelRetries} email${state.modelRetries === 1 ? "" : "s"}. The rules handled ${state.modelRetries === 1 ? "it" : "them"} for now, and Callback asks again once a day.`,
   ].filter((problem) => problem !== false);
   const failing = status !== "CONNECTED";
 
