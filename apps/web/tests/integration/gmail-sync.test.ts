@@ -119,11 +119,14 @@ function fakeGmail({
   mailbox = MAILBOX,
   rateLimitOnce = false,
   deleted = [],
+  unreadable = [],
 }: {
   disabled?: boolean;
   mailbox?: Mail[];
   /** Listed by Gmail, but gone by the time Callback reads them. */
   deleted?: string[];
+  /** The connection drops while Callback reads these. */
+  unreadable?: string[];
   /** Gmail signals rate limits as 429, or as 403 with a reason. */
   rateLimitOnce?: false | 429 | 403;
 } = {}) {
@@ -172,6 +175,9 @@ function fakeGmail({
           },
         ],
       });
+    }
+    if (unreadable.some((id) => path === `/messages/${id}`)) {
+      throw new TypeError("fetch failed");
     }
     const mail = mailbox.find((item) => path === `/messages/${item.id}`);
     if (!mail) return json({}, 404);
@@ -310,6 +316,46 @@ describe("syncGmail", () => {
     expect(result).toMatchObject({ processed: 5, hasMore: false });
     const rows = await emailRows();
     expect(rows.map((row) => row.gmailMessageId)).not.toContain("m-gone");
+  });
+
+  describe("when an email can't be read", () => {
+    const read = (unreadable: string[] = []) =>
+      syncGmail(
+        userId,
+        { fetchImpl: fakeGmail({ unreadable }).fetchImpl, now: new Date() },
+        testDb.db,
+      );
+    const rejection = async () =>
+      (await emailRows()).find((row) => row.gmailMessageId === "m-reject")!;
+
+    it("carries on, and tries that email again on the next sync", async () => {
+      expect(await read(["m-reject"])).toMatchObject({
+        processed: 4,
+        hasMore: false,
+      });
+      expect((await rejection()).processingStatus).toBe("FAILED");
+
+      // Gmail's history doesn't list the email again; Callback remembers it.
+      expect(await read()).toMatchObject({
+        processed: 1,
+        outcomes: { applied: 1 },
+      });
+      expect((await rejection()).processingStatus).toBe("MATCHED");
+    });
+
+    it("keeps trying while it still fails, for three days", async () => {
+      await read(["m-reject"]);
+      expect(await read(["m-reject"])).toMatchObject({ processed: 0 });
+      const failed = await rejection();
+      expect(failed.processingStatus).toBe("FAILED");
+
+      await testDb.db
+        .update(emails)
+        .set({ createdAt: daysAgo(4) })
+        .where(eq(emails.id, failed.id));
+      expect(await read()).toMatchObject({ processed: 0 });
+      expect((await rejection()).processingStatus).toBe("FAILED");
+    });
   });
 
   it("runs one sync at a time", async () => {

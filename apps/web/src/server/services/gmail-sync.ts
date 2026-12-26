@@ -1,5 +1,5 @@
 import "server-only";
-import { and, count, eq, gte, inArray, isNull, lt, or } from "drizzle-orm";
+import { and, asc, count, eq, gte, inArray, isNull, lt, or } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/server/db/client";
 import {
@@ -40,6 +40,8 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** How far back the first sync reads. */
 const BACKFILL_DAYS = 90;
 const BATCH_SIZE = 25;
+/** How long an email that couldn't be read is tried again. */
+const RETRY_FAILED_DAYS = 3;
 // Stop starting new messages after this, to stay well inside serverless limits.
 const TIME_BUDGET_MS = 20_000;
 const LOCK_MS = 90_000;
@@ -151,6 +153,26 @@ async function llmPolicy(
     );
   let remaining = LLM_DAILY_LIMIT - (used?.n ?? 0);
   return { classify, allow: async () => remaining-- > 0 };
+}
+
+/** Emails that couldn't be read before this sync, oldest first. */
+function failedEmails(userId: string, now: Date, db: Database) {
+  return db
+    .select({ id: emails.gmailMessageId, threadId: emails.gmailThreadId })
+    .from(emails)
+    .where(
+      and(
+        eq(emails.userId, userId),
+        eq(emails.processingStatus, "FAILED"),
+        lt(emails.createdAt, now),
+        gte(
+          emails.createdAt,
+          new Date(now.getTime() - RETRY_FAILED_DAYS * DAY_MS),
+        ),
+      ),
+    )
+    .orderBy(asc(emails.createdAt))
+    .limit(BATCH_SIZE);
 }
 
 /**
@@ -310,15 +332,7 @@ export async function syncGmail(
       page = await nextPage(client, cursor);
     }
 
-    const started = Date.now();
-    let finished = true;
-    // Gmail lists newest first; reading oldest first lets confirmations
-    // create applications before their follow-ups arrive.
-    for (const ref of [...page.refs].reverse()) {
-      if (Date.now() - started > timeBudgetMs) {
-        finished = false;
-        break;
-      }
+    const read = async (ref: { id: string; threadId: string }) => {
       try {
         policy ??= llm ? await llmPolicy(userId, llm, now, db) : null;
         const outcome = await processGmailMessage(
@@ -339,7 +353,7 @@ export async function syncGmail(
         ) {
           throw error;
         }
-        // A message Callback couldn't handle is kept by id and retried next time.
+        // A message Callback couldn't handle is kept by id and retried later.
         console.error("gmail_message_failed", {
           messageId: ref.id,
           error: error instanceof Error ? error.name : "unknown",
@@ -357,12 +371,29 @@ export async function syncGmail(
           })
           .onConflictDoNothing();
       }
+    };
+
+    const started = Date.now();
+    let finished = true;
+    // Gmail lists newest first; reading oldest first lets confirmations
+    // create applications before their follow-ups arrive.
+    for (const ref of [...page.refs].reverse()) {
+      if (Date.now() - started > timeBudgetMs) {
+        finished = false;
+        break;
+      }
+      await read(ref);
     }
 
     // Only move past a page once all of it is done; repeats are skipped.
     const next = finished ? page.next : cursor;
     const hasMore = !finished || Boolean(next.pageToken);
     if (!hasMore) {
+      // Gmail won't list these again now that sync has moved past them.
+      for (const ref of await failedEmails(userId, now, db)) {
+        if (Date.now() - started > timeBudgetMs) break;
+        await read(ref);
+      }
       policy ??= llm ? await llmPolicy(userId, llm, now, db) : null;
       if (policy) {
         await retryModel(
