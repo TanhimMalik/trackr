@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { AppHeader } from "@/components/layout/app-header";
 import { DemoBanner } from "@/components/layout/demo-banner";
+import { TimeZone } from "@/components/layout/time-zone";
 import { requireUser } from "@/server/auth/session";
 import { googleOAuthConfig } from "@/server/env";
 import { DEMO_LIFETIME_HOURS } from "@/server/services/demo-workspace";
@@ -8,6 +9,7 @@ import { getGmailConnection } from "@/server/services/gmail-connection";
 import { countUnreadNotifications } from "@/server/services/notifications";
 import { refreshFollowUpReminders } from "@/server/services/reminders";
 import { countOpenReviewItems } from "@/server/services/review";
+import { getAssessmentReminders } from "@/server/services/settings";
 import { userExists } from "@/server/services/users";
 
 export default async function AppLayout({
@@ -25,11 +27,13 @@ export default async function AppLayout({
   }
   // No scheduled jobs yet, so due follow-ups are found while the app is in use.
   await refreshFollowUpReminders(user.id);
-  const [reviewCount, unreadNotifications, gmail] = await Promise.all([
-    countOpenReviewItems(user.id),
-    countUnreadNotifications(user.id),
-    getGmailConnection(user.id),
-  ]);
+  const [reviewCount, unreadNotifications, gmail, reminders] =
+    await Promise.all([
+      countOpenReviewItems(user.id),
+      countUnreadNotifications(user.id),
+      getGmailConnection(user.id),
+      getAssessmentReminders(user),
+    ]);
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -56,6 +60,7 @@ export default async function AppLayout({
         {children}
       </main>
       {drawer}
+      {reminders && <TimeZone saved={reminders.timeZone} />}
     </div>
   );
 }

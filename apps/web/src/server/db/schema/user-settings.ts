@@ -5,6 +5,7 @@ import {
   check,
   integer,
   pgTable,
+  text,
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
@@ -37,7 +38,13 @@ export const userSettings = pgTable(
     emailAskMediumConfidence: boolean("email_ask_medium_confidence")
       .notNull()
       .default(false),
-    // Reminders are generated on visits, at most this often; see notifications.
+    // On: an email before an assessment is due, where the deployment can send one.
+    assessmentRemindersEnabled: boolean("assessment_reminders_enabled")
+      .notNull()
+      .default(true),
+    // Where the person last used Callback, for the dates in those emails.
+    timeZone: text("time_zone").notNull().default("UTC"),
+    // Follow-up reminders are generated on visits, at most this often; see notifications.
     remindersCheckedAt: timestamp("reminders_checked_at", {
       withTimezone: true,
     }),

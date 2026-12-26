@@ -127,6 +127,12 @@ describe("exportUserData", () => {
 
 describe("deleteEmailData", () => {
   it("removes stored email and its reviews, and keeps applications", async () => {
+    await testDb.db.insert(notifications).values({
+      userId,
+      type: "ASSESSMENT_DUE",
+      title: "Contoso assessment due Dec 29",
+      dedupeKey: "due:email:m-1:2026-12-29:day",
+    });
     const { emails: deleted } = await deleteEmailData(userId, testDb.db);
     expect(deleted).toBe(2);
     const left = async (

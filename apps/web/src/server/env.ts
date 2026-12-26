@@ -88,3 +88,16 @@ export function fitLlmConfig(): LlmConfig | null {
     model: process.env.FIT_LLM_MODEL?.trim() || "claude-haiku-5-5",
   };
 }
+
+export type ReminderEmailConfig = { apiKey: string; to: string };
+
+/**
+ * Where reminder emails go, or null when this deployment can't send any.
+ * Without a verified domain, Resend only writes to its account's own
+ * address, so that is the one account that can get them.
+ */
+export function reminderEmailConfig(): ReminderEmailConfig | null {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  const to = process.env.REMINDER_EMAIL?.trim().toLowerCase();
+  return apiKey && to ? { apiKey, to } : null;
+}

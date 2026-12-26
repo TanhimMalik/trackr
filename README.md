@@ -13,7 +13,7 @@ Callback is an automatic job application tracker. Connect your browser and inbox
 - **Web:** Next.js (App Router), React, TypeScript, Tailwind CSS
 - **Data:** PostgreSQL (Supabase) with Drizzle ORM
 - **Auth:** Supabase Auth
-- **Integrations:** Chrome extension (Manifest V3, esbuild), Gmail API, Claude API (Haiku 5.5)
+- **Integrations:** Chrome extension (Manifest V3, esbuild), Gmail API, Claude API (Haiku 5.5), Resend
 - **Hosting:** Vercel (with Vercel Schedules), Supabase
 - **Tooling:** pnpm workspaces, ESLint, Prettier, Vitest with PGlite, Playwright with axe
 
@@ -89,6 +89,8 @@ Gmail is optional: without credentials, Integrations shows it as not set up. To 
 
 To sync every hour without pressing **Sync now**, set `CRON_SECRET` (`openssl rand -hex 32`) in the deployment's environment variables. `apps/web/vercel.json` calls `/api/cron/gmail-sync` hourly through Vercel Schedules, which is in beta and included in the free plan. Each run reads new mail for every connected account, least recently synced first, within the function's time limit.
 
+To get an email before an assessment is due, also set `RESEND_API_KEY` (Resend → API Keys, with sending access only) and `REMINDER_EMAIL`. They go out after the hourly sync: a day ahead, and again three hours ahead when the exact time is known. Without a verified domain, Resend only writes to its own account's address, so `REMINDER_EMAIL` is that address and only the Callback account using it gets reminders.
+
 Optionally, set `ANTHROPIC_API_KEY` too (Anthropic Console → API Keys, scoped to a workspace, with a monthly spend limit). Emails the rules can't settle then go to Claude Haiku 5.5, and job fit scoring turns on; without it, sync runs on rules alone and fit scoring is off.
 
 `gmail.readonly` is a restricted scope. Until Google verifies the app, which includes a security assessment, a published app shows people an "unverified app" warning and at most 100 can ever connect.
@@ -128,6 +130,7 @@ Share `https://<deployment>/demo` to open a demo workspace in one click.
 
 - Google hasn't verified the app for Gmail: connecting shows a warning, and at most 100 people can ever connect.
 - Sync runs on a button and an hourly schedule; there are no push notifications from Gmail.
+- Assessment reminders reach one email address until a domain is verified with Resend.
 - The extension installs from the repository rather than the Chrome Web Store.
 
 ## Email classification accuracy

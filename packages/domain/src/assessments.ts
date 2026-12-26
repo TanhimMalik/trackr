@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { ApplicationEventType, ApplicationStatus } from "./enums";
+import { zonedTime } from "./time-zone";
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
@@ -104,9 +105,10 @@ export function openAssessment(
       open = { ...open, eventId: event.id, due };
       edited = true;
     } else if (!first && !edited && due) {
-      const sooner =
-        !open.due || dueMoment(due).getTime() < dueMoment(open.due).getTime();
-      if (due.kind !== "counted" || sooner) {
+      const change = open.due
+        ? dueMoment(due).getTime() - dueMoment(open.due).getTime()
+        : -1;
+      if (change < 0 || (due.kind !== "counted" && change > 0)) {
         open = { ...open, eventId: event.id, due };
       }
     }
@@ -123,4 +125,26 @@ export function assessmentIsCurrent(
     ? dueMoment(due).getTime() + OVERDUE_DAYS * DAY_MS
     : receivedAt.getTime() + UNDATED_DAYS * DAY_MS;
   return until > now.getTime();
+}
+
+/**
+ * The reminder a deadline calls for right now, if any: "day" from a day
+ * ahead, then "hours" from three hours ahead of an exact time. A day without
+ * a time counts from 9 AM the day before, where the person is.
+ */
+export function dueReminder(
+  due: Due,
+  now: Date,
+  timeZone: string,
+): "day" | "hours" | null {
+  if (due.kind === "day") {
+    const day = (offset: number) =>
+      new Date(Date.parse(due.on) + offset * DAY_MS).toISOString().slice(0, 10);
+    const from = zonedTime(day(-1), 9 * 60, timeZone);
+    const until = zonedTime(day(1), 0, timeZone);
+    return now >= from && now < until ? "day" : null;
+  }
+  const left = Date.parse(due.at) - now.getTime();
+  if (left <= 0 || left > DAY_MS) return null;
+  return due.kind === "time" && left <= 3 * HOUR_MS ? "hours" : "day";
 }

@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import { getDb } from "@/server/db/client";
 import {
   applicationEvents,
@@ -61,6 +61,8 @@ export async function exportUserData(
       .select({
         followUpRemindersEnabled: userSettings.followUpRemindersEnabled,
         followUpAfterDays: userSettings.followUpAfterDays,
+        assessmentRemindersEnabled: userSettings.assessmentRemindersEnabled,
+        timeZone: userSettings.timeZone,
         autoTrackSupportedSites: userSettings.autoTrackSupportedSites,
         emailAutoUpdate: userSettings.emailAutoUpdate,
         emailAskMediumConfidence: userSettings.emailAskMediumConfidence,
@@ -151,6 +153,16 @@ export async function deleteEmailData(
       .delete(emails)
       .where(eq(emails.userId, userId))
       .returning({ id: emails.id });
+    // Reminders about an assessment that was still in Review.
+    await tx
+      .delete(notifications)
+      .where(
+        and(
+          eq(notifications.userId, userId),
+          eq(notifications.type, "ASSESSMENT_DUE"),
+          isNull(notifications.applicationId),
+        ),
+      );
     await tx.execute(sql`
       delete from ${notifications} n
       where n.user_id = ${userId}

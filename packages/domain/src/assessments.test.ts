@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   assessmentIsCurrent,
   dueMoment,
+  dueReminder,
   openAssessment,
   type AssessmentEvent,
   type Due,
@@ -64,6 +65,12 @@ describe("openAssessment", () => {
       receivedAt: at(1),
       due: onDay(9),
     });
+  });
+
+  it("stays the same assessment when an email repeats its date", () => {
+    expect(
+      openAssessment([received(1, onDay(9)), received(7, onDay(9))])?.eventId,
+    ).toBe("ASSESSMENT_RECEIVED-1");
   });
 
   it("never replaces a date the person set or cleared", () => {
@@ -155,4 +162,34 @@ describe("assessmentIsCurrent", () => {
 
 it("lets a day run until it has ended everywhere", () => {
   expect(dueMoment(onDay(8))).toEqual(at(9, 12));
+});
+
+describe("dueReminder", () => {
+  const zone = "America/New_York";
+  const reminder = (due: Due, now: string) =>
+    dueReminder(due, new Date(now), zone);
+
+  it("comes a day before an exact time, and again three hours before", () => {
+    const due: Due = { kind: "time", at: "2026-12-29T22:00:00Z" };
+    expect(reminder(due, "2026-12-28T21:59:00Z")).toBeNull();
+    expect(reminder(due, "2026-12-28T22:00:00Z")).toBe("day");
+    expect(reminder(due, "2026-12-29T18:59:00Z")).toBe("day");
+    expect(reminder(due, "2026-12-29T19:00:00Z")).toBe("hours");
+    expect(reminder(due, "2026-12-29T22:00:00Z")).toBeNull();
+  });
+
+  it("comes once for a deadline counted from the email", () => {
+    const due: Due = { kind: "counted", at: "2026-12-29T22:00:00Z" };
+    expect(reminder(due, "2026-12-29T00:00:00Z")).toBe("day");
+    expect(reminder(due, "2026-12-29T21:00:00Z")).toBe("day");
+    expect(reminder(due, "2026-12-29T22:30:00Z")).toBeNull();
+  });
+
+  it("comes from 9 AM the day before a day, until that day is over", () => {
+    const due: Due = { kind: "day", on: "2026-12-29" };
+    expect(reminder(due, "2026-12-28T13:59:00Z")).toBeNull();
+    expect(reminder(due, "2026-12-28T14:00:00Z")).toBe("day");
+    expect(reminder(due, "2026-12-30T04:59:00Z")).toBe("day");
+    expect(reminder(due, "2026-12-30T05:00:00Z")).toBeNull();
+  });
 });

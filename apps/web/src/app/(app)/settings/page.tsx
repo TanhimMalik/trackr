@@ -3,6 +3,7 @@ import Link from "next/link";
 import { SettingRow } from "@/components/forms/setting-row";
 import { PageHeader } from "@/components/layout/page-header";
 import { PageSection, PageSections } from "@/components/layout/page-section";
+import { AssessmentReminderSetting } from "@/components/settings/assessment-reminder-setting";
 import { DeleteControls } from "@/components/settings/data-controls";
 import { FollowUpSettings } from "@/components/settings/follow-up-settings";
 import { ResumeProfileSettings } from "@/components/settings/resume-profile";
@@ -11,14 +12,18 @@ import { Button } from "@/components/ui/button";
 import { requireUser } from "@/server/auth/session";
 import { fitLlmConfig } from "@/server/env";
 import { getResumeProfile } from "@/server/services/fit";
-import { getFollowUpSettings } from "@/server/services/settings";
+import {
+  getAssessmentReminders,
+  getFollowUpSettings,
+} from "@/server/services/settings";
 
 export const metadata: Metadata = { title: "Settings" };
 
 export default async function SettingsPage() {
   const user = await requireUser();
-  const [followUp, resume] = await Promise.all([
+  const [followUp, assessments, resume] = await Promise.all([
     getFollowUpSettings(user.id),
+    getAssessmentReminders(user),
     getResumeProfile(user.id),
   ]);
 
@@ -64,6 +69,19 @@ export default async function SettingsPage() {
         >
           <FollowUpSettings initial={followUp} />
         </PageSection>
+
+        {assessments && user.email && (
+          <PageSection
+            id="assessments"
+            title="Assessments"
+            description={<p>Get a reminder while there is still time.</p>}
+          >
+            <AssessmentReminderSetting
+              initial={assessments.enabled}
+              email={user.email}
+            />
+          </PageSection>
+        )}
 
         <PageSection id="appearance" title="Appearance">
           <SettingRow label="Theme" description="On this device.">

@@ -53,6 +53,10 @@ export default function PrivacyPage() {
                 skills, experience and education.
               </p>
               <p>
+                If you can get assessment reminders by email, it also keeps your
+                time zone, so the times in them are right.
+              </p>
+              <p>
                 Cookies are used only to keep you signed in and to connect
                 Gmail. There are no ads and no analytics.
               </p>
@@ -63,7 +67,7 @@ export default function PrivacyPage() {
             <Text>
               <p>
                 Connecting Gmail is optional and read-only. Callback can&apos;t
-                send, change or delete email.
+                use it to send, change or delete email.
               </p>
               <p>
                 It reads the last 90 days when you connect, then new email. It
@@ -139,6 +143,11 @@ export default function PrivacyPage() {
                   can&apos;t settle: the sender, subject, date and up to 4,000
                   characters of the text. It also reads your resume and compares
                   job postings with it.
+                </li>
+                <li>
+                  <strong className="font-semibold">Resend</strong> sends
+                  assessment reminders, for accounts that can get them. It gets
+                  your email address, the company, the role and the due date.
                 </li>
                 <li>
                   <strong className="font-semibold">Google</strong> provides

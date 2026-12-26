@@ -29,6 +29,8 @@ export type WaitingAssessment = OpenAssessment & {
   companyName: string;
   companyDomain: string | null;
   jobTitle: string;
+  /** Names the email it came from, the same before and after Review. */
+  sourceKey: string;
 };
 
 /** A deadline read from an email that still waits in Review. */
@@ -37,6 +39,7 @@ export type AssessmentInReview = {
   companyName: string;
   companyDomain: string | null;
   due: Due;
+  sourceKey: string;
 };
 
 const toAssessmentEvent = (
@@ -69,6 +72,7 @@ export async function listAssessments(
   const proposals = await db
     .select({
       id: reviewItems.id,
+      sourceKey: reviewItems.dedupeKey,
       candidateId: reviewItems.candidateApplicationId,
       proposedEvent: reviewItems.proposedEvent,
       receivedAt: emails.receivedAt,
@@ -139,7 +143,17 @@ export async function listAssessments(
       if (!open || !assessmentIsCurrent(open, now)) return [];
       const { applicationId, companyName, companyDomain, jobTitle } =
         history[0]!;
-      return [{ ...open, applicationId, companyName, companyDomain, jobTitle }];
+      const source = history.find(({ event }) => event.id === open.eventId)!;
+      return [
+        {
+          ...open,
+          applicationId,
+          companyName,
+          companyDomain,
+          jobTitle,
+          sourceKey: source.event.dedupeKey,
+        },
+      ];
     },
   );
 
@@ -177,6 +191,7 @@ export async function listAssessments(
         companyName: item.companyName ?? item.senderName ?? "An employer",
         companyDomain: typeof domain === "string" ? domain : null,
         due: open.due,
+        sourceKey: item.sourceKey,
       },
     ];
   });

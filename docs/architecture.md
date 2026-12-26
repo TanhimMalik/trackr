@@ -59,6 +59,8 @@ Claude's confidence is capped below 0.95 unless the rules agree, and offers or r
 
 An assessment's due date is read by rules alone. It is set only when the wording clearly means a deadline, so "we'll reply within 3 days" or an ambiguous 3/4 sets nothing. Several emails can be about one assessment: a date the person set wins, then a date an email states, and a reminder that repeats "within 5 days" never pushes the deadline back.
 
+Reminders for those dates go out by email after the hourly sync. Each one is a notification with a dedupe key, saved in the same transaction that sends the email: a failed email is tried again on the next run, and a sent one never repeats. Sync ignores mail from the reminder's own sender, which would otherwise read as a new assessment.
+
 Sync reads small batches, oldest first, and saves its place after each one. A failed message is tried again on later syncs for three days, and a revoked connection asks to reconnect.
 
 ## Extension

@@ -9,6 +9,7 @@ import { z } from "zod";
 import { getDb } from "@/server/db/client";
 import { userSettings } from "@/server/db/schema";
 import type { Database } from "@/server/db/types";
+import { reminderEmailConfig } from "@/server/env";
 
 export type FollowUpSettings = {
   enabled: boolean;
@@ -132,4 +133,60 @@ export async function setEmailAutomation(
     .values({ userId, ...values })
     .onConflictDoUpdate({ target: userSettings.userId, set: values });
   return settings;
+}
+
+/**
+ * The person's assessment reminder settings, or null when this deployment
+ * can't email them.
+ */
+export async function getAssessmentReminders(
+  { id, email }: { id: string; email: string | null },
+  db: Database = getDb(),
+): Promise<{ enabled: boolean; timeZone: string } | null> {
+  if (!email || email.toLowerCase() !== reminderEmailConfig()?.to) return null;
+  const [row] = await db
+    .select({
+      enabled: userSettings.assessmentRemindersEnabled,
+      timeZone: userSettings.timeZone,
+    })
+    .from(userSettings)
+    .where(eq(userSettings.userId, id));
+  return row ?? { enabled: true, timeZone: "UTC" };
+}
+
+export async function setAssessmentReminders(
+  userId: string,
+  enabled: unknown,
+  db: Database = getDb(),
+): Promise<boolean> {
+  const value = z.boolean().parse(enabled);
+  await db
+    .insert(userSettings)
+    .values({ userId, assessmentRemindersEnabled: value })
+    .onConflictDoUpdate({
+      target: userSettings.userId,
+      set: { assessmentRemindersEnabled: value },
+    });
+  return value;
+}
+
+const timeZoneSchema = z.string().refine((timeZone) => {
+  try {
+    return Boolean(new Intl.DateTimeFormat("en-US", { timeZone }));
+  } catch {
+    return false;
+  }
+});
+
+/** Remembers the time zone the person is in, for the dates in emails. */
+export async function setTimeZone(
+  userId: string,
+  input: unknown,
+  db: Database = getDb(),
+): Promise<void> {
+  const timeZone = timeZoneSchema.parse(input);
+  await db
+    .insert(userSettings)
+    .values({ userId, timeZone })
+    .onConflictDoUpdate({ target: userSettings.userId, set: { timeZone } });
 }

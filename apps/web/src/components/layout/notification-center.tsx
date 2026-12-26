@@ -55,7 +55,9 @@ export function NotificationCenter({ unreadCount }: { unreadCount: number }) {
       markLocally((other) => other.id === item.id);
       void markNotificationReadAction(item.id);
     }
-    if (item.type === "REVIEW_NEEDED") router.push("/review");
+    // An assessment still in Review has no application yet.
+    const inReview = item.type === "ASSESSMENT_DUE" && !item.applicationId;
+    if (item.type === "REVIEW_NEEDED" || inReview) router.push("/review");
     else if (item.type === "INTEGRATION_ERROR") router.push("/integrations");
     else if (item.applicationId) {
       router.push(`/applications/${item.applicationId}`);

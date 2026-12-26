@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
+import { sendAssessmentReminders } from "@/server/services/assessment-reminders";
 import { syncAllGmail } from "@/server/services/scheduled-sync";
 
 // Vercel's limit for a function on the free plan.
@@ -14,12 +15,16 @@ function authorized(request: NextRequest): boolean {
 }
 
 /**
- * The hourly Gmail sync, called by Vercel Schedules with `CRON_SECRET` as a
- * bearer token. Without the secret configured, it refuses every request.
+ * The hourly Gmail sync, then reminders for what is due soon. Called by
+ * Vercel Schedules with `CRON_SECRET` as a bearer token. Without the secret
+ * configured, it refuses every request.
  */
 export async function GET(request: NextRequest) {
   if (!authorized(request)) return new NextResponse(null, { status: 401 });
-  const result = await syncAllGmail();
+  const result = {
+    ...(await syncAllGmail()),
+    reminders: await sendAssessmentReminders(),
+  };
   console.info(JSON.stringify({ event: "scheduled_gmail_sync", ...result }));
   return NextResponse.json(result);
 }

@@ -12,8 +12,10 @@ import {
 } from "@/server/services/fit";
 import { deleteAccount, deleteEmailData } from "@/server/services/privacy";
 import {
+  setAssessmentReminders,
   setAutoTrackSupportedSites,
   setEmailAutomation,
+  setTimeZone,
   updateFollowUpSettings,
   type FollowUpSettings,
 } from "@/server/services/settings";
@@ -44,6 +46,36 @@ export async function updateFollowUpSettingsAction(
       error: error instanceof Error ? error.name : "unknown",
     });
     return { ok: false, error: "Couldn't save your settings. Try again." };
+  }
+}
+
+export async function setAssessmentRemindersAction(
+  enabled: boolean,
+): Promise<ActionResult> {
+  const user = await requireUser();
+  try {
+    const value = await setAssessmentReminders(user.id, enabled);
+    revalidatePath("/settings");
+    return {
+      ok: true,
+      message: value
+        ? "Assessment reminders turned on."
+        : "Assessment reminders turned off.",
+    };
+  } catch {
+    return { ok: false, error: "Couldn't save your settings. Try again." };
+  }
+}
+
+/** Saved quietly from the browser; a zone it can't read changes nothing. */
+export async function saveTimeZoneAction(timeZone: string): Promise<void> {
+  const user = await requireUser();
+  try {
+    await setTimeZone(user.id, timeZone);
+  } catch (error) {
+    console.error("time_zone_save_failed", {
+      error: error instanceof Error ? error.name : "unknown",
+    });
   }
 }
 
