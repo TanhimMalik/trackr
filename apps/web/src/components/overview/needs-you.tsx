@@ -1,8 +1,13 @@
-import { INTERVIEW_TYPE_LABELS } from "@trackr/domain";
+import { dueMoment, INTERVIEW_TYPE_LABELS } from "@trackr/domain";
 import { Inbox, Unplug } from "lucide-react";
 import Link from "next/link";
+import {
+  AssessmentDoneButton,
+  AssessmentDueButton,
+} from "@/components/applications/assessment-actions";
 import { CompanyAvatar } from "@/components/applications/company-avatar";
 import { DateText, DateTimeText } from "@/components/date-text";
+import { DueDate, DueIn } from "@/components/due-text";
 import { Button } from "@/components/ui/button";
 import { daysSince, quietFor, timeUntil } from "@/lib/overview";
 import type { Agenda } from "@/server/services/agenda";
@@ -30,7 +35,7 @@ export function NeedsYouItem({
   title: string;
   href?: string;
   /** How soon, or how late, in red. */
-  urgent?: string;
+  urgent?: React.ReactNode;
   detail?: React.ReactNode;
   action?: React.ReactNode;
 }) {
@@ -66,7 +71,7 @@ export function NeedsYouItem({
 
 /** Everything waiting on the person, each with the way to deal with it. */
 export function NeedsYou({
-  agenda: { interviews, followUps, reviews },
+  agenda: { interviews, assessments, assessmentsInReview, followUps, reviews },
   gmail,
   now,
 }: {
@@ -76,18 +81,134 @@ export function NeedsYou({
 }) {
   const more = followUps.slice(MAX_FOLLOW_UPS);
   const empty =
-    interviews.length === 0 && followUps.length === 0 && !reviews && !gmail;
+    interviews.length === 0 &&
+    assessments.length === 0 &&
+    followUps.length === 0 &&
+    !reviews &&
+    !gmail;
+
+  const logo = (company: {
+    companyName: string;
+    companyDomain: string | null;
+  }) => (
+    <CompanyAvatar
+      name={company.companyName}
+      domain={company.companyDomain}
+      className="size-5 rounded-sm"
+    />
+  );
+
+  const assessmentItem = ({
+    applicationId,
+    eventId,
+    companyName,
+    companyDomain,
+    due,
+  }: Agenda["assessments"][number]) => (
+    <NeedsYouItem
+      key={eventId}
+      icon={logo({ companyName, companyDomain })}
+      title={companyName}
+      href={`/applications/${applicationId}`}
+      urgent={due && <DueIn due={due} now={now} />}
+      detail={
+        due ? (
+          <>
+            Assessment, <DueDate due={due} />
+          </>
+        ) : (
+          "Assessment, no due date"
+        )
+      }
+      action={
+        <div className="flex shrink-0 gap-2">
+          {!due && (
+            <AssessmentDueButton
+              eventId={eventId}
+              companyName={companyName}
+              due={due}
+            />
+          )}
+          <AssessmentDoneButton
+            applicationId={applicationId}
+            companyName={companyName}
+          />
+        </div>
+      }
+    />
+  );
+
+  // Whatever has a date comes first, soonest at the top.
+  const dated = [
+    ...interviews.map((interview) => ({
+      at: interview.at,
+      item: (
+        <NeedsYouItem
+          key={`${interview.applicationId}-${interview.at.toISOString()}`}
+          icon={logo(interview)}
+          title={interview.companyName}
+          href={`/applications/${interview.applicationId}`}
+          urgent={timeUntil(interview.at, now)}
+          detail={
+            <>
+              {INTERVIEW_TYPE_LABELS[interview.interviewType]},{" "}
+              <DateTimeText date={interview.at} withZone />
+            </>
+          }
+          action={
+            interview.meetingUrl && (
+              <Button asChild variant="outline" size="sm">
+                <a
+                  href={interview.meetingUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Join link for ${interview.companyName}`}
+                >
+                  Join link
+                </a>
+              </Button>
+            )
+          }
+        />
+      ),
+    })),
+    ...assessments.flatMap((assessment) =>
+      assessment.due
+        ? [{ at: dueMoment(assessment.due), item: assessmentItem(assessment) }]
+        : [],
+    ),
+    ...assessmentsInReview.map(({ id, due, ...company }) => ({
+      at: dueMoment(due),
+      item: (
+        <NeedsYouItem
+          key={id}
+          icon={logo(company)}
+          title={company.companyName}
+          urgent={<DueIn due={due} now={now} />}
+          detail={
+            <>
+              Assessment to review, <DueDate due={due} />
+            </>
+          }
+          action={
+            <Button asChild variant="outline" size="sm">
+              <Link
+                href="/review"
+                aria-label={`Review the email from ${company.companyName}`}
+              >
+                Review
+              </Link>
+            </Button>
+          }
+        />
+      ),
+    })),
+  ].sort((a, b) => a.at.getTime() - b.at.getTime());
 
   const followUpItem = (followUp: Agenda["followUps"][number]) => (
     <NeedsYouItem
       key={followUp.applicationId}
-      icon={
-        <CompanyAvatar
-          name={followUp.companyName}
-          domain={followUp.companyDomain}
-          className="size-5 rounded-sm"
-        />
-      }
+      icon={logo(followUp)}
       title={followUp.companyName}
       href={`/applications/${followUp.applicationId}`}
       urgent={
@@ -109,46 +230,13 @@ export function NeedsYou({
     <SectionCard id="needs-you" title="Needs you">
       {empty ? (
         <p className="border-t pt-3 text-muted-foreground">
-          Nothing right now. Interviews, follow-ups that are due and emails to
-          review show up here.
+          Nothing right now. Interviews, assessments, follow-ups that are due
+          and emails to review show up here.
         </p>
       ) : (
         <ul className="grid gap-x-8 lg:grid-cols-2">
-          {interviews.map((interview) => (
-            <NeedsYouItem
-              key={`${interview.applicationId}-${interview.at.toISOString()}`}
-              icon={
-                <CompanyAvatar
-                  name={interview.companyName}
-                  domain={interview.companyDomain}
-                  className="size-5 rounded-sm"
-                />
-              }
-              title={interview.companyName}
-              href={`/applications/${interview.applicationId}`}
-              urgent={timeUntil(interview.at, now)}
-              detail={
-                <>
-                  {INTERVIEW_TYPE_LABELS[interview.interviewType]},{" "}
-                  <DateTimeText date={interview.at} withZone />
-                </>
-              }
-              action={
-                interview.meetingUrl && (
-                  <Button asChild variant="outline" size="sm">
-                    <a
-                      href={interview.meetingUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`Join link for ${interview.companyName}`}
-                    >
-                      Join link
-                    </a>
-                  </Button>
-                )
-              }
-            />
-          ))}
+          {dated.map(({ item }) => item)}
+          {assessments.filter(({ due }) => !due).map(assessmentItem)}
           {gmail && (
             <NeedsYouItem
               icon={<Unplug className="size-4" aria-hidden="true" />}

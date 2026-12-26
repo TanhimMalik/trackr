@@ -54,12 +54,12 @@ export const DEMO_EMAILS: readonly DemoEmail[] = [
     subject: "Linear: your take-home assignment",
     body: [
       "Hi,",
-      "Thank you for your interest in the Software Engineer position at Linear. As the next step, we'd like you to complete a take-home assignment. You'll have 5 days to submit it once you open the link.",
+      "Thank you for your interest in the Software Engineer position at Linear. As the next step, please complete a take-home assignment within 5 days.",
       "Good luck!",
       "The Linear team",
     ].join("\n\n"),
     links: ["https://jobs.ashbyhq.com/linear/assessment"],
-    expect: "Moves Linear to Assessment",
+    expect: "Moves Linear to Assessment, due in 5 days",
   },
   {
     id: "rejection",

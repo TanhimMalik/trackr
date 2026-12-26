@@ -19,6 +19,8 @@ import {
   localDateInputValue,
   NO_SELECTION,
 } from "@/lib/applications/form-data";
+import { cn } from "@/lib/utils";
+import { DueFields, prepareDue } from "./due-fields";
 import { withUndo } from "./undo-event";
 
 const TYPE_OPTIONS = Object.entries(LOGGABLE_EVENTS).map(([value, label]) => ({
@@ -88,6 +90,7 @@ function LogActivityForm({
         );
         formData.delete("scheduledAtLocal");
         if (scheduledAt) formData.set("scheduledAt", scheduledAt);
+        prepareDue(formData);
       },
     },
   );
@@ -113,7 +116,11 @@ function LogActivityForm({
         error={errors.type}
         className="sm:col-span-2"
       />
-      <FormField label="Date" error={errors.occurredAt}>
+      <FormField
+        label="Date"
+        error={errors.occurredAt}
+        className={cn(type === "ASSESSMENT_RECEIVED" && "sm:col-span-2")}
+      >
         {(control) => (
           <Input
             {...control}
@@ -124,6 +131,12 @@ function LogActivityForm({
           />
         )}
       </FormField>
+      {type === "ASSESSMENT_RECEIVED" && (
+        <DueFields
+          error={errors.due}
+          hint="Leave it empty if you don’t know."
+        />
+      )}
       {isInterview && (
         <SelectField
           label="Interview type"

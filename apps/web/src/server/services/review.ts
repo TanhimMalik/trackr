@@ -1,8 +1,10 @@
 import "server-only";
 import {
+  dueFrom,
   normalizeCompanyName,
   type ApplicationEventType,
   type ApplicationStatus,
+  type Due,
   type EmailClassification,
   type ReviewItemKind,
 } from "@trackr/domain";
@@ -69,6 +71,8 @@ export type EmailReview = {
   createdAt: Date;
   email: ReviewEmail;
   eventType: ApplicationEventType | null;
+  /** When the assessment is due, if that's what it is and it says. */
+  due: Due | null;
   candidate: ReviewApplication | null;
 };
 
@@ -145,6 +149,9 @@ export async function listOpenReviewItems(
             typeof item.proposedEvent?.type === "string"
               ? (item.proposedEvent.type as ApplicationEventType)
               : null,
+          due: dueFrom(
+            (item.proposedEvent?.metadata ?? {}) as Record<string, unknown>,
+          ),
           candidate,
           email: {
             gmailMessageId: email.gmailMessageId,

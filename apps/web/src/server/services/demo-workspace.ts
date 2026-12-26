@@ -3,6 +3,7 @@ import {
   computeFit,
   DEFAULT_FOLLOW_UP_AFTER_DAYS,
   deriveApplicationState,
+  extractDeadline,
   FIT_PROMPT_VERSION,
   fitPostingText,
   notificationForEvent,
@@ -148,6 +149,16 @@ export function planApplication(
     const scheduledAt = demoEvent.interview
       ? interviewTime(demoEvent.interview, now)
       : null;
+    // Read from the email's words, as sync would.
+    const { subject, evidence } = seedEmailFor(demoEvent.type, {
+      companyName: data.companyName,
+      jobTitle: data.jobTitle,
+      platform: data.sourcePlatform ?? null,
+    });
+    const due =
+      isEmail && demoEvent.type === "ASSESSMENT_RECEIVED"
+        ? extractDeadline({ subject, body: evidence }, when)
+        : null;
     const input = validateEventInput({
       userId,
       applicationId,
@@ -160,7 +171,9 @@ export function planApplication(
       confidence: isEmail ? (demoEvent.confidence ?? 0.97) : null,
       metadata: scheduledAt
         ? { ...demoEvent.metadata, scheduledAt: scheduledAt.toISOString() }
-        : demoEvent.metadata,
+        : due
+          ? { due }
+          : demoEvent.metadata,
       dedupeKey: `demo:${crypto.randomUUID()}`,
     });
     return {

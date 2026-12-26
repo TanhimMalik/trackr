@@ -7,6 +7,7 @@ import {
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DateText, DateTimeText } from "@/components/date-text";
+import { DueDate, DueIn } from "@/components/due-text";
 import { LogFollowUpButton } from "./log-follow-up-button";
 import { Button } from "@/components/ui/button";
 import { formatSalary } from "@/lib/format";
@@ -25,6 +26,10 @@ import { ApplicationFit } from "./application-fit";
 import { ApplicationInterviews } from "./application-interviews";
 import { ApplicationNotes } from "./application-notes";
 import { ApplicationTimeline } from "./application-timeline";
+import {
+  AssessmentDoneButton,
+  AssessmentDueButton,
+} from "./assessment-actions";
 import { CompanyAvatar } from "./company-avatar";
 import { DetailNotice, DetailSection } from "./detail-section";
 import { formDefaultsFor } from "./form-defaults";
@@ -107,6 +112,9 @@ export async function ApplicationDetail({
     interview.scheduledAt >= now
       ? [{ ...interview, scheduledAt: interview.scheduledAt }]
       : [],
+  );
+  const assessment = agenda.assessments.find(
+    (waiting) => waiting.applicationId === application.id,
   );
   const followUp = agenda.followUps.find(
     (due) => due.applicationId === application.id,
@@ -196,6 +204,35 @@ export async function ApplicationDetail({
           </span>{" "}
           <span className="text-muted-foreground">
             <DateTimeText date={upcoming[0].scheduledAt} withZone />
+          </span>
+        </DetailNotice>
+      )}
+      {assessment && (
+        <DetailNotice
+          action={
+            <div className="flex shrink-0 gap-2">
+              <AssessmentDueButton
+                eventId={assessment.eventId}
+                companyName={application.companyName}
+                due={assessment.due}
+              />
+              <AssessmentDoneButton
+                applicationId={application.id}
+                companyName={application.companyName}
+              />
+            </div>
+          }
+        >
+          <span className="font-semibold">
+            Assessment{" "}
+            {assessment.due && (
+              <span className="text-now">
+                <DueIn due={assessment.due} now={now} />
+              </span>
+            )}
+          </span>{" "}
+          <span className="text-muted-foreground">
+            {assessment.due ? <DueDate due={assessment.due} /> : "No due date"}
           </span>
         </DetailNotice>
       )}

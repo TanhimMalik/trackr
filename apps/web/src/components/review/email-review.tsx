@@ -8,6 +8,7 @@ import {
   dismissEmailReviewAction,
 } from "@/app/(app)/review/actions";
 import { DateText } from "@/components/date-text";
+import { DueDate } from "@/components/due-text";
 import { FormField } from "@/components/forms/form-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -89,6 +90,11 @@ export function EmailReview({ item }: { item: Item }) {
         <p className="text-muted-foreground">
           Callback would record{" "}
           <span className="font-medium text-foreground">{update}</span>
+          {item.due && (
+            <>
+              , due <DueDate due={item.due} />,
+            </>
+          )}
           {candidate ? " here:" : " on a new application:"}
         </p>
       )}

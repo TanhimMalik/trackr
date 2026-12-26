@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatPercent, quietFor, timeUntil } from "./overview";
+import { dueIn, formatPercent, quietFor, timeUntil } from "./overview";
 
 const now = new Date(Date.UTC(2026, 9, 31, 12));
 const hours = (count: number) =>
@@ -19,6 +19,28 @@ describe("timeUntil", () => {
     expect(timeUntil(hours(23.5), now)).toBe("in 23 hours");
     expect(timeUntil(hours(1), now)).toBe("in 1 hour");
     expect(timeUntil(hours(0.5), now)).toBe("within the hour");
+  });
+});
+
+describe("dueIn", () => {
+  it("counts to a moment, then how late it is", () => {
+    const at = (count: number) =>
+      dueIn({ kind: "time", at: hours(count).toISOString() }, now);
+    expect(at(48)).toBe("due in 2 days");
+    expect(at(5)).toBe("due in 5 hours");
+    expect(at(-5)).toBe("overdue");
+    expect(at(-24 * 3)).toBe("3 days overdue");
+  });
+
+  it("counts calendar days where the person is", () => {
+    const on = (day: string, timeZone = "UTC") =>
+      dueIn({ kind: "day", on: day }, now, timeZone);
+    expect(on("2026-11-03")).toBe("due in 3 days");
+    expect(on("2026-11-01")).toBe("due tomorrow");
+    expect(on("2026-10-31")).toBe("due today");
+    expect(on("2026-10-30")).toBe("1 day overdue");
+    // Already November 1 there.
+    expect(on("2026-11-01", "Pacific/Auckland")).toBe("due today");
   });
 });
 

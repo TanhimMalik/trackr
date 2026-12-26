@@ -244,6 +244,7 @@ export const DEMO_APPLICATIONS: DemoApplication[] = [
     events: [
       ...capturedAndConfirmed(24),
       email("ASSESSMENT_RECEIVED", 19, { confidence: 0.98 }),
+      { type: "ASSESSMENT_COMPLETED", day: 16, hour: 21, via: "manual" },
     ],
   },
   {
@@ -269,7 +270,7 @@ export const DEMO_APPLICATIONS: DemoApplication[] = [
     employmentType: "FULL_TIME",
     source: "INDEED",
     sourcePlatform: "GREENHOUSE",
-    events: [...capturedAndConfirmed(30, 18), email("ASSESSMENT_RECEIVED", 23)],
+    events: [...capturedAndConfirmed(30, 18), email("ASSESSMENT_RECEIVED", 4)],
   },
   {
     companyName: "Notion",

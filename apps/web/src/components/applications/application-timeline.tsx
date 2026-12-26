@@ -1,10 +1,12 @@
 import {
   ACTIVE_STATUSES,
   APPLICATION_STATUS_LABELS,
+  dueFrom,
   INTERVIEW_TYPE_LABELS,
   type ApplicationStatus,
 } from "@trackr/domain";
 import { DateText, DateTimeText } from "@/components/date-text";
+import { DueDate } from "@/components/due-text";
 import {
   describeEvent,
   eventActionFor,
@@ -124,6 +126,7 @@ export function EventRecord({
 }) {
   const entry = describeEvent(event);
   const action = eventActionFor(event, activeEvents);
+  const due = dueFrom(event.metadata);
   const url = event.email && gmailMessageUrl(event.email.gmailMessageId);
 
   return (
@@ -140,6 +143,13 @@ export function EventRecord({
             <span className="font-condensed font-medium text-muted-foreground">
               {" "}
               {entry.detail}
+            </span>
+          )}
+          {due && (
+            <span className="font-condensed font-medium text-muted-foreground">
+              {" "}
+              Due <DueDate due={due} />
+              {event.metadata.dueEdited === true && ", set by you"}
             </span>
           )}
         </p>

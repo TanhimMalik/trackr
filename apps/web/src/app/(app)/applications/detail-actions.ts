@@ -10,6 +10,7 @@ import { ZodError } from "zod";
 import {
   activityFormValues,
   contactFormValues,
+  dueFormValue,
   interviewFormValues,
   LOGGABLE_EVENTS,
   type LoggableEventType,
@@ -17,6 +18,10 @@ import {
 import { firstErrorPerField } from "@/lib/forms";
 import { requireUser } from "@/server/auth/session";
 import { logActivity } from "@/server/services/applications";
+import {
+  completeAssessment,
+  setAssessmentDue,
+} from "@/server/services/assessments";
 import {
   createContact,
   deleteContact,
@@ -81,6 +86,39 @@ export async function logActivityAction(
     };
   } catch (error) {
     return failure(error, GONE);
+  }
+}
+
+/** Records an application's assessment as finished, now. */
+export async function completeAssessmentAction(
+  applicationId: string,
+): Promise<ApplicationFormState> {
+  const user = await requireUser();
+  try {
+    const { eventId } = await completeAssessment(user.id, applicationId);
+    revalidate();
+    return { ok: true, message: "Marked the assessment done.", eventId };
+  } catch (error) {
+    return failure(error, GONE);
+  }
+}
+
+export async function setAssessmentDueAction(
+  eventId: string,
+  _state: ApplicationFormState,
+  formData: FormData,
+): Promise<ApplicationFormState> {
+  const user = await requireUser();
+  try {
+    const due = dueFormValue(formData);
+    await setAssessmentDue(user.id, eventId, due);
+    revalidate();
+    return {
+      ok: true,
+      message: due ? "Saved the due date." : "Removed the due date.",
+    };
+  } catch (error) {
+    return failure(error, "This assessment no longer exists.");
   }
 }
 

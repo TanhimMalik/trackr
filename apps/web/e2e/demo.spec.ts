@@ -58,6 +58,42 @@ test("a follow-up is logged and undone from the overview", async () => {
   await expectFitsPhone(page);
 });
 
+test("an assessment shows when it's due, and is dated and marked done", async () => {
+  const needsYou = page.getByRole("region", { name: "Needs you" });
+  await expect(
+    needsYou.getByRole("listitem").filter({ hasText: "Dropbox" }),
+  ).toContainText(/due in \d days/);
+  await needsYou.getByRole("link", { name: "Dropbox" }).click();
+
+  await page
+    .getByRole("button", { name: "Change date for Dropbox’s assessment" })
+    .click();
+  const dialog = page.getByRole("dialog", { name: "Assessment due date" });
+  await expectAccessible(page);
+  const inTenDays = await page.evaluate(() => {
+    const date = new Date();
+    date.setDate(date.getDate() + 10);
+    return date.toLocaleDateString("en-CA");
+  });
+  await dialog.getByLabel("Due date").fill(inTenDays);
+  await dialog.getByLabel("Time (optional)").fill("");
+  await dialog.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Saved the due date.")).toBeVisible();
+  // Here, and on the overview behind it.
+  await expect(page.getByText("due in 10 days")).toHaveCount(2);
+  await expectFitsPhone(page);
+
+  await page.goto("/overview");
+  const done = needsYou.getByRole("button", {
+    name: "Mark Dropbox’s assessment done",
+  });
+  await done.click();
+  await expect(done).toBeHidden();
+  await page.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(done).toBeVisible();
+  await expectFitsPhone(page);
+});
+
 test("the navigation shows what's waiting for review", async () => {
   await page
     .getByRole("navigation", { name: "Main" })

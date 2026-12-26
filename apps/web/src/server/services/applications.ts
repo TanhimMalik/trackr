@@ -528,7 +528,9 @@ export async function logActivity(
         }
       : data.type === "NEXT_ROUND"
         ? { isFinalRound: data.isFinalRound }
-        : {};
+        : data.type === "ASSESSMENT_RECEIVED" && data.due
+          ? { due: data.due, dueEdited: true }
+          : {};
 
   return processApplicationEvent(
     {

@@ -30,6 +30,8 @@ describe("getAgenda", () => {
   it("is empty for a new account", async () => {
     expect(await getAgenda(userId, { now }, testDb.db)).toEqual({
       interviews: [],
+      assessments: [],
+      assessmentsInReview: [],
       followUps: [],
       reviews: 0,
     });

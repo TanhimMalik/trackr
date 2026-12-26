@@ -1,8 +1,10 @@
 import {
   contactTypeSchema,
+  dueSchema,
   interviewStatusSchema,
   interviewTypeSchema,
   type ApplicationEventType,
+  type Due,
 } from "@trackr/domain";
 import { z } from "zod";
 import { optional, text } from "./form-data";
@@ -84,6 +86,7 @@ export const activityInputSchema = z
     interviewKind: interviewTypeSchema.nullish(),
     scheduledAt: timestamp("Pick the interview's date and time.").nullish(),
     isFinalRound: z.boolean().default(false),
+    due: dueSchema.nullish(),
   })
   .refine(
     (input) => input.occurredAt.getTime() <= Date.now() + FUTURE_SLACK_MS,
@@ -129,7 +132,16 @@ export function activityFormValues(formData: FormData) {
     interviewKind: optional(formData, "interviewKind"),
     scheduledAt: optional(formData, "scheduledAt"),
     isFinalRound: formData.get("isFinalRound") === "on",
+    due: dueFormValue(formData),
   };
+}
+
+/** A due date as typed: a day, or an exact time when one was given too. */
+export function dueFormValue(formData: FormData): Due | null {
+  const at = optional(formData, "dueAt");
+  const on = optional(formData, "dueOn");
+  if (at) return { kind: "time", at };
+  return on ? { kind: "day", on } : null;
 }
 
 /**

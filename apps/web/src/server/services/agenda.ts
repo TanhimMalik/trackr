@@ -4,6 +4,11 @@ import { and, asc, eq, gte } from "drizzle-orm";
 import { getDb } from "@/server/db/client";
 import { applications, interviews } from "@/server/db/schema";
 import type { Database } from "@/server/db/types";
+import {
+  listAssessments,
+  type AssessmentInReview,
+  type WaitingAssessment,
+} from "./assessments";
 import { dueFollowUps } from "./reminders";
 import { countOpenReviewItems } from "./review";
 import { getFollowUpSettings } from "./settings";
@@ -22,6 +27,10 @@ export type Agenda = {
     interviewType: InterviewType;
     meetingUrl: string | null;
   })[];
+  /** Assessments to do, soonest due first, undated ones last. */
+  assessments: WaitingAssessment[];
+  /** Deadlines in emails that still wait for a decision. */
+  assessmentsInReview: AssessmentInReview[];
   /** Applications due a follow-up, most recently due first. */
   followUps: (AgendaApplication &
     Pick<FollowUpReminder, "kind" | "quietSince" | "dueAt">)[];
@@ -36,13 +45,13 @@ const application = {
   jobTitle: applications.jobTitle,
 };
 
-/** What needs the person next: upcoming interviews, follow-ups due, reviews. */
+/** What needs the person next. */
 export async function getAgenda(
   userId: string,
   { now = new Date() }: { now?: Date } = {},
   db: Database = getDb(),
 ): Promise<Agenda> {
-  const [upcoming, followUps, reviews] = await Promise.all([
+  const [upcoming, assessments, followUps, reviews] = await Promise.all([
     db
       .select({
         ...application,
@@ -60,6 +69,7 @@ export async function getAgenda(
         ),
       )
       .orderBy(asc(interviews.scheduledAt)),
+    listAssessments(userId, { now }, db),
     // From the applications, not the notifications: reading a reminder
     // doesn't mean the follow-up happened.
     getFollowUpSettings(userId, db).then(async ({ enabled, afterDays }) =>
@@ -69,6 +79,8 @@ export async function getAgenda(
   ]);
   return {
     interviews: upcoming.map((row) => ({ ...row, at: row.at! })),
+    assessments: assessments.waiting,
+    assessmentsInReview: assessments.inReview,
     followUps: followUps.sort((a, b) => b.dueAt.getTime() - a.dueAt.getTime()),
     reviews,
   };
