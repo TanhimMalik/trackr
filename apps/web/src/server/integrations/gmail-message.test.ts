@@ -82,9 +82,49 @@ describe("Gmail messages", () => {
     });
   });
 
-  it("leaves calendar times in a named zone for the person to confirm", () => {
+  it("reads calendar times in the zone they name", () => {
+    const invite = (start: string) =>
+      [
+        "BEGIN:VCALENDAR",
+        "BEGIN:VTIMEZONE",
+        "TZID:America/New_York",
+        "BEGIN:DAYLIGHT",
+        "DTSTART:19700308T020000",
+        "END:DAYLIGHT",
+        "END:VTIMEZONE",
+        "BEGIN:VEVENT",
+        start,
+        "DTEND;TZID=America/New_York:20261015T150000",
+        "END:VEVENT",
+        "END:VCALENDAR",
+      ].join("\r\n");
+    const twoInNewYork = "2026-10-15T18:00:00.000Z";
+    for (const start of [
+      "DTSTART:20261015T180000Z",
+      "DTSTART;TZID=America/New_York:20261015T140000",
+      "DTSTART;VALUE=DATE-TIME;TZID=America/New_York:20261015T140000",
+      'DTSTART;TZID="Eastern Standard Time":20261015T140000',
+      "DTSTART;TZID=Eastern Standard Time:20261015T140000",
+      "DTSTART;TZID=Pacific Standard Time:20261015T110000",
+    ]) {
+      expect(calendarStart(invite(start)), start).toBe(twoInNewYork);
+    }
+    // No zone, one it doesn't know, or no time at all: left for the person.
+    for (const start of [
+      "DTSTART:20261015T140000",
+      "DTSTART;TZID=Custom Zone 1:20261015T140000",
+      "DTSTART;VALUE=DATE:20261015",
+    ]) {
+      expect(calendarStart(invite(start)), start).toBeNull();
+    }
+  });
+
+  it("doesn't read a canceled invitation as a time to be there", () => {
+    const event = "BEGIN:VEVENT\r\nDTSTART:20261015T180000Z\r\nEND:VEVENT";
+    expect(calendarStart(`METHOD:REQUEST\r\n${event}`)).not.toBeNull();
+    expect(calendarStart(`METHOD:CANCEL\r\n${event}`)).toBeNull();
     expect(
-      calendarStart("DTSTART;TZID=America/New_York:20261015T140000"),
+      calendarStart(event.replace("END:", "STATUS:CANCELLED\r\nEND:")),
     ).toBeNull();
   });
 });

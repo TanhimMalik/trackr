@@ -1,4 +1,5 @@
 import { dueMoment, type Due } from "../assessments";
+import { zonedTime } from "../time-zone";
 import type { EmailContent } from "./types";
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -196,35 +197,6 @@ function calendarDay(
   return null;
 }
 
-/** The moment a clock in the zone shows this time on this day. */
-function inZone(on: string, minutes: number, timeZone: string): Date {
-  const wall = Date.parse(on) + minutes * 60_000;
-  const shown = (at: number) => {
-    const parts = Object.fromEntries(
-      new Intl.DateTimeFormat("en-US", {
-        timeZone,
-        hourCycle: "h23",
-        year: "numeric",
-        month: "numeric",
-        day: "numeric",
-        hour: "numeric",
-        minute: "numeric",
-      })
-        .formatToParts(at)
-        .map(({ type, value }) => [type, Number(value)]),
-    );
-    return Date.UTC(
-      parts.year!,
-      parts.month! - 1,
-      parts.day,
-      parts.hour,
-      parts.minute,
-    );
-  };
-  const guess = wall - (shown(wall) - wall);
-  return new Date(guess - (shown(guess) - wall));
-}
-
 function statedDue(sentence: string, receivedAt: Date): Due[] {
   return [...sentence.matchAll(DATE)].flatMap((match): Due[] => {
     const before = sentence.slice(0, match.index);
@@ -258,7 +230,7 @@ function statedDue(sentence: string, receivedAt: Date): Due[] {
     const region = (zone.groups?.region ?? zone.groups?.named)
       ?.charAt(0)
       .toLowerCase();
-    const at = inZone(on, minutes, region ? REGIONS[region]! : "UTC");
+    const at = zonedTime(on, minutes, region ? REGIONS[region]! : "UTC");
     return at > receivedAt ? [{ kind: "time", at: at.toISOString() }] : [];
   });
 }

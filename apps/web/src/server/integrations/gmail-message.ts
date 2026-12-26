@@ -1,6 +1,7 @@
 import {
   cleanEmailBody,
   htmlToText,
+  zonedTime,
   type EmailContent,
   type EmailMetadata,
 } from "@trackr/domain";
@@ -83,17 +84,41 @@ function* walk(part: GmailPart | undefined): Generator<GmailPart> {
   for (const child of part.parts ?? []) yield* walk(child);
 }
 
+// Outlook's names for the zones in the US.
+const OUTLOOK_ZONES: Record<string, string> = {
+  "Eastern Standard Time": "America/New_York",
+  "Central Standard Time": "America/Chicago",
+  "Mountain Standard Time": "America/Denver",
+  "Pacific Standard Time": "America/Los_Angeles",
+};
+
 /**
- * The start of a calendar invitation, when it is given in UTC
- * ("DTSTART:20261015T180000Z"). Times in a named zone are left for the person
- * to confirm rather than guessed.
+ * The start of a calendar invitation, in UTC ("DTSTART:20261015T180000Z") or
+ * in a zone it names ("DTSTART;TZID=America/New_York:20261015T140000"). Null
+ * without a zone Callback knows, rather than a guess, and when it's canceled.
  */
 export function calendarStart(ics: string): string | null {
-  const match = ics.match(/^DTSTART(?:;VALUE=DATE-TIME)?:(\d{8}T\d{6}Z)\s*$/m);
+  if (/^(METHOD:CANCEL|STATUS:CANCELLED)\s*$/m.test(ics)) return null;
+  // The zone's own definition comes first, with start dates from decades ago.
+  const event = ics.slice(Math.max(0, ics.indexOf("BEGIN:VEVENT")));
+  const match = event.match(
+    /^DTSTART((?:;[^:\r\n]*)?):(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})\d{2}(Z?)\s*$/m,
+  );
   if (!match) return null;
-  const [, date] = match;
-  const iso = `${date!.slice(0, 4)}-${date!.slice(4, 6)}-${date!.slice(6, 8)}T${date!.slice(9, 11)}:${date!.slice(11, 13)}:${date!.slice(13, 15)}Z`;
-  return Number.isNaN(Date.parse(iso)) ? null : new Date(iso).toISOString();
+  const [, params, year, month, day, hour, minute, utc] = match;
+  const named = params!.match(/;TZID="?([^";]+)"?/)?.[1];
+  const zone = utc ? "UTC" : named && (OUTLOOK_ZONES[named] ?? named);
+  if (!zone) return null;
+  try {
+    return zonedTime(
+      `${year}-${month}-${day}`,
+      Number(hour) * 60 + Number(minute),
+      zone,
+    ).toISOString();
+  } catch (error) {
+    if (error instanceof RangeError) return null;
+    throw error;
+  }
 }
 
 /** The full message as the classifier needs it. The body stays in memory. */
