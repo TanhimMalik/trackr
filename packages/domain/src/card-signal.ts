@@ -7,6 +7,7 @@ import { APPLICATION_SOURCE_LABELS } from "./labels";
 
 const SIGNAL_EVENT_LABELS = {
   ASSESSMENT_RECEIVED: "Assessment received",
+  ASSESSMENT_COMPLETED: "Assessment done",
   RECRUITER_CONTACT: "Recruiter reached out",
   INTERVIEW_REQUESTED: "Interview requested",
   INTERVIEW_SCHEDULED: "Interview scheduled",

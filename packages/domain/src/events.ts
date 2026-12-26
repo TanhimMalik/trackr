@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { dueSchema } from "./assessments";
 import {
   applicationStatusSchema,
   interviewTypeSchema,
@@ -15,6 +16,12 @@ const interviewMetadata = z.object({
   isFinalRound: z.boolean().optional(),
 });
 
+const assessmentMetadata = z.object({
+  due: dueSchema.nullish(),
+  /** The person set or cleared the date, so emails no longer change it. */
+  dueEdited: z.boolean().optional(),
+});
+
 /**
  * Metadata accepted for each event type. Stored as JSON on the event, so dates
  * are ISO strings. Unknown keys are stripped.
@@ -23,7 +30,8 @@ export const eventMetadataSchemas = {
   JOB_SAVED: noMetadata,
   APPLICATION_SUBMITTED: noMetadata,
   APPLICATION_CONFIRMATION_RECEIVED: noMetadata,
-  ASSESSMENT_RECEIVED: noMetadata,
+  ASSESSMENT_RECEIVED: assessmentMetadata,
+  ASSESSMENT_COMPLETED: noMetadata,
   RECRUITER_CONTACT: noMetadata,
   INTERVIEW_REQUESTED: interviewMetadata,
   INTERVIEW_SCHEDULED: interviewMetadata,

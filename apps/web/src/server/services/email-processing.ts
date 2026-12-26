@@ -3,6 +3,7 @@ import {
   CLASSIFICATION_EVENTS,
   classifyEmail,
   combineWithLlm,
+  extractDeadline,
   extractEmailDetails,
   LLM_PROMPT_VERSION,
   needsLlm,
@@ -12,6 +13,7 @@ import {
   senderDomain,
   type ApplicationEventType,
   type ClassificationMethod,
+  type Due,
   type EmailContent,
   type EmailMetadata,
   type ExtractedDetails,
@@ -91,6 +93,7 @@ function proposedEvent(
   rule: RuleClassification,
   details: ExtractedDetails,
   method: ClassificationMethod,
+  due: Due | null,
 ): ProposedEvent {
   const interview = type.startsWith("INTERVIEW_");
   return {
@@ -110,7 +113,9 @@ function proposedEvent(
         }
       : type === "NEXT_ROUND" && details.isFinalRound
         ? { isFinalRound: true }
-        : {},
+        : due
+          ? { due }
+          : {},
     dedupeKey: `email:${messageId}`,
   };
 }
@@ -360,6 +365,10 @@ export async function processIncomingEmail(
     }
   }
   const eventType = CLASSIFICATION_EVENTS[rule.classification];
+  const due =
+    eventType === "ASSESSMENT_RECEIVED"
+      ? extractDeadline(content, received)
+      : null;
 
   const outcome = await db.transaction(
     async (
@@ -433,6 +442,7 @@ export async function processIncomingEmail(
         rule,
         details,
         method,
+        due,
       );
 
       if (route.action === "create") {

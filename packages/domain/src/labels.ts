@@ -29,6 +29,7 @@ export const APPLICATION_EVENT_LABELS: Record<ApplicationEventType, string> = {
   APPLICATION_SUBMITTED: "Applied",
   APPLICATION_CONFIRMATION_RECEIVED: "Application confirmation received",
   ASSESSMENT_RECEIVED: "Assessment received",
+  ASSESSMENT_COMPLETED: "Assessment done",
   RECRUITER_CONTACT: "Recruiter contacted you",
   INTERVIEW_REQUESTED: "Interview requested",
   INTERVIEW_SCHEDULED: "Interview scheduled",

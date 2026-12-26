@@ -74,8 +74,9 @@ export default function PrivacyPage() {
                 <li>
                   <strong className="font-semibold">Job email:</strong> it keeps
                   the sender, subject, date, Gmail&apos;s short preview and what
-                  it found, such as the company, the role, a recruiter&apos;s
-                  name and address, and the sentence behind an update.
+                  it found, such as the company, the role, an assessment&apos;s
+                  due date, a recruiter&apos;s name and address, and the
+                  sentence behind an update.
                 </li>
                 <li>
                   <strong className="font-semibold">Everything else:</strong> it

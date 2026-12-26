@@ -57,6 +57,8 @@ An email or a captured application is scored against existing applications by jo
 
 Claude's confidence is capped below 0.95 unless the rules agree, and offers or rejections it finds alone always ask. Dates decide which application an email belongs to: an interview invitation after a rejection starts a new application.
 
+An assessment's due date is read by rules alone. It is set only when the wording clearly means a deadline, so "we'll reply within 3 days" or an ambiguous 3/4 sets nothing. Several emails can be about one assessment: a date the person set wins, then a date an email states, and a reminder that repeats "within 5 days" never pushes the deadline back.
+
 Sync reads small batches, oldest first, and saves its place after each one. A failed message is retried on the next sync, and a revoked connection asks to reconnect.
 
 ## Extension

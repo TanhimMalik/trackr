@@ -80,6 +80,7 @@ export function targetStatus(event: StatusEvent): ApplicationStatus | null {
       return "REJECTED";
     case "APPLICATION_WITHDRAWN":
       return "WITHDRAWN";
+    case "ASSESSMENT_COMPLETED":
     case "FOLLOW_UP_SENT":
       return null;
     case "STATUS_OVERRIDDEN":
