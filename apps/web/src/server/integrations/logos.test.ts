@@ -58,6 +58,21 @@ describe("fetchCompanyLogo", () => {
     ).toBeNull();
   });
 
+  it("tries www when the bare domain has no icon", async () => {
+    const fetchImpl = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(null, { status: 404 }))
+      .mockResolvedValueOnce(
+        new Response(png, { headers: { "content-type": "image/png" } }),
+      );
+    const logo = await fetchCompanyLogo("paloaltonetworks.com", fetchImpl);
+
+    expect(logo?.contentType).toBe("image/png");
+    expect(fetchImpl.mock.calls[1]![0]).toContain(
+      "domain=www.paloaltonetworks.com&",
+    );
+  });
+
   it("refuses SVG and non-image responses", async () => {
     for (const type of ["image/svg+xml", "text/html; charset=utf-8"]) {
       expect(

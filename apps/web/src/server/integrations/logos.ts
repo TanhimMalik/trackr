@@ -33,10 +33,20 @@ export async function fetchCompanyLogo(
   fetchImpl: typeof fetch = fetch,
 ): Promise<Logo | null> {
   if (!isLogoDomain(domain)) return null;
+  // Some sites, such as paloaltonetworks.com, only have an icon under www.
+  return (
+    (await fetchIcon(domain, fetchImpl)) ??
+    (await fetchIcon(`www.${domain}`, fetchImpl))
+  );
+}
 
+async function fetchIcon(
+  host: string,
+  fetchImpl: typeof fetch,
+): Promise<Logo | null> {
   try {
     const response = await fetchImpl(
-      `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=128`,
+      `https://www.google.com/s2/favicons?domain=${encodeURIComponent(host)}&sz=128`,
       {
         signal: AbortSignal.timeout(5000),
         next: { revalidate: WEEK_SECONDS },
