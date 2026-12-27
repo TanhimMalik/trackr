@@ -9,6 +9,7 @@ import {
   NO_REPLY,
   PERSONAL_MAIL_DOMAINS,
   senderDomain,
+  SHARED_MAIL_DOMAINS,
 } from "./vocabulary";
 
 export type ExtractedDetails = {
@@ -294,7 +295,11 @@ export function extractEmailDetails(email: EmailContent): ExtractedDetails {
   const personal =
     !fromAts && !NO_REPLY.test(email.fromEmail.split("@")[0] ?? "");
   const domain =
-    fromAts || isFromDomain(email.fromEmail, PERSONAL_MAIL_DOMAINS)
+    fromAts ||
+    isFromDomain(email.fromEmail, [
+      ...PERSONAL_MAIL_DOMAINS,
+      ...SHARED_MAIL_DOMAINS,
+    ])
       ? null
       : senderDomain(email.fromEmail);
 

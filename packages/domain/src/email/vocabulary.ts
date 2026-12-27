@@ -190,6 +190,16 @@ export const NOT_EMPLOYERS = [
 export const SUPPORT_TICKET =
   /\bticket (received|created|updated|resolved|closed)\b|^(re: )?#[a-z]+-\d+/i;
 
+/** Hiring platforms whose address would otherwise be saved as the employer's. */
+export const SHARED_MAIL_DOMAINS = [
+  "breezy-mail.com",
+  "gem.com",
+  "icims.eu",
+  "oracle.com",
+  "ripplematch.com",
+  "talemetryservice.com",
+];
+
 /** Personal mail: the domain says nothing about where someone works. */
 export const PERSONAL_MAIL_DOMAINS = [
   "gmail.com",

@@ -40,6 +40,15 @@ describe.each(EMAIL_FIXTURES)("$id", ({ email, expected }) => {
   });
 });
 
+it("never saves a hiring platform's address as the employer's", () => {
+  const details = extractEmailDetails({
+    ...EMAIL_FIXTURES[0]!.email,
+    fromName: "Contoso via RippleMatch",
+    fromEmail: "notifications@ripplematch.com",
+  });
+  expect(details.companyDomain).toBeNull();
+});
+
 describe("quality report", () => {
   it("scores the rules over the corpus", () => {
     const items: LabeledEmail[] = EMAIL_FIXTURES.map(
