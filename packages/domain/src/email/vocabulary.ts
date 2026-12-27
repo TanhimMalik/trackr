@@ -181,6 +181,9 @@ export const NOT_EMPLOYERS = [
   "hpd.nyc.gov",
   // Seekr, another tracker: it repeats what employers confirm themselves.
   "projectbasta.com",
+  // Marketplaces for contract gigs.
+  "mercor.com",
+  "micro1.ai",
 ];
 
 /** A help desk's mail about a request: "#codility-123", "Ticket Closed". */

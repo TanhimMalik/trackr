@@ -1108,4 +1108,24 @@ export const EMAIL_FIXTURES: EmailFixture[] = [
     }),
     expected: { relevant: false },
   },
+  {
+    id: "gig-marketplace-application",
+    email: email({
+      fromName: "Mercor",
+      fromEmail: "no-reply@mercor.com",
+      subject: "Application Submitted - Quality Analyst on Mercor",
+      body: "Thank you for applying. We have received your application and will review it.",
+    }),
+    expected: { relevant: false },
+  },
+  {
+    id: "gig-marketplace-interview",
+    email: email({
+      fromName: "micro1",
+      fromEmail: "team@micro1.ai",
+      subject: "Your micro1 interview is pending",
+      body: "Complete your interview to stay in consideration for the Software Engineer application.",
+    }),
+    expected: { relevant: false },
+  },
 ];
