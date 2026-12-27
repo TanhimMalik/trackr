@@ -808,6 +808,24 @@ describe("routing rules", () => {
   });
 });
 
+it("ignores the person's own replies", async () => {
+  const mailbox: Mail[] = [
+    {
+      id: "own-reply",
+      from: "Sam Carter <sam.carter@gmail.com>",
+      subject: "Re: Your interview for the Software Engineer role",
+      body: "Hi, my coding assessment is complete. When is my interview scheduled?",
+      labels: ["SENT"],
+    },
+  ];
+  const result = await syncGmail(
+    userId,
+    { fetchImpl: fakeGmail({ mailbox }).fetchImpl, now },
+    testDb.db,
+  );
+  expect(result.outcomes).toMatchObject({ ignored: 1, created: 0, review: 0 });
+});
+
 describe("routing by date", () => {
   const signal = (fields: Partial<EmailSignal>): EmailSignal => ({
     classification: "REJECTION",

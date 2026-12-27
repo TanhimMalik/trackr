@@ -814,4 +814,298 @@ export const EMAIL_FIXTURES: EmailFixture[] = [
     }),
     expected: { relevant: false },
   },
+
+  // Shapes that were once filed under the wrong name, or weren't jobs
+  {
+    // The company ends where the sentence carries on.
+    id: "company-then-and",
+    email: email({
+      fromName: "Wingtip Talent Acquisition",
+      fromEmail: "do_not_reply@wingtip.example",
+      subject:
+        "Application Received! Thanks for applying to the Software Engineer 1 Role at Wingtip",
+      body: "Hi Sam,\n\nThank you for your interest in Wingtip and for taking the time to apply. We have received your application.",
+    }),
+    expected: {
+      relevant: true,
+      classification: "APPLICATION_CONFIRMATION",
+      companyName: "Wingtip",
+    },
+  },
+  {
+    id: "company-with-and",
+    email: email({
+      fromName: "Fabrikam and Sons",
+      fromEmail: "no-reply@us.greenhouse-mail.io",
+      subject: "Thank you for applying to Fabrikam and Sons",
+      body: "Hi Sam, we've received your application.",
+    }),
+    expected: {
+      relevant: true,
+      classification: "APPLICATION_CONFIRMATION",
+      companyName: "Fabrikam and Sons",
+    },
+  },
+  {
+    // A no-break space after "to", and an address for a name.
+    id: "sender-name-is-an-address",
+    email: email({
+      fromName: "wtpcareers@people.wtp.example",
+      fromEmail: "wtpcareers@people.wtp.example",
+      subject:
+        "Thank You for Applying to Wingtip - 70012 - Associate, Full-Stack Engineer",
+      body: "Dear Sam, we have received your application and will review it.",
+    }),
+    expected: {
+      relevant: true,
+      classification: "APPLICATION_CONFIRMATION",
+      companyName: "Wingtip",
+    },
+  },
+  {
+    id: "sender-address-with-employer",
+    email: email({
+      fromName:
+        "noreply@hr1.northwind.example (Northwind Transit Authority) via Talemetry",
+      fromEmail: "mailer@transactional.talemetryservice.com",
+      subject:
+        "Your Application for Application Developer Levels 1-5 at the Northwind Transit Authority",
+      body: "Thank you for applying. We have received your application.",
+    }),
+    expected: {
+      relevant: true,
+      classification: "APPLICATION_CONFIRMATION",
+      companyName: "Northwind Transit Authority",
+      jobTitle: "Application Developer Levels 1-5",
+    },
+  },
+  {
+    id: "workday-system-sender",
+    email: email({
+      fromName: "WorkdaySystemDoNotReply",
+      fromEmail: "fabrikam@myworkday.com",
+      subject: "Your Application",
+      body: "Dear Sam, thank you for applying. We have received your application and will be in touch.",
+    }),
+    expected: {
+      relevant: true,
+      classification: "APPLICATION_CONFIRMATION",
+      companyName: "Fabrikam",
+    },
+  },
+  {
+    // The recruiter's name is on it; the employer is in the subject.
+    id: "assessment-sent-by-a-person",
+    email: email({
+      fromName: "Jordan Lee",
+      fromEmail: "noreply@mail.modernhire.com",
+      subject:
+        "You are invited to complete an online assessment with Contoso Networks, Inc.",
+      body: "Hi Sam, please complete your On-Demand assessment.",
+    }),
+    expected: {
+      relevant: true,
+      classification: "ASSESSMENT",
+      companyName: "Contoso Networks",
+    },
+  },
+  {
+    id: "assessment-employer-first",
+    email: email({
+      fromName: "HireVue Invitation",
+      fromEmail: "noreply@mail.modernhire.com",
+      subject: "Contoso Networks, Inc. IT Software Engineer assessment",
+      body: "Hi Sam, complete your On-Demand assessment for the IT Software Engineer opportunity.",
+    }),
+    expected: {
+      relevant: true,
+      classification: "ASSESSMENT",
+      companyName: "Contoso Networks",
+      jobTitle: "IT Software Engineer",
+    },
+  },
+  {
+    id: "assessment-final-reminder",
+    email: email({
+      fromName: "CodeSignal",
+      fromEmail: "no-reply@codesignal.com",
+      subject: "Final Reminder: Your Tailspin coding assessment expires soon!",
+      body: "Your assessment expires in 24 hours.",
+    }),
+    expected: {
+      relevant: true,
+      classification: "ASSESSMENT",
+      companyName: "Tailspin",
+    },
+  },
+  {
+    id: "assessment-general-coding",
+    email: email({
+      fromName: "CodeSignal",
+      fromEmail: "no-reply@codesignal.com",
+      subject:
+        "Reminder: Sam, don't forget to complete your Tailspin General Coding Assessment result on CodeSignal",
+      body: "Your result is still waiting to be shared.",
+    }),
+    expected: {
+      relevant: true,
+      classification: "ASSESSMENT",
+      companyName: "Tailspin",
+    },
+  },
+  {
+    id: "assessment-is-waiting",
+    email: email({
+      fromName: "CodeSignal",
+      fromEmail: "no-reply@codesignal.com",
+      subject:
+        "Final Reminder for Sam: Tailspin is waiting for your result on CodeSignal",
+      body: "Your coding assessment is not complete yet.",
+    }),
+    expected: {
+      relevant: true,
+      classification: "ASSESSMENT",
+      companyName: "Tailspin",
+    },
+  },
+  {
+    id: "assessment-next-steps-for",
+    email: email({
+      fromName: "Criteria",
+      fromEmail: "do-not-reply@criteriacorp.com",
+      subject: "Reminder: Complete the Next Steps for Northwind Labs Inc.",
+      body: "Hi Sam, you still have an assessment to finish.",
+    }),
+    expected: {
+      relevant: true,
+      classification: "ASSESSMENT",
+      companyName: "Northwind Labs",
+    },
+  },
+  {
+    id: "assessment-invites-you",
+    email: email({
+      fromName: "WTC Campus Recruiting Team",
+      fromEmail: "do-not-reply@criteriacorp.com",
+      subject:
+        "WTC invites you to complete a Criteria Assessment - Associate Engineer",
+      body: "Next Steps: your assessment is ready.",
+    }),
+    expected: {
+      relevant: true,
+      classification: "ASSESSMENT",
+      companyName: "WTC",
+    },
+  },
+  {
+    id: "assessment-group-invites-you",
+    email: email({
+      fromName: "Codility",
+      fromEmail: "no-reply@codility.com",
+      subject:
+        "Reminder: Northwind Exchange Group invites you to complete a Codility assessment",
+      body: "Hi Sam, your assessment is still open.",
+    }),
+    expected: {
+      relevant: true,
+      classification: "ASSESSMENT",
+      companyName: "Northwind Exchange Group",
+    },
+  },
+  {
+    id: "invitation-after-a-name",
+    email: email({
+      fromName: "Wingtip via Hireflix",
+      fromEmail: "users@hireflix.com",
+      subject: "Sam Carter - Wingtip invites you to a coding challenge",
+      body: "Hi Sam, your coding challenge for the role is ready.",
+    }),
+    expected: {
+      relevant: true,
+      classification: "ASSESSMENT",
+      companyName: "Wingtip",
+    },
+  },
+  {
+    id: "company-with-a-dot",
+    email: email({
+      fromName: null,
+      fromEmail: "no-reply@us.greenhouse-mail.io",
+      subject: "Thank you for applying to Tailspin.Cloud",
+      body: "We have received your application.",
+    }),
+    expected: {
+      relevant: true,
+      classification: "APPLICATION_CONFIRMATION",
+      companyName: "Tailspin.Cloud",
+    },
+  },
+  {
+    id: "rejection-named-in-subject",
+    email: email({
+      fromName: null,
+      fromEmail: "no-reply@getwingtip.example",
+      subject: "Wingtip Health Application Follow Up",
+      body: "Hi Sam, thank you for your time. We have decided to move forward with other candidates.",
+    }),
+    expected: {
+      relevant: true,
+      classification: "REJECTION",
+      companyName: "Wingtip Health",
+    },
+  },
+  {
+    // The city's housing lottery takes "applications" too.
+    id: "housing-lottery",
+    email: email({
+      fromName: null,
+      fromEmail: "hcnotifications@hpd.nyc.gov",
+      subject:
+        "Your Application for 12 Example Street Apartments Has Been Submitted",
+      body: "Thank you for applying. Your application has been submitted.",
+    }),
+    expected: { relevant: false },
+  },
+  {
+    id: "training-program-admissions",
+    email: email({
+      fromName: "Contoso Academy Admissions",
+      fromEmail: "admissions@contoso.example",
+      subject: "Your spring application is in. One step left",
+      body: "Thank you for applying to our spring courses. Complete your placement assessment.",
+    }),
+    expected: { relevant: false },
+  },
+  {
+    id: "placement-assessment",
+    email: email({
+      fromName: "Contoso Academy",
+      fromEmail: "support@hackerrankforwork.com",
+      subject: "Thanks for taking the Contoso Academy Placement Assessment",
+      body: "You have completed the assessment.",
+    }),
+    expected: { relevant: false },
+  },
+  {
+    id: "support-ticket",
+    email: email({
+      fromName: "Codility Support",
+      fromEmail: "support@codility.com",
+      subject:
+        "#codility-12345 - Ticket Received - Duplicate Northwind Assessment Invitations",
+      body: "We have received your request about your assessment.",
+    }),
+    expected: { relevant: false },
+  },
+  {
+    // Another tracker, repeating applications the employer confirmed itself.
+    id: "another-tracker",
+    email: email({
+      fromName: "Seekr",
+      fromEmail: "seekr@projectbasta.com",
+      subject: "Application tracked ✅ Ready for the next step?",
+      body: "You applied for the Software Engineer Intern role at Tailspin. Track your application and interview.",
+    }),
+    expected: { relevant: false },
+  },
 ];

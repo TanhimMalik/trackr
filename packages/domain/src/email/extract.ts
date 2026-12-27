@@ -1,11 +1,13 @@
 import type { InterviewType, SourcePlatform } from "../enums";
 import type { EmailContent } from "./types";
 import {
+  ASSESSMENT_PLATFORM_NAME,
   ASSESSMENT_SENDER_DOMAINS,
   ATS_SENDER_DOMAINS,
   isFromDomain,
   JOB_BOARD_SENDER_DOMAINS,
   NO_REPLY,
+  PERSONAL_MAIL_DOMAINS,
   senderDomain,
 } from "./vocabulary";
 
@@ -32,6 +34,8 @@ const NAME_VIA = /\s+(via|@)\s+\S+.*$/i;
 const LEGAL_SUFFIX = /,?\s+(&\s+)?(inc|llc|ltd|corp|co)\.?$/i;
 // "HackerRank for Contoso": a platform sending for an employer.
 const NAME_FOR = /^\S+\s+for\s+(.+)$/i;
+// "Contoso via Hireflix": the same, the other way around.
+const NAME_BEFORE_VIA = /^(.+?)\s+via\s+\S+$/i;
 
 // Joining words match in either case ("Application With"), but the captured
 // company or title must start with a capital letter.
@@ -49,7 +53,7 @@ const kw = (...phrases: string[]) =>
     .join("|")})`;
 
 // Where a company or title ends: punctuation, a line break, or a joining word.
-const END = String.raw`(?=,? Inc\b|[!.,:;|)]|\s+(?:for|-|–|—)\s|\s+(?:is|was|has|are|will|using|positions?|roles?|opportunit(?:y|ies)|teams?)\b|\s*$)`;
+const END = String.raw`(?=,? Inc\b|[!,:;|)]|\.(?:\s|$)|\s+(?:for|-|–|—)\s|\s+and\s+[a-z]|\s+(?:is|was|has|are|will|using|positions?|roles?|opportunit(?:y|ies)|teams?)\b|\s*$)`;
 const COMPANY = String.raw`([A-Z][\w&.'’ -]{1,40}?)`;
 
 const COMPANY_PATTERNS = [
@@ -59,7 +63,7 @@ const COMPANY_PATTERNS = [
   ),
   // "Your application for Software Engineer Intern at Pinterest"
   new RegExp(
-    String.raw`\b${kw("application", "applying", "applied")} ${kw("for")} .{2,100}? ${kw("at", "with")} ${COMPANY}${END}`,
+    String.raw`\b${kw("application", "applying", "applied")} ${kw("for")} .{2,100}? ${kw("at", "with")} (?:the )?${COMPANY}${END}`,
     "m",
   ),
   new RegExp(
@@ -72,10 +76,6 @@ const COMPANY_PATTERNS = [
   ),
   new RegExp(
     String.raw`\b${kw("your")} ([A-Z][\w&.'’-]{1,30}(?: [A-Z][\w&.'’-]{1,30})?) ${kw("application")}\b`,
-    "m",
-  ),
-  new RegExp(
-    String.raw`^([A-Z][\w&.'’ -]{1,40}?)\s*[|:]\s*${kw("application", "thank", "we", "your")}`,
     "m",
   ),
   // "Sent by the HR team at Municipal Credit Union using ADP services".
@@ -93,9 +93,40 @@ const COMPANY_PATTERNS = [
   /\b[Aa]pplying to ([a-z][\w&'’-]{1,30})(?=[!.,])/m,
 ];
 
+const NAME = String.raw`[A-Z][\w&+.'’-]*`;
+const ASSESSMENT = String.raw`(?:${kw("general", "online", "coding", "technical", "skills", "industry")} )*${kw("assessment", "test", "challenge")}`;
+
+// Only in subjects: in a body, a line like "Note: Your interview" looks the same.
+const SUBJECT_COMPANY_PATTERNS = [
+  // "Contoso | Thank you for applying", "Fabrikam: your application".
+  new RegExp(
+    String.raw`^([A-Z][\w&.'’ -]{1,40}?)\s*[|:]\s*${kw("application", "thank", "we", "your")}`,
+  ),
+  // "Contoso Application Update".
+  new RegExp(
+    String.raw`^(${NAME}(?: ${NAME}){0,2}?) (?:${kw("job")} )?${kw("application")} ${kw("update", "follow", "status")}\b`,
+  ),
+  // "Contoso invites you to complete…", "Reminder: Contoso is waiting for your result".
+  new RegExp(
+    String.raw`(?:^|: |[-–] )(${NAME}(?: (?:of |and |& )?${NAME}){0,4}) (?:has invited you|invite[sd] you|is waiting for your)\b`,
+  ),
+  // "Your Contoso General Coding Assessment", "Complete the Contoso coding assessment".
+  new RegExp(
+    String.raw`\b${kw("your", "complete the")} (${NAME}(?: ${NAME}){0,2}?) ${ASSESSMENT}\b`,
+  ),
+  new RegExp(
+    String.raw`\b${kw("next steps for", "next steps with", "assessment with", "assessment from", "test from", "request from")} ${COMPANY}${END}`,
+  ),
+  // "Contoso Networks, Inc. Software Engineer assessment".
+  new RegExp(String.raw`^${COMPANY},? (?:Inc|LLC|Ltd|Corp)\b`),
+];
+
+// A phrase made only of these, such as "On-Demand" or "Final Reminder".
+const NOT_A_NAME =
+  /^((on-demand|online|general|coding|technical|skills?|industry|assessments?|next|final|last|steps?|reminder|action)\s*)+$/i;
 // Words that look like a company but aren't one.
 const NOT_A_COMPANY =
-  /^(indeed|linkedin|important|reminder|update|action required|re|fwd|application|thank you|thanks|congratulations|hi|hello|dear|please|job|you|our|us|the|this|join|a|an)\b/i;
+  /^(indeed|linkedin|important|reminder|update|action required|re|fwd|application|thank you|thanks|congratulations|hi|hello|dear|please|job|your?|our|us|the|this|join|a|an)\b/i;
 // Role words: a "company" made of these is really a job title.
 const ROLE_WORDS =
   /\b(engineer(ing)?|developer|analyst|intern(ship)?|manager|designer|architect|specialist|associate|scientist|technician|administrator|consultant|coordinator|representative|assistant)\b/i;
@@ -129,16 +160,20 @@ const TITLE_PATTERNS = [
 
 // Requisition numbers and trailing noise around a title.
 const REQUISITION = /^(?:R-|REQ-?|JR-?|J-?)?\d[\d-]*\s+/i;
-const TITLE_TAIL = /\s+(position|role|opening)$/i;
+const TITLE_TAIL = /\s+(position|role|opening|opportunity)\.?$/i;
 
 function cleanTitle(title: string | undefined): string | null {
   const value = title
     ?.trim()
     .replace(REQUISITION, "")
+    .replace(/^the\s+/i, "")
     .replace(TITLE_TAIL, "")
     .trim();
   if (!value || value.length < 3) return null;
-  if (value.split(/\s+/).length > 12 || /\b(you|your|we|our)\b/i.test(value)) {
+  if (
+    value.split(/\s+/).length > 12 ||
+    /^(this|other)\b|\b(you|your|we|our)\b/i.test(value)
+  ) {
     return null;
   }
   return value;
@@ -173,7 +208,8 @@ function cleanCompany(name: string | null | undefined): string | null {
     .trim();
   return value &&
     value.length > 1 &&
-    !/^(no-?reply|notifications?)$/i.test(value) &&
+    !/@|no-?reply|do-?not-?reply|^notifications?$/i.test(value) &&
+    !NOT_A_NAME.test(value) &&
     !NOT_A_COMPANY.test(value) &&
     !ROLE_WORDS.test(value)
     ? value
@@ -238,13 +274,18 @@ function interviewKind(text: string): InterviewType | null {
   return null;
 }
 
+// "to  Contoso", or a no-break space, reads like a single space.
+const singleSpaces = (text: string) => text.replace(/[^\S\n]+/g, " ");
+
 /**
  * Pulls what a job email says about the application: company, role, the
  * posting's id, the recruiter and any interview time. Anything not clearly
  * stated is left empty rather than guessed.
  */
 export function extractEmailDetails(email: EmailContent): ExtractedDetails {
-  const text = `${email.subject}\n${email.body}`;
+  const subject = singleSpaces(email.subject);
+  const body = singleSpaces(email.body);
+  const text = `${subject}\n${body}`;
   const fromAts = isFromDomain(email.fromEmail, [
     ...ATS_SENDER_DOMAINS,
     ...JOB_BOARD_SENDER_DOMAINS,
@@ -252,19 +293,31 @@ export function extractEmailDetails(email: EmailContent): ExtractedDetails {
   ]);
   const personal =
     !fromAts && !NO_REPLY.test(email.fromEmail.split("@")[0] ?? "");
-  const domain = fromAts ? null : senderDomain(email.fromEmail);
+  const domain =
+    fromAts || isFromDomain(email.fromEmail, PERSONAL_MAIL_DOMAINS)
+      ? null
+      : senderDomain(email.fromEmail);
 
-  const texts = [email.subject, email.body];
-  const fromText = firstCapture(COMPANY_PATTERNS, texts, cleanCompany);
+  const texts = [subject, body];
+  const fromText =
+    firstCapture(
+      [...COMPANY_PATTERNS, ...SUBJECT_COMPANY_PATTERNS],
+      [subject],
+      cleanCompany,
+    ) ?? firstCapture(COMPANY_PATTERNS, [body], cleanCompany);
   const fromBoard = isFromDomain(email.fromEmail, JOB_BOARD_SENDER_DOMAINS);
   // A person's name isn't a company, and neither is a job board's.
   // A hiring platform signing with its own name ("SHL", "Workable") isn't the employer.
   const platformBrand = senderDomain(email.fromEmail).split(".")[0] ?? "";
-  const onBehalf = fromAts ? email.fromName?.match(NAME_FOR)?.[1] : undefined;
+  const sentFor = email.fromName?.match(NAME_BEFORE_VIA)?.[1];
+  const onBehalf =
+    sentFor ?? (fromAts ? email.fromName?.match(NAME_FOR)?.[1] : undefined);
   const displayName = cleanCompany(onBehalf ?? email.fromName);
   const fromName =
-    personal ||
+    (personal && !sentFor) ||
     fromBoard ||
+    (isFromDomain(email.fromEmail, ASSESSMENT_SENDER_DOMAINS) &&
+      ASSESSMENT_PLATFORM_NAME.test(displayName ?? "")) ||
     (fromAts &&
       displayName?.toLowerCase().replace(/\s+/g, "") ===
         platformBrand.toLowerCase())

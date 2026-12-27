@@ -11,10 +11,13 @@ import {
   JOB_ALERT_PATTERNS,
   JOB_DIGEST_SENDERS,
   JOB_BOARD_SENDER_DOMAINS,
+  NOT_EMPLOYERS,
+  PLACEMENT_TEST,
   RECRUITING_LOCAL_PARTS,
   SCHEDULING_PLATFORMS,
   SCHOOL_OFFICE,
   SNIPPET_ONLY_TERMS,
+  SUPPORT_TICKET,
 } from "./vocabulary";
 
 export type RelevanceSignal =
@@ -31,6 +34,7 @@ export type RelevanceSignal =
   | "JOB_DIGEST"
   | "COMMERCE"
   | "SCHOOL"
+  | "NOT_HIRING"
   | "PROMOTION";
 
 export type Relevance = {
@@ -110,7 +114,19 @@ export function scoreRelevance(email: EmailMetadata): Relevance {
     signals.COMMERCE = -3;
   }
   // Admissions offices say "thank you for applying" too.
-  if (SCHOOL_OFFICE.test(sender) && !knownConversation) signals.SCHOOL = -5;
+  if (
+    (SCHOOL_OFFICE.test(sender) || PLACEMENT_TEST.test(email.subject)) &&
+    !knownConversation
+  ) {
+    signals.SCHOOL = -5;
+  }
+  // Never about an application, whatever else the message has going for it.
+  if (
+    isFromDomain(sender, NOT_EMPLOYERS) ||
+    SUPPORT_TICKET.test(email.subject)
+  ) {
+    signals.NOT_HIRING = -20;
+  }
   if (
     email.labels.includes("CATEGORY_PROMOTIONS") &&
     email.hasListUnsubscribe &&

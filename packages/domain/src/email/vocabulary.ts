@@ -165,9 +165,40 @@ export const APPLICATION_UPDATE_SUBJECT =
 export const COMMERCE_TERMS =
   /\b(credit|card|cash ?back|points|miles|rewards?|promo|discount|deals?|coupon|shopping|% off|financial aid|scholarship)\b/i;
 
-/** School offices: admissions, enrollment, career services and alumni mail. */
+/**
+ * School offices: career services and alumni mail from a .edu address, and
+ * admissions from anywhere, since training programs have them too.
+ */
 export const SCHOOL_OFFICE =
-  /^(admissions?|enroll(ment)?|outreach|financial-?aid|registrar|alumni|careers?|career-?services|student-?affairs)@[\w.-]+\.edu$/i;
+  /^(admissions?|enroll(ment)?|financial-?aid|registrar)@|^(outreach|alumni|careers?|career-?services|student-?affairs)@[\w.-]+\.edu$/i;
+
+/** A course's entry test. */
+export const PLACEMENT_TEST = /\bplacement (assessment|test|exam)\b/i;
+
+/** Senders whose "applications" are never news from an employer. */
+export const NOT_EMPLOYERS = [
+  // New York City's housing lottery.
+  "hpd.nyc.gov",
+  // Seekr, another tracker: it repeats what employers confirm themselves.
+  "projectbasta.com",
+];
+
+/** A help desk's mail about a request: "#codility-123", "Ticket Closed". */
+export const SUPPORT_TICKET =
+  /\bticket (received|created|updated|resolved|closed)\b|^(re: )?#[a-z]+-\d+/i;
+
+/** Personal mail: the domain says nothing about where someone works. */
+export const PERSONAL_MAIL_DOMAINS = [
+  "gmail.com",
+  "outlook.com",
+  "hotmail.com",
+  "yahoo.com",
+  "icloud.com",
+];
+
+/** Assessment platforms signing with their own name, not an employer's. */
+export const ASSESSMENT_PLATFORM_NAME =
+  /^(shl|hirevue|hackerrank|codesignal|codility|karat|coderpad|testgorilla|pymetrics|harver|modern hire|criteria)\b/i;
 
 const escape = (term: string) => term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 

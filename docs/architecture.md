@@ -43,7 +43,7 @@ An email or a captured application is scored against existing applications by jo
 
 ## Email
 
-1. **Relevance.** Sender, subject and snippet are scored; at least two kinds of evidence are needed. For other mail only the message ID is kept.
+1. **Relevance.** Sender, subject and snippet are scored; at least two kinds of evidence are needed. For other mail only the message ID is kept. The person's own replies, school admissions, support tickets and other trackers never count.
 2. **Rules.** The body is read into memory, classified by phrase rules, and discarded.
 3. **Claude, only if the rules can't settle it.** It has no tools, its answer must fit a schema, and the quote it gives as evidence must appear in the email.
 4. **Decision.** Confidence, the match and the person's settings decide what happens:

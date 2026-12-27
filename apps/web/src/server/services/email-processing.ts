@@ -316,8 +316,11 @@ export async function processIncomingEmail(
     return { outcome: "ignored" as const, applicationId: null };
   }
 
-  // A reminder about an assessment reads just like a new one.
-  if (fromEmail === REMINDER_SENDER) return ignore(null);
+  // Not news: the person's own replies, and Callback's reminders, which read
+  // just like a new assessment.
+  if (metadata.labels.includes("SENT") || fromEmail === REMINDER_SENDER) {
+    return ignore(null);
+  }
   const relevance = scoreRelevance(metadata);
   if (!relevance.relevant) return ignore(null);
 
