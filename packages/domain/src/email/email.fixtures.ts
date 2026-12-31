@@ -1128,4 +1128,15 @@ export const EMAIL_FIXTURES: EmailFixture[] = [
     }),
     expected: { relevant: false },
   },
+  {
+    id: "training-program-saved-as-contact",
+    email: email({
+      fromName: "CodePath",
+      fromEmail: "admissions@codepath.org",
+      subject: "Web Development: Your Next Step is Here",
+      body: "Your application is in. Now it's time to complete your placement assessment.",
+      knownContact: true,
+    }),
+    expected: { relevant: false },
+  },
 ];

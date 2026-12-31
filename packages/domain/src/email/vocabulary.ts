@@ -184,6 +184,8 @@ export const NOT_EMPLOYERS = [
   // Marketplaces for contract gigs.
   "mercor.com",
   "micro1.ai",
+  // Free courses people apply to.
+  "codepath.org",
 ];
 
 /** A help desk's mail about a request: "#codility-123", "Ticket Closed". */
