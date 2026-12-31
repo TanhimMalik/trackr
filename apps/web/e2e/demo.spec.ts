@@ -366,6 +366,67 @@ test("settings are accessible, and email rules save beside Gmail", async () => {
   ).toBeDisabled();
 });
 
+test("resumes are named in settings and set on applications", async () => {
+  await page.goto("/settings", { waitUntil: "networkidle" });
+  const row = (name: string) =>
+    page.getByRole("row", { name: new RegExp(`^${name}`) });
+  await expect(row("Full-stack")).toContainText("In use");
+  await page.getByRole("button", { name: "Add resume" }).click();
+  const adding = page.getByRole("dialog", { name: "Add resume" });
+  await adding.getByLabel("Name").fill("backend");
+  await adding.getByRole("button", { name: "Add resume" }).click();
+  await expect(adding.getByText("Another resume has this name.")).toBeVisible();
+  await adding.getByLabel("Name").fill("Cloud");
+  await adding.getByRole("button", { name: "Add resume" }).click();
+  await expect(page.getByText("Added Cloud.")).toBeVisible();
+  await page.getByRole("button", { name: "Actions for Cloud" }).click();
+  await page
+    .getByRole("menuitem", { name: "Use for new applications" })
+    .click();
+  await expect(row("Cloud")).toContainText("In use");
+  await expect(row("Full-stack")).not.toContainText("In use");
+  await expectAccessible(page);
+  await expectFitsPhone(page);
+
+  // The one in use is already chosen for a new application.
+  await page.goto("/applications?view=table&sort=company", {
+    waitUntil: "networkidle",
+  });
+  await page.getByRole("button", { name: "Add application" }).click();
+  const form = page.getByRole("dialog", { name: "Add application" });
+  await expect(form.getByLabel("Resume")).toHaveText("Cloud");
+  await form.getByLabel("Stage").click();
+  await page.getByRole("option", { name: "Saved" }).click();
+  await expect(form.getByLabel("Resume")).toBeHidden();
+  await form.getByRole("button", { name: "Cancel" }).click();
+
+  // Shift-click takes every row in between.
+  const boxes = page.getByRole("checkbox", { name: /^Select (?!all)/ });
+  await boxes.nth(0).click();
+  await boxes.nth(3).click({ modifiers: ["Shift"] });
+  const bar = page.getByRole("region", { name: "Selected applications" });
+  await expect(bar).toContainText("4 selected");
+  const desktop = page.viewportSize()!;
+  await page.setViewportSize({ width: 360, height: 740 });
+  for (const name of ["Change stage", "Set resume", "Delete", "Clear"]) {
+    await expect(bar.getByRole("button", { name })).toBeInViewport({
+      ratio: 1,
+    });
+  }
+  await page.setViewportSize(desktop);
+  await bar.getByRole("button", { name: "Set resume" }).click();
+  await page.getByRole("menuitem", { name: "Cloud" }).click();
+  await expect(
+    page.getByText("Resume changed on 4 applications."),
+  ).toBeVisible();
+  await expect(bar).toBeHidden();
+  await page.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(page.getByText("Undone.", { exact: true })).toBeVisible();
+
+  await page.goto("/settings");
+  await expect(row("Cloud").getByRole("cell").first()).toHaveText("0");
+});
+
 test("the demo button in a leftover tab opens the running demo", async ({
   browser,
   baseURL,

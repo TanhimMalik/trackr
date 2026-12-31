@@ -24,6 +24,7 @@ import {
   NO_SELECTION,
 } from "@/lib/applications/form-data";
 import { SELECTABLE_STATUSES } from "@/lib/applications/input";
+import { useResumes } from "./resumes-context";
 
 /** Kept behind "More details" when adding; most jobs only need the rest. */
 const DETAIL_FIELDS = [
@@ -57,6 +58,7 @@ export type ApplicationFormDefaults = {
   /** Absent: the form leaves the description as it is. */
   jobDescription?: string | null;
   notes: string | null;
+  resumeVersionId: string | null;
 };
 
 export function ApplicationForm({
@@ -88,8 +90,11 @@ export function ApplicationForm({
   }, null);
   const [, startTransition] = useTransition();
   const [status, setStatus] = useState("APPLIED");
-  // Alone on its row when adding.
-  const alone = mode === "create" ? "sm:col-span-2" : undefined;
+  const resumes = useResumes();
+  // A job that is only saved hasn't been sent with one yet.
+  const showResume =
+    resumes.length > 0 && (mode === "edit" || status !== "SAVED");
+  const fullRow = "sm:col-span-2";
   const [showDetails, setShowDetails] = useState(false);
   const errors = state && !state.ok ? (state.fieldErrors ?? {}) : {};
   const today = localDateInputValue(new Date());
@@ -117,7 +122,7 @@ export function ApplicationForm({
         label="Company website"
         error={errors.companyWebsite}
         hint="Used for the company logo, e.g. stripe.com"
-        className={alone}
+        className={mode === "create" || showResume ? fullRow : undefined}
       >
         {(control) => (
           <Input
@@ -293,7 +298,11 @@ export function ApplicationForm({
           </>
         )}
 
-        <FormField label="Job link" error={errors.jobUrl} className={alone}>
+        <FormField
+          label="Job link"
+          error={errors.jobUrl}
+          className={mode === "create" && !showResume ? fullRow : undefined}
+        >
           {(control) => (
             <Input
               {...control}
@@ -304,6 +313,22 @@ export function ApplicationForm({
             />
           )}
         </FormField>
+        {showResume && (
+          <SelectField
+            label="Resume"
+            name="resumeVersionId"
+            defaultValue={
+              (mode === "create"
+                ? resumes.find(({ inUse }) => inUse)?.id
+                : defaults?.resumeVersionId) ?? NO_SELECTION
+            }
+            error={errors.resumeVersionId}
+            options={[
+              { value: NO_SELECTION, label: "Not recorded" },
+              ...resumes.map(({ id, name }) => ({ value: id, label: name })),
+            ]}
+          />
+        )}
         {mode === "edit" ? (
           details
         ) : (

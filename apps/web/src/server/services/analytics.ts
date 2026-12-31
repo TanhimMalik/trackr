@@ -17,13 +17,14 @@ import type { Database } from "@/server/db/types";
 export async function loadApplicationProgress(
   userId: string,
   db: Database = getDb(),
-): Promise<ApplicationProgress[]> {
+): Promise<(ApplicationProgress & { resumeVersionId: string | null })[]> {
   const [rows, events] = await Promise.all([
     db
       .select({
         id: applications.id,
         appliedAt: applications.appliedAt,
         currentStatus: applications.currentStatus,
+        resumeVersionId: applications.resumeVersionId,
       })
       .from(applications)
       .where(eq(applications.userId, userId)),
@@ -54,13 +55,14 @@ export async function loadApplicationProgress(
     else eventsById.set(applicationId, [event]);
   }
 
-  return rows.map((row) =>
-    summarizeProgress({
+  return rows.map((row) => ({
+    resumeVersionId: row.resumeVersionId,
+    ...summarizeProgress({
       appliedAt: row.appliedAt,
       currentStatus: row.currentStatus,
       events: eventsById.get(row.id) ?? [],
     }),
-  );
+  }));
 }
 
 /** How far applications got, for every period, from one read. */
@@ -74,4 +76,20 @@ export async function getFunnels(
   return Object.fromEntries(
     periods.map((period) => [period, funnelForPeriod(progress, period, now)]),
   ) as Record<FunnelPeriod, Funnel>;
+}
+
+/**
+ * How far the applications sent with each resume got, by resume id; null
+ * holds the ones with no resume recorded.
+ */
+export async function getResumeFunnels(
+  userId: string,
+  db: Database = getDb(),
+): Promise<Map<string | null, Funnel>> {
+  const progress = await loadApplicationProgress(userId, db);
+  return new Map(
+    [...Map.groupBy(progress, (item) => item.resumeVersionId)].map(
+      ([id, sent]) => [id, funnelForPeriod(sent, "all", new Date())],
+    ),
+  );
 }

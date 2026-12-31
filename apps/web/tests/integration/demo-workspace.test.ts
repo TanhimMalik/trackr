@@ -25,7 +25,9 @@ import {
   seedDemoWorkspace,
   WorkspaceNotEmptyError,
 } from "@/server/services/demo-workspace";
+import { getResumeFunnels } from "@/server/services/analytics";
 import { fitIsCurrent, getResumeProfile } from "@/server/services/fit";
+import { addResume, listResumes } from "@/server/services/resumes";
 import { upsertUser, userExists } from "@/server/services/users";
 import { recomputeApplicationState } from "@/server/services/events";
 import { DEMO_APPLICATIONS } from "@/server/demo/applications";
@@ -224,6 +226,22 @@ describe("seedDemoWorkspace fit", () => {
   });
 });
 
+describe("seedDemoWorkspace resumes", () => {
+  it("records which of two resumes each sent application had", async () => {
+    await seedDemoWorkspace(userId, { now }, testDb.db);
+    const [fullStack, backend] = await listResumes(userId, testDb.db);
+    expect([fullStack, backend]).toMatchObject([
+      { name: "Full-stack", inUse: true },
+      { name: "Backend", inUse: false },
+    ]);
+    const funnels = await getResumeFunnels(userId, testDb.db);
+    expect(funnels.get(fullStack!.id)!.responses).toBeGreaterThan(0);
+    expect(funnels.get(backend!.id)!.responses).toBeGreaterThan(0);
+    // Only the saved jobs have none.
+    expect(funnels.get(null)!.applications).toBe(0);
+  });
+});
+
 describe("seedDemoWorkspace contacts and interviews", () => {
   it("adds contacts and the interviews scheduled events set up", async () => {
     const result = await seedDemoWorkspace(userId, { now }, testDb.db);
@@ -270,8 +288,13 @@ describe("resetDemoWorkspace", () => {
       { companyName: "Acme", jobTitle: "Engineer" },
       testDb.db,
     );
+    await addResume(id, { name: "Mine" }, testDb.db);
 
     await resetDemoWorkspace(id, { now }, testDb.db);
+    expect((await listResumes(id, testDb.db)).map(({ name }) => name)).toEqual([
+      "Full-stack",
+      "Backend",
+    ]);
 
     const names = (await listApplications(id, {}, testDb.db)).map(
       (application) => application.companyName,

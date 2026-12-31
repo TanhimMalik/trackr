@@ -12,7 +12,11 @@ import {
 import { and, asc, count, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/server/db/client";
-import { applicationEvents, applications } from "@/server/db/schema";
+import {
+  applicationEvents,
+  applications,
+  resumeVersions,
+} from "@/server/db/schema";
 import type { ApplicationEvent, Database } from "@/server/db/types";
 import { LastEventError, NotFoundError } from "./errors";
 import { assertId } from "./ids";
@@ -231,11 +235,18 @@ export async function recomputeApplicationStates(
       last_activity_at: lastActivityAt,
     })),
   );
+  // Known to be sent for the first time: it went with the resume in use then.
+  const resumeInUse = sql`case when ${applications.appliedAt} is null then (
+    select ${resumeVersions.id} from ${resumeVersions}
+    where ${resumeVersions.userId} = ${userId}
+      and ${resumeVersions.inUseSince} <= derived.applied_at
+  ) end`;
   await tx
     .update(applications)
     .set({
       currentStatus: sql`derived.status`,
       appliedAt: sql`derived.applied_at`,
+      resumeVersionId: sql`coalesce(${applications.resumeVersionId}, ${resumeInUse})`,
       lastActivityAt: sql`coalesce(derived.last_activity_at, ${applications.lastActivityAt})`,
     })
     .from(

@@ -33,6 +33,8 @@ Everything that happens to an application is an append-only event with a source 
 - Offers, rejections and withdrawals apply from any active status. After one, only a manual change moves the application.
 - A manual change always wins.
 
+An application is given a resume the first time an event says it was sent: the one marked as in use, if it was already in use on that date. Older applications stay blank until the person sets one, so nothing is guessed.
+
 ## Matching
 
 An email or a captured application is scored against existing applications by job ID, email thread, company, title and date (`packages/domain`, one weights object).

@@ -17,6 +17,21 @@ export class LastEventError extends Error {
   }
 }
 
+/** Another of the person's resumes already has this name. */
+export class DuplicateResumeError extends Error {
+  constructor() {
+    super("A resume with this name already exists");
+    this.name = "DuplicateResumeError";
+  }
+}
+
+export class ResumeLimitError extends Error {
+  constructor() {
+    super("The most resumes one person can have is reached");
+    this.name = "ResumeLimitError";
+  }
+}
+
 /** The application already has a contact with this email address. */
 export class DuplicateContactError extends Error {
   constructor() {

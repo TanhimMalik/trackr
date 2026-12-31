@@ -56,6 +56,7 @@ export function applicationFormValues(formData: FormData) {
     sourcePlatform: optional(formData, "sourcePlatform"),
     jobDescription: optional(formData, "jobDescription"),
     notes: optional(formData, "notes"),
+    resumeVersionId: optional(formData, "resumeVersionId"),
     // Only present on the create form.
     status: optional(formData, "status") ?? undefined,
     appliedAt: optional(formData, "appliedAt") ?? undefined,

@@ -226,6 +226,13 @@ export async function createApplication(
       );
     }
     await recomputeApplicationState(tx, userId, application!.id);
+    // Left blank on purpose, so it doesn't get the resume in use.
+    if (data.resumeVersionId === null) {
+      await tx
+        .update(applications)
+        .set({ resumeVersionId: null })
+        .where(eq(applications.id, application!.id));
+    }
 
     const [created] = await tx
       .select()
@@ -392,6 +399,60 @@ export async function changeApplicationStatuses(
       moving.map(({ id }) => id),
     );
     return recorded.map(({ id }) => id);
+  });
+}
+
+export type ResumeChange = {
+  applicationId: string;
+  resumeVersionId: string | null;
+};
+
+/**
+ * Records which resume each application was sent with. Returns what they had
+ * before, which undoes the change when passed back in.
+ */
+export async function setApplicationResumes(
+  userId: string,
+  changes: readonly ResumeChange[],
+  db: Database = getDb(),
+): Promise<ResumeChange[]> {
+  return db.transaction(async (tx) => {
+    const previous = await tx
+      .select({
+        applicationId: applications.id,
+        resumeVersionId: applications.resumeVersionId,
+      })
+      .from(applications)
+      .where(
+        and(
+          eq(applications.userId, userId),
+          inArray(
+            applications.id,
+            changes.map(({ applicationId }) => applicationId),
+          ),
+        ),
+      )
+      .for("update");
+    const byResume = Map.groupBy(
+      changes,
+      ({ resumeVersionId }) => resumeVersionId,
+    );
+    for (const [resumeVersionId, group] of byResume) {
+      await assertResumeOwnership(tx, userId, resumeVersionId);
+      await tx
+        .update(applications)
+        .set({ resumeVersionId })
+        .where(
+          and(
+            eq(applications.userId, userId),
+            inArray(
+              applications.id,
+              group.map(({ applicationId }) => applicationId),
+            ),
+          ),
+        );
+    }
+    return previous;
   });
 }
 

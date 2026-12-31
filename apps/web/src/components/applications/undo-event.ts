@@ -33,15 +33,13 @@ async function undoEvents(eventIds: string[]): Promise<void> {
   else toast.error(result.error);
 }
 
-const undoOptions = (onClick: () => void) => ({
+/** Toast options offering Undo, shown long enough to reach the button. */
+export const undoOptions = (onClick: () => void) => ({
   action: { label: "Undo", onClick },
   duration: 8000,
 });
 
-/**
- * Toast options offering to undo the event a change just recorded, shown long
- * enough to reach the button.
- */
+/** Offers to undo the event a change just recorded. */
 export const withUndo = (eventId: string | undefined) =>
   eventId ? undoOptions(() => void undoEvent(eventId)) : {};
 

@@ -22,8 +22,10 @@ import {
   deleteApplication,
   deleteApplications,
   listApplicationSummaries,
+  setApplicationResumes,
   updateApplication,
   type ApplicationSummary,
+  type ResumeChange,
 } from "@/server/services/applications";
 import { DEMO_APPLICATION_LIMIT } from "@/server/services/demo-workspace";
 import { LastEventError, NotFoundError } from "@/server/services/errors";
@@ -244,6 +246,48 @@ export async function undoEventsAction(
       error: error instanceof Error ? error.name : "unknown",
     });
     return { ok: false, error: "Nothing was undone. Try again." };
+  }
+}
+
+const resumeChangesSchema = z
+  .array(
+    z.object({
+      applicationId: z.uuid(),
+      resumeVersionId: z.uuid().nullable(),
+    }),
+  )
+  .min(1)
+  .max(MAX_SELECTED);
+
+/** Records which resume each selected application was sent with. */
+export async function setResumesAction(changes: ResumeChange[]): Promise<
+  | {
+      ok: true;
+      message: string;
+      /** What they had before; passing it back undoes the change. */
+      previous: ResumeChange[];
+    }
+  | { ok: false; error: string }
+> {
+  const user = await requireUser();
+  const parsed = resumeChangesSchema.safeParse(changes);
+  if (!parsed.success) return { ok: false, error: TOO_MANY };
+  try {
+    const previous = await setApplicationResumes(user.id, parsed.data);
+    revalidateApplications();
+    return {
+      ok: true,
+      message: `Resume changed on ${applicationCount(previous.length)}.`,
+      previous,
+    };
+  } catch (error) {
+    if (error instanceof NotFoundError) {
+      return { ok: false, error: "That resume no longer exists." };
+    }
+    console.error("bulk_resume_change_failed", {
+      error: error instanceof Error ? error.name : "unknown",
+    });
+    return { ok: false, error: "Nothing was changed. Try again." };
   }
 }
 

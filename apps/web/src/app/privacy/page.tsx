@@ -35,7 +35,7 @@ export default function PrivacyPage() {
             page says what it keeps, who else sees it and how to delete it.
           </p>
           <p className="text-muted-foreground">
-            Last updated December 25, 2026.
+            Last updated December 31, 2026.
           </p>
         </div>
 
@@ -50,7 +50,8 @@ export default function PrivacyPage() {
               <p>
                 If you add a resume, the PDF is read once and not kept. Callback
                 keeps its file name and what was read from it, such as your
-                skills, experience and education.
+                skills, experience and education. If you name the resumes you
+                send, it keeps the names and which applications each went to.
               </p>
               <p>
                 If you can get assessment reminders by email, it also keeps your

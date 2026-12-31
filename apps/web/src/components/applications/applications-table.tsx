@@ -9,7 +9,7 @@ import {
 } from "@trackr/domain";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import Link, { useLinkStatus } from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { DateText } from "@/components/date-text";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -126,10 +126,25 @@ export function ApplicationsTable({
     items.map(({ track }) => track),
   );
 
+  // Shift-click covers every row since the last one clicked.
+  const lastClicked = useRef<string | null>(null);
+  const shiftHeld = useRef(false);
+
   function toggle(id: string, on: boolean) {
+    const rowOf = (rowId: string | null) =>
+      items.findIndex((item) => item.id === rowId);
+    const row = rowOf(id);
+    const other = shiftHeld.current ? rowOf(lastClicked.current) : -1;
+    const start = other === -1 ? row : other;
     const next = new Set(selectedIds);
-    if (on) next.add(id);
-    else next.delete(id);
+    for (const item of items.slice(
+      Math.min(start, row),
+      Math.max(start, row) + 1,
+    )) {
+      if (on) next.add(item.id);
+      else next.delete(item.id);
+    }
+    lastClicked.current = id;
     setSelectedIds(next);
   }
 
@@ -242,6 +257,9 @@ export function ApplicationsTable({
               <span role="cell" className="flex max-md:row-start-2">
                 <Checkbox
                   checked={selectedIds.has(item.id)}
+                  onClickCapture={(event) => {
+                    shiftHeld.current = event.shiftKey;
+                  }}
                   onCheckedChange={(checked) =>
                     toggle(item.id, checked === true)
                   }

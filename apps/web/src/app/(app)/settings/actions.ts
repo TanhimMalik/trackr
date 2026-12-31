@@ -4,13 +4,27 @@ import type { AutomationSettings } from "@trackr/domain";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { ZodError } from "zod";
+import type { ApplicationFormState } from "@/app/(app)/applications/actions";
+import { firstErrorPerField } from "@/lib/forms";
 import { requireUser } from "@/server/auth/session";
 import { endSupabaseSession } from "@/server/auth/supabase";
+import {
+  DuplicateResumeError,
+  NotFoundError,
+  ResumeLimitError,
+} from "@/server/services/errors";
 import {
   deleteResumeProfile,
   updateFitPreferences,
 } from "@/server/services/fit";
 import { deleteAccount, deleteEmailData } from "@/server/services/privacy";
+import {
+  addResume,
+  deleteResume,
+  MAX_RESUMES,
+  putResumeInUse,
+  renameResume,
+} from "@/server/services/resumes";
 import {
   setAssessmentReminders,
   setAutoTrackSupportedSites,
@@ -191,4 +205,78 @@ export async function deleteResumeProfileAction(): Promise<ActionResult> {
   await deleteResumeProfile(user.id);
   revalidatePath("/", "layout");
   return { ok: true, message: "Your resume profile and fit scores are gone." };
+}
+
+/** Runs a change to the resumes the person sends, and says how it went. */
+async function changeResumes(
+  change: (userId: string) => Promise<string>,
+): Promise<ApplicationFormState> {
+  const user = await requireUser();
+  try {
+    const message = await change(user.id);
+    revalidatePath("/", "layout");
+    return { ok: true, message };
+  } catch (error) {
+    if (error instanceof ZodError) {
+      return { ok: false, fieldErrors: firstErrorPerField(error) };
+    }
+    if (error instanceof DuplicateResumeError) {
+      return {
+        ok: false,
+        fieldErrors: { name: "Another resume has this name." },
+      };
+    }
+    if (error instanceof ResumeLimitError) {
+      return {
+        ok: false,
+        error: `You can have up to ${MAX_RESUMES} resumes. Delete one first.`,
+      };
+    }
+    if (error instanceof NotFoundError) {
+      return { ok: false, error: "This resume no longer exists." };
+    }
+    console.error("resume_change_failed", {
+      error: error instanceof Error ? error.name : "unknown",
+    });
+    return { ok: false, error: "Something went wrong. Try again." };
+  }
+}
+
+export async function addResumeAction(
+  _state: ApplicationFormState,
+  formData: FormData,
+): Promise<ApplicationFormState> {
+  return changeResumes(async (userId) => {
+    const { name } = await addResume(userId, { name: formData.get("name") });
+    return `Added ${name}.`;
+  });
+}
+
+export async function renameResumeAction(
+  resumeId: string,
+  _state: ApplicationFormState,
+  formData: FormData,
+): Promise<ApplicationFormState> {
+  return changeResumes(async (userId) => {
+    await renameResume(userId, resumeId, { name: formData.get("name") });
+    return "Resume renamed.";
+  });
+}
+
+export async function putResumeInUseAction(
+  resumeId: string,
+): Promise<ApplicationFormState> {
+  return changeResumes(async (userId) => {
+    const { name } = await putResumeInUse(userId, resumeId);
+    return `New applications will get ${name}.`;
+  });
+}
+
+export async function deleteResumeAction(
+  resumeId: string,
+): Promise<ApplicationFormState> {
+  return changeResumes(async (userId) => {
+    await deleteResume(userId, resumeId);
+    return "Resume deleted.";
+  });
 }

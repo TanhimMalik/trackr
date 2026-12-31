@@ -328,6 +328,7 @@ export async function mergeDuplicate(
         location: keep.location ?? duplicate.location,
         jobDescription: keep.jobDescription ?? duplicate.jobDescription,
         notes: keep.notes ?? duplicate.notes,
+        resumeVersionId: keep.resumeVersionId ?? duplicate.resumeVersionId,
       })
       .where(eq(applications.id, keepId));
     await recomputeApplicationState(tx, userId, keepId);

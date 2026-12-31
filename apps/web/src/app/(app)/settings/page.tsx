@@ -1,17 +1,25 @@
+import { computeFunnel } from "@trackr/domain";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SettingRow } from "@/components/forms/setting-row";
 import { PageHeader } from "@/components/layout/page-header";
-import { PageSection, PageSections } from "@/components/layout/page-section";
+import {
+  PageSection,
+  PageSections,
+  SubSection,
+} from "@/components/layout/page-section";
 import { AssessmentReminderSetting } from "@/components/settings/assessment-reminder-setting";
 import { DeleteControls } from "@/components/settings/data-controls";
 import { FollowUpSettings } from "@/components/settings/follow-up-settings";
 import { ResumeProfileSettings } from "@/components/settings/resume-profile";
+import { SentResumes } from "@/components/settings/sent-resumes";
 import { ThemeSelect } from "@/components/settings/theme-select";
 import { Button } from "@/components/ui/button";
 import { requireUser } from "@/server/auth/session";
 import { fitLlmConfig } from "@/server/env";
+import { getResumeFunnels } from "@/server/services/analytics";
 import { getResumeProfile } from "@/server/services/fit";
+import { listResumes } from "@/server/services/resumes";
 import {
   getAssessmentReminders,
   getFollowUpSettings,
@@ -21,11 +29,15 @@ export const metadata: Metadata = { title: "Settings" };
 
 export default async function SettingsPage() {
   const user = await requireUser();
-  const [followUp, assessments, resume] = await Promise.all([
+  const [followUp, assessments, resume, sent, funnels] = await Promise.all([
     getFollowUpSettings(user.id),
     getAssessmentReminders(user),
     getResumeProfile(user.id),
+    listResumes(user.id),
+    getResumeFunnels(user.id),
   ]);
+  const resultsFor = (id: string | null) =>
+    funnels.get(id) ?? computeFunnel([]);
 
   return (
     <div className="flex flex-col gap-5">
@@ -58,6 +70,18 @@ export default async function SettingsPage() {
             isDemo={user.isDemo}
             available={fitLlmConfig() !== null}
           />
+          <SubSection
+            title="Resumes you send"
+            description="Name each version to see which one gets more replies. New applications get the one in use. Only the names are kept."
+          >
+            <SentResumes
+              resumes={sent.map((item) => ({
+                ...item,
+                results: resultsFor(item.id),
+              }))}
+              unrecorded={resultsFor(null)}
+            />
+          </SubSection>
         </PageSection>
 
         <PageSection

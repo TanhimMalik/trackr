@@ -21,6 +21,7 @@ import {
   interviews,
   notifications,
   resumeProfiles,
+  resumeVersions,
   users,
 } from "@/server/db/schema";
 import type { Database } from "@/server/db/types";
@@ -357,7 +358,28 @@ export async function seedDemoWorkspace(
       .insert(resumeProfiles)
       .values({ userId, ...profile })
       .onConflictDoUpdate({ target: resumeProfiles.userId, set: profile });
-    await tx.insert(applications).values(plans.map((plan) => plan.application));
+    const [fullStack, backend] = await tx
+      .insert(resumeVersions)
+      .values([
+        {
+          userId,
+          name: "Full-stack",
+          inUseSince: now,
+          createdAt: new Date(now.getTime() - DAY_MS),
+        },
+        { userId, name: "Backend", createdAt: now },
+      ])
+      .returning({ id: resumeVersions.id });
+    await tx.insert(applications).values(
+      plans.map(({ application }) => ({
+        ...application,
+        resumeVersionId: !application.appliedAt
+          ? null
+          : /backend|infrastructure|systems/i.test(application.jobTitle)
+            ? backend!.id
+            : fullStack!.id,
+      })),
+    );
     const events = plans.flatMap((plan) => plan.events);
     await tx.insert(applicationEvents).values(events);
     const demoEmails = plans.flatMap((plan) => plan.emails);
@@ -450,6 +472,7 @@ export async function resetDemoWorkspace(
   await deleteAllApplications(userId, db);
   // Emails delivered from the sample inbox, and their review items.
   await db.delete(emails).where(eq(emails.userId, userId));
+  await db.delete(resumeVersions).where(eq(resumeVersions.userId, userId));
   await seedDemoWorkspace(userId, { now }, db);
 }
 

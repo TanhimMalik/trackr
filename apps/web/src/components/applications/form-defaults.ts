@@ -29,5 +29,6 @@ export function formDefaultsFor(
     sourcePlatform: application.sourcePlatform,
     ...(description ? { jobDescription: application.jobDescription } : {}),
     notes: application.notes,
+    resumeVersionId: application.resumeVersionId,
   };
 }

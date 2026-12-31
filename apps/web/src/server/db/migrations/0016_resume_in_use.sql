@@ -1,0 +1,2 @@
+ALTER TABLE "resume_versions" ADD COLUMN "in_use_since" timestamp with time zone;--> statement-breakpoint
+CREATE UNIQUE INDEX "resume_versions_user_in_use_unique" ON "resume_versions" USING btree ("user_id") WHERE "resume_versions"."in_use_since" is not null;
