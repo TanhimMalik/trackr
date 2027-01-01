@@ -4,6 +4,7 @@ import { applications, reviewItems } from "@/server/db/schema";
 import { getResumeFunnels } from "@/server/services/analytics";
 import {
   changeApplicationStatus,
+  changeApplicationStatuses,
   createApplication,
   getApplication,
   newApplicationValues,
@@ -17,6 +18,7 @@ import {
 import {
   processApplicationEvent,
   recomputeApplicationState,
+  revertStatusChanges,
 } from "@/server/services/events";
 import {
   addResume,
@@ -165,10 +167,41 @@ describe("the resume an application was sent with", () => {
 
   it("is recorded when a saved job is sent, not when it is saved", async () => {
     await add("General SWE");
-    const saved = await apply("Ramp", { status: "SAVED" });
-    expect(await resumeOf(saved.id)).toBeNull();
-    await confirmByEmail(saved.id, new Date());
-    expect(await resumeOf(saved.id)).toBe("General SWE");
+    const emailed = await apply("Ramp", { status: "SAVED" });
+    const moved = await apply("Stripe", { status: "SAVED" });
+    expect(await resumeOf(emailed.id)).toBeNull();
+    expect(await resumeOf(moved.id)).toBeNull();
+    await confirmByEmail(emailed.id, new Date());
+    await changeApplicationStatus(userId, moved.id, "APPLIED", testDb.db);
+    expect(await resumeOf(emailed.id)).toBe("General SWE");
+    expect(await resumeOf(moved.id)).toBe("General SWE");
+  });
+
+  it("goes away again when moving a saved job to Applied is undone", async () => {
+    const general = await add("General SWE");
+    const ids = [
+      (await apply("Ramp", { status: "SAVED" })).id,
+      (await apply("Stripe", { status: "SAVED" })).id,
+    ];
+    const sent = async () =>
+      (await getResumeFunnels(userId, testDb.db)).get(general.id)?.applications;
+
+    const events = await changeApplicationStatuses(
+      userId,
+      ids,
+      "APPLIED",
+      testDb.db,
+    );
+    expect(await sent()).toBe(2);
+
+    await revertStatusChanges(userId, events, testDb.db);
+    for (const id of ids) {
+      expect(await getApplication(userId, id, testDb.db)).toMatchObject({
+        application: { currentStatus: "SAVED", appliedAt: null },
+        resume: null,
+      });
+    }
+    expect(await sent()).toBeUndefined();
   });
 
   it("stays blank when it was left blank on purpose", async () => {

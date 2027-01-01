@@ -134,6 +134,7 @@ export function deriveApplicationState(
 
   let status: ApplicationStatus = "UNKNOWN";
   let appliedAt: Date | null = null;
+  let submitted = false;
   const transitions: StatusTransition[] = [];
 
   for (const event of active) {
@@ -144,7 +145,14 @@ export function deriveApplicationState(
     const isSubmission =
       event.type === "APPLICATION_SUBMITTED" ||
       event.type === "APPLICATION_CONFIRMATION_RECEIVED";
-    if (isSubmission && appliedAt === null) appliedAt = event.occurredAt;
+    submitted ||= isSubmission;
+    // Moving a saved job to Applied by hand also says it was sent, until it is
+    // moved back.
+    if (isSubmission || (before === "SAVED" && status === "APPLIED")) {
+      appliedAt ??= event.occurredAt;
+    } else if (status === "SAVED" && !submitted) {
+      appliedAt = null;
+    }
   }
 
   return {

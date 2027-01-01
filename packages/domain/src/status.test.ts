@@ -283,4 +283,54 @@ describe("deriveApplicationState", () => {
       deriveApplicationState([event("JOB_SAVED", 1)]).appliedAt,
     ).toBeNull();
   });
+
+  describe("the applied date of a saved job moved by hand", () => {
+    const saved = event("JOB_SAVED", 1);
+    const move = (toStatus: ApplicationStatus, at: number) =>
+      event("STATUS_OVERRIDDEN", at, {
+        sourceType: "MANUAL",
+        metadata: { toStatus },
+      });
+    const appliedAt = (...events: StatusEvent[]) =>
+      deriveApplicationState([saved, ...events]).appliedAt;
+
+    it("is when it was moved to Applied", () => {
+      expect(appliedAt(move("APPLIED", 4))).toEqual(day(4));
+      expect(appliedAt(move("APPLIED", 4), move("INTERVIEW", 9))).toEqual(
+        day(4),
+      );
+    });
+
+    it("is the confirmation's when that came first", () => {
+      const confirmed = event("APPLICATION_CONFIRMATION_RECEIVED", 3);
+      expect(appliedAt(move("APPLIED", 4), confirmed)).toEqual(day(3));
+    });
+
+    it("goes away when the move is taken back", () => {
+      expect(appliedAt(move("APPLIED", 4), move("SAVED", 5))).toBeNull();
+      expect(
+        appliedAt({ ...move("APPLIED", 4), revertedAt: day(5) }),
+      ).toBeNull();
+      expect(
+        appliedAt(move("APPLIED", 4), move("SAVED", 5), move("APPLIED", 7)),
+      ).toEqual(day(7));
+    });
+
+    it("stays when a submission was recorded too", () => {
+      const submitted = event("APPLICATION_SUBMITTED", 2);
+      expect(appliedAt(submitted, move("SAVED", 5))).toEqual(day(2));
+    });
+  });
+
+  it("doesn't guess an applied date when a closed application is reopened", () => {
+    const rejected = event("REJECTION_RECEIVED", 3);
+    const reopened = event("STATUS_OVERRIDDEN", 5, {
+      sourceType: "MANUAL",
+      metadata: { toStatus: "APPLIED" },
+    });
+    expect(deriveApplicationState([rejected, reopened])).toMatchObject({
+      status: "APPLIED",
+      appliedAt: null,
+    });
+  });
 });

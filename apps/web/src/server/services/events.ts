@@ -236,17 +236,21 @@ export async function recomputeApplicationStates(
     })),
   );
   // Known to be sent for the first time: it went with the resume in use then.
-  const resumeInUse = sql`case when ${applications.appliedAt} is null then (
-    select ${resumeVersions.id} from ${resumeVersions}
-    where ${resumeVersions.userId} = ${userId}
-      and ${resumeVersions.inUseSince} <= derived.applied_at
-  ) end`;
+  // Not sent after all: it went with none.
+  const resume = sql`case
+    when ${applications.appliedAt} is null then coalesce(${applications.resumeVersionId}, (
+      select ${resumeVersions.id} from ${resumeVersions}
+      where ${resumeVersions.userId} = ${userId}
+        and ${resumeVersions.inUseSince} <= derived.applied_at
+    ))
+    when derived.applied_at is not null then ${applications.resumeVersionId}
+  end`;
   await tx
     .update(applications)
     .set({
       currentStatus: sql`derived.status`,
       appliedAt: sql`derived.applied_at`,
-      resumeVersionId: sql`coalesce(${applications.resumeVersionId}, ${resumeInUse})`,
+      resumeVersionId: resume,
       lastActivityAt: sql`coalesce(derived.last_activity_at, ${applications.lastActivityAt})`,
     })
     .from(
